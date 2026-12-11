@@ -2016,6 +2016,183 @@
       border-radius: 10px;
       line-height: 0
     }
+
+    /* ---- 全線緊急通知（高顯目放大樣式）---- */
+    .line-em {
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7f1d1d, #dc2626);
+      border: 3px solid #fca5a5;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, .28), 0 10px 28px rgba(0, 0, 0, .45);
+      animation: emPulse 1.3s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .line-em-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .line-em-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      background: #fef08a;
+      color: #450a0a;
+      padding: 2px 10px;
+      border-radius: 99px;
+      width: fit-content;
+    }
+
+    .line-em-txt {
+      font-size: clamp(20px, 2.6vw, 28px);
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: .02em;
+    }
+
+    .line-em-meta {
+      font-size: 13px;
+      color: #fee2e2;
+      font-weight: 600;
+    }
+
+    .line-em-btn {
+      background: #fff;
+      color: #991b1b;
+      border: 0;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 900;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    @keyframes emPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 4px rgba(248, 113, 113, .28), 0 10px 28px rgba(0, 0, 0, .45);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(248, 113, 113, .55), 0 12px 32px rgba(220, 38, 38, .55);
+      }
+    }
+
+    /* ---- 全線緊急通知：全螢幕閃光警示覆蓋層 ---- */
+    #emOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      animation: emFlashBg .65s steps(2, end) infinite;
+    }
+
+    #emOverlay.on {
+      display: flex;
+    }
+
+    .em-box {
+      width: min(860px, 100%);
+      padding: clamp(24px, 5vh, 48px) clamp(20px, 4vw, 44px);
+      border-radius: 24px;
+      background: rgba(69, 10, 10, .92);
+      border: 5px solid #fef08a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 0 0 10px rgba(254, 240, 138, .28), 0 24px 64px rgba(0, 0, 0, .75);
+      animation: emFlashBorder .65s ease-in-out infinite;
+    }
+
+    .em-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: #fef08a;
+      color: #450a0a;
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 900;
+      letter-spacing: .1em;
+    }
+
+    .em-title {
+      font-size: clamp(32px, 6.2vw, 68px);
+      font-weight: 900;
+      line-height: 1.18;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+      word-break: break-word;
+    }
+
+    .em-meta {
+      font-size: clamp(15px, 2vw, 20px);
+      font-weight: 700;
+      color: #fecaca;
+    }
+
+    .em-ack {
+      margin-top: 8px;
+      background: #fff;
+      color: #991b1b;
+      border: 0;
+      border-radius: 14px;
+      padding: 16px 40px;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+    }
+
+    @keyframes emFlashBg {
+      0% {
+        background: rgba(220, 38, 38, .94);
+      }
+
+      50% {
+        background: rgba(69, 10, 10, .96);
+      }
+
+      100% {
+        background: rgba(220, 38, 38, .94);
+      }
+    }
+
+    @keyframes emFlashBorder {
+
+      0%,
+      100% {
+        border-color: #fef08a;
+        box-shadow: 0 0 0 10px rgba(254, 240, 138, .35), 0 24px 64px rgba(0, 0, 0, .75);
+      }
+
+      50% {
+        border-color: #ffffff;
+        box-shadow: 0 0 0 18px rgba(255, 255, 255, .45), 0 24px 64px rgba(220, 38, 38, .85);
+      }
+    }
   </style>
 </head>
 
@@ -2029,7 +2206,8 @@
       <div class="row" id="ctl">
         <select id="g" aria-label="組別"></select><select id="r" aria-label="場次"></select>
         <button id="invTopBtn" class="ghost" style="display:none" title="生成與管理訪客邀請碼">邀請碼</button>
-        <button id="lk" class="ghost" title="帳號">帳號</button><span class="mut" id="rtStat"><i class="dot"></i>即時同步</span>
+        <button id="lk" class="ghost" title="帳號">帳號</button><span class="mut" id="rtStat"><i class="dot"></i>每 3
+          秒同步</span>
       </div>
     </div>
   </header>
@@ -2038,6 +2216,7 @@
   <div id="toast"></div>
   <div id="fsBoard" role="dialog" aria-label="看板橫向放大檢視"></div>
   <div id="invModal" class="inv-modal" role="dialog" aria-label="訪客邀請碼管理"></div>
+  <div id="emOverlay" role="alertdialog" aria-modal="true" aria-label="全線緊急通知"></div>
   <script type="text/plain" id="simHtmlBundle">
 <!DOCTYPE html>
 <html lang="zh-TW">
@@ -2680,98 +2859,15 @@ loadPreset(7);bomLoad();
       return tok.p ??= auPost("token?grant_type=refresh_token", { refresh_token: s.rt }).then(j => { const n = auFrom(j); auSave(n); return n.at }).catch(e => { if (e.auth) { auSave(null); toast("登入已過期，請重新登入"); route() } return s.at }).finally(() => tok.p = null)
     }
     const hdr = async () => { const t = await tok(); return { apikey: KEY, Authorization: "Bearer " + (t || KEY) } };
-    // ---- Supabase Realtime（WebSocket 即時推播，取代每 3 秒輪詢）----
-    const RT = { ws: null, ok: false, ref: 0, hb: null, rec: null, deb: null, cb: null, fb: null, retry: 1500 };
-    function rtSetBadge(on, txt) {
-      const el = $("#rtStat");
-      if (!el) return;
-      el.innerHTML = `<i class="dot" style="background:${on ? "var(--ok)" : "var(--warn)"}"></i>${txt}`;
-    }
-    function rtFire() {
-      if (!RT.cb) return;
-      clearTimeout(RT.deb);
-      RT.deb = setTimeout(() => { try { RT.cb && RT.cb() } catch { } }, 120);
-    }
-    function rtClose() {
-      clearInterval(RT.hb); RT.hb = null;
-      clearTimeout(RT.rec); RT.rec = null;
-      RT.ok = false;
-      if (RT.ws) { try { RT.ws.onclose = null; RT.ws.onerror = null; RT.ws.onmessage = null; RT.ws.close() } catch { } RT.ws = null }
-    }
-    async function rtConnect() {
-      if (!AU.s) { rtClose(); return }
-      if (RT.ws && (RT.ws.readyState === 0 || RT.ws.readyState === 1)) return;
-      rtClose();
-      rtSetBadge(false, "連線中…");
-      try {
-        const jwt = await tok();
-        const url = `${SB.replace(/^http/i, "ws")}/realtime/v1/websocket?apikey=${encodeURIComponent(KEY)}&vsn=1.0.0`;
-        const ws = new WebSocket(url);
-        RT.ws = ws;
-        ws.onopen = () => {
-          RT.retry = 1500;
-          const joinMsg = {
-            topic: "realtime:public",
-            event: "phx_join",
-            payload: {
-              config: {
-                broadcast: { self: false },
-                presence: { key: "" },
-                postgres_changes: [
-                  { event: "*", schema: "public", table: "event" },
-                  { event: "*", schema: "public", table: "station_wip" },
-                  { event: "*", schema: "public", table: "station_flow" },
-                  { event: "*", schema: "public", table: "station_sessions" }
-                ]
-              },
-              access_token: jwt || KEY
-            },
-            ref: String(++RT.ref)
-          };
-          ws.send(JSON.stringify(joinMsg));
-          clearInterval(RT.hb);
-          RT.hb = setInterval(() => {
-            if (ws.readyState === 1) ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(++RT.ref) }));
-          }, 25000);
-        };
-        ws.onmessage = ev => {
-          try {
-            const m = JSON.parse(ev.data);
-            if (m.event === "phx_reply" && m.topic === "realtime:public" && m.payload && m.payload.status === "ok") {
-              RT.ok = true;
-              rtSetBadge(true, "即時同步");
-            } else if (m.event === "postgres_changes") {
-              rtFire();
-            }
-          } catch { }
-        };
-        const sched = () => {
-          RT.ok = false;
-          clearInterval(RT.hb); RT.hb = null;
-          RT.ws = null;
-          if (!AU.s) return;
-          rtSetBadge(false, "重連中…");
-          clearTimeout(RT.rec);
-          RT.rec = setTimeout(() => { RT.retry = Math.min(8000, RT.retry * 1.5); rtConnect().then(() => rtFire()) }, RT.retry);
-        };
-        ws.onclose = sched;
-        ws.onerror = () => { try { ws.close() } catch { } };
-      } catch {
-        RT.ok = false;
-        rtSetBadge(false, "待機同步");
-      }
-    }
+    // ---- 每 3 秒同步 ----
+    const RT = { cb: null, fb: null };
     function rtListen(fn) {
-      RT.cb = fn || null;
       clearInterval(RT.fb); RT.fb = null;
-      if (fn && AU.s) {
-        rtConnect();
-        // 僅在 WebSocket 斷線／尚未啟用 Realtime 時啟用備援同步，連線正常時完全不輪詢
-        RT.fb = setInterval(() => { if (!RT.ok && RT.cb) RT.cb() }, 8000);
-      }
+      RT.cb = fn || null;
+      if (fn && AU.s) RT.fb = setInterval(() => { try { RT.cb && RT.cb() } catch { } }, 3000);
     }
-    function rtReconnect() { rtClose(); if (AU.s && RT.cb) rtConnect() }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && AU.s && RT.cb) { if (!RT.ok) rtConnect(); rtFire() } });
+    function rtReconnect() { }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && AU.s && RT.cb) { try { RT.cb() } catch { } } });
     const api = async (p, m = "GET", b, pref) => { const r = await fetch(`${SB}/rest/v1/${p}`, { method: m, headers: { ...await hdr(), "Content-Type": "application/json", Prefer: pref || "return=minimal" }, body: b && JSON.stringify(b) }); if (r.status === 401 && AU.s) { auSave(null); route() } if (!r.ok) { let j = {}; try { j = await r.json() } catch { } const t = [j.message, j.details, j.hint, j.code].filter(Boolean).join(" | "); if (isGuest() && (r.status === 401 || r.status === 403 || /row-level security|permission denied|42501/i.test(t))) { if (r.status === 401) throw Error("訪客登入憑證已失效。請重新整理頁面，再按「訪客模式」重新登入。"); throw Error(`訪客已成功登入 Supabase，但資料表「${String(p).split(/[?]/)[0]}」的資料權限或 RLS 政策未允許這個操作（${t || "HTTP " + r.status}）。請執行專案內的 guest_auth_rls_fix.sql；不需要開放 anon 公開寫入權限。`) } throw Error(/does not exist|schema cache|column/i.test(t) ? "資料庫還沒更新，請先執行專案內對應的 SQL 更新檔" : r.status + " " + (t || "Supabase request failed")) } return m === "GET" ? r.json() : null };
     const rpc = async (fn, b = {}) => { const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: "POST", headers: { ...await hdr(), "Content-Type": "application/json" }, body: JSON.stringify(b) }); let j = null; try { j = await r.json() } catch { } if (!r.ok) throw Error(j && /could not find|does not exist/i.test(j.message || "") ? (/guest_invite/i.test(fn) ? "資料庫還沒更新，請先在 Supabase SQL Editor 執行「智椅工坊_全部資料庫設定_合併版.sql」" : "資料庫還沒更新，請先執行資料庫設定 SQL") : (j && j.message) || r.status); return j };
     const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -2931,10 +3027,10 @@ loadPreset(7);bomLoad();
       return {
         st, ks, maxCT, bn, sumCT, run, wait, term, outN: out.length, span, actCT: out.length ? span / out.length : null,
         steady: iv.length ? fin.length > 1 ? (fin.at(-1) - fin[0]) / 1000 / (fin.length - 1) : null : null, pred: l3.length ? l3.reduce((a, b) => a + b, 0) / l3.length : null,
-        lb: ks.length && maxCT ? sumCT / (ks.length * maxCT) * 100 : null, util: run + wait ? run / (run + wait) * 100 : null, scrap, bad: ev.filter(e => /^(REWORK|SCRAP)/.test(e.status || "")).length
+        lb: ks.length && maxCT ? sumCT / (ks.length * maxCT) * 100 : null, util: run + wait ? run / (run + wait) * 100 : null, scrap, bad: scrap
       }
     }
-    const evKind = s => { s = String(s || ""); return s.startsWith("SCRAP") ? { txt: "廢品", col: "var(--bad)", fg: "#fff", ng: 1 } : s.startsWith("ALERT") ? { txt: "通報", col: "var(--warn)", fg: "#231800", ng: 1 } : s.startsWith("REWORK") ? { txt: "重工", col: "var(--bad)", fg: "#fff", ng: 1 } : { txt: "良品", col: "var(--ok)", fg: "#03211d", ng: 0 } };
+    const evKind = s => { s = String(s || ""); return s.startsWith("SCRAP") ? { txt: "不良品", col: "var(--bad)", fg: "#fff", ng: 1 } : s.startsWith("ALERT") ? { txt: "通報", col: "var(--warn)", fg: "#231800", ng: 1 } : s.startsWith("REWORK") ? { txt: "不良品", col: "var(--bad)", fg: "#fff", ng: 1 } : { txt: "良品", col: "var(--ok)", fg: "#03211d", ng: 0 } };
     const f1 = (x, u = "") => x == null ? "--" : x.toFixed(1) + u;
     // ---- 看板 & 目標組數 & 作業員分站模式 ----
     const TARGET_KEY = "TARGET_SETS";
@@ -2972,29 +3068,108 @@ loadPreset(7);bomLoad();
     function closeFS() { FS.open = false; $("#fsBoard").classList.remove("on"); document.body.style.overflow = ""; if (document.fullscreenElement) document.exitFullscreen().catch(() => { }) }
     document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#invModal")?.classList.contains("on")) closeInviteModal(); else if (FS.open) closeFS() } });
     const NOTICE = { inited: false, lastId: "", dismissedId: null };
-    function getLatestNotice(ev) {
-      const al = (ev || []).filter(e => /^(SCRAP|ALERT):/.test(e.status || ""))
+    const isLineWideNotice = e => /^ALERT:ALL:/i.test(String(e && e.status || "")) || String(e && e.station_id || "").trim() === "全線";
+    function touchedStations(sourceSt, fl) {
+      const src = String(sourceSt || "").trim().toUpperCase();
+      if (!src || src === "全線") return [];
+      const norm = v => (v || "").trim().toUpperCase();
+      const flN = (fl || []).map(f => ({ s: norm(f.station_id), n: norm(f.next_station_id) })).filter(f => f.s);
+      const hasLinks = flN.some(f => f.n);
+      const visited = new Set([src]);
+      if (hasLinks) {
+        const q = [src];
+        while (q.length) {
+          const cur = q.shift();
+          flN.forEach(f => {
+            if (f.n === cur && f.s && !visited.has(f.s)) {
+              visited.add(f.s);
+              q.push(f.s);
+            }
+          });
+        }
+      } else {
+        const sts = stOf(fl || []);
+        const idx = sts.indexOf(src);
+        if (idx >= 0) sts.slice(0, idx + 1).forEach(s => visited.add(s));
+      }
+      return [...visited].sort();
+    }
+    function getLatestNotice(ev, fl, viewerSt) {
+      const vSt = String(viewerSt || "").trim().toUpperCase();
+      const allAl = (ev || []).filter(e => /^(SCRAP|ALERT):/.test(e.status || ""))
         .sort((a, b) => new Date(a.finish_time || a.start_time).getTime() - new Date(b.finish_time || b.start_time).getTime());
-      if (!al.length) { NOTICE.inited = true; NOTICE.lastId = ""; return null }
-      const last = al[al.length - 1], lid = String(last.id ?? `${last.station_id}-${last.finish_time}`);
+      const relevant = allAl.filter(e => {
+        if (isLineWideNotice(e)) return true;
+        if (!vSt || vSt === "ADMIN" || vSt === "ALL") return true;
+        const touched = touchedStations(e.station_id, fl);
+        return touched.includes(vSt);
+      });
+      if (!relevant.length) { NOTICE.inited = true; NOTICE.lastId = ""; return null }
+      const last = relevant[relevant.length - 1], lid = String(last.id ?? `${last.station_id}-${last.finish_time}`);
+      const lineWide = isLineWideNotice(last);
+      const rawStatus = String(last.status || "");
+      const detail = lineWide ? rawStatus.replace(/^ALERT:(ALL:)?/i, "") : rawStatus.split(":").slice(1).join(":");
       const ageSec = Math.max(0, Math.round((Date.now() - new Date(last.finish_time || last.start_time).getTime()) / 1000));
       if (NOTICE.inited && lid !== NOTICE.lastId) {
-        const ek = evKind(last.status), detail = String(last.status || "").split(":").slice(1).join(":");
-        beep(660, .15); setTimeout(() => beep(880, .18), 170);
-        toast(`[全線通知] ${last.station_id} ${ek.txt}：${detail}`);
+        const ek = evKind(last.status);
+        if (lineWide) {
+          beep(880, .18); setTimeout(() => beep(660, .18), 200); setTimeout(() => beep(880, .25), 400);
+          toast(`🚨 [全線緊急通知] ${last.station_id}：${detail}`);
+        } else {
+          beep(660, .15); setTimeout(() => beep(880, .18), 170);
+          toast(`[相關工站通知] ${last.station_id} ${ek.txt}：${detail}`);
+        }
       }
       NOTICE.inited = true;
       NOTICE.lastId = lid;
       if (lid === String(NOTICE.dismissedId)) return null;
-      return { ev: last, lid, ageSec, total: al.length };
+      const targets = lineWide ? [] : touchedStations(last.station_id, fl);
+      return { ev: last, lid, ageSec, total: relevant.length, lineWide, detail, targets };
     }
-    function renderNoticeBar(ev) {
-      const n = getLatestNotice(ev); if (!n) return "";
-      const e = n.ev, ek = evKind(e.status), detail = String(e.status || "").split(":").slice(1).join(":");
+    function hideEmergencyOverlay() {
+      const el = $("#emOverlay");
+      if (el) { el.classList.remove("on"); el.innerHTML = ""; el.dataset.lid = "" }
+    }
+    function showEmergencyOverlay(n) {
+      const el = $("#emOverlay");
+      if (!el || !n || !n.lineWide) { hideEmergencyOverlay(); return }
+      if (el.classList.contains("on") && el.dataset.lid === String(n.lid)) return;
+      const e = n.ev, tmStr = new Date(e.finish_time || e.start_time).toLocaleTimeString("zh-TW", { hour12: false });
+      el.dataset.lid = String(n.lid);
+      el.innerHTML = `<div class="em-box">
+        <span class="em-pill">🚨 全線緊急通知・全部工站請立即注意</span>
+        <div class="em-title">${esc(n.detail || e.status)}</div>
+        <div class="em-meta">發起工站：${esc(e.station_id)} ｜ 時間：${tmStr}</div>
+        <button id="emAckBtn" class="em-ack">我已確認・關閉警報</button>
+      </div>`;
+      el.classList.add("on");
+      const btn = $("#emAckBtn");
+      if (btn) btn.onclick = () => {
+        NOTICE.dismissedId = n.lid;
+        hideEmergencyOverlay();
+        if ($("#dv")) dash(); else if ($("#opv")) opSync(); else if ($("#tNotice")) refresh();
+      };
+    }
+    function renderNoticeBar(ev, fl, viewerSt) {
+      const n = getLatestNotice(ev, fl, viewerSt);
+      if (!n) { hideEmergencyOverlay(); return "" }
+      if (n.lineWide) showEmergencyOverlay(n); else hideEmergencyOverlay();
+      const e = n.ev, ek = evKind(e.status), detail = n.detail || e.status;
       const isScrap = (e.status || "").startsWith("SCRAP");
       const tmStr = new Date(e.finish_time || e.start_time).toLocaleTimeString("zh-TW", { hour12: false });
+      if (n.lineWide) {
+        return `<div class="line-em np" role="alert">
+    <div class="line-em-main">
+      <span class="line-em-tag">🚨 全線緊急通知・全部工站請注意</span>
+      <div class="line-em-txt">${esc(detail)}</div>
+      <div class="line-em-meta">來源：${esc(e.station_id)} ｜ ${tmStr}（${fmtAgo(n.ageSec)}）${n.total > 1 ? ` ｜ 本場共 ${n.total} 則相關通報` : ""}</div>
+    </div>
+    <button class="line-em-btn" data-dismiss-notice="${esc(n.lid)}">我已確認</button>
+  </div>`;
+      }
+      const scopeTxt = n.targets.length ? `通知：${n.targets.join("、")}、管理員` : "通知：相關工站、管理員";
       return `<div class="fs-alert ${isScrap ? "bad" : "warn"} np" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:0">
-    <span><b>[全線通知]</b> <b>${esc(e.station_id)}</b> ${ek.txt}：<b>${esc(detail || e.status)}</b>（${tmStr}・${fmtAgo(n.ageSec)}${n.total > 1 ? `・本場共 ${n.total} 則通報` : ""}）</span>
+    <span><b>[相關工站通知]</b> <b>${esc(e.station_id)}</b> ${ek.txt}：<b>${esc(detail)}</b>（${tmStr}・${fmtAgo(n.ageSec)}｜${esc(scopeTxt)}）</span>
     <button class="ghost" data-dismiss-notice="${esc(n.lid)}" style="padding:3px 10px;font-size:12px;border-color:currentColor;color:inherit">已讀</button>
   </div>`;
     }
@@ -3024,8 +3199,7 @@ loadPreset(7);bomLoad();
         const activeSec = activeAt[s] ? Math.max(0, nowSec - activeAt[s]) : null;
         const stEvs = (ev || []).filter(e => norm(e.station_id) === s);
         const scrapCnt = stEvs.filter(e => (e.status || "").startsWith("SCRAP")).length;
-        const reworkCnt = stEvs.filter(e => (e.status || "").startsWith("REWORK")).length;
-        const badCnt = reworkCnt + scrapCnt;
+        const badCnt = scrapCnt;
         const lastEv = stEvs.length ? stEvs[stEvs.length - 1] : null;
         const ago = lastEv ? Math.max(0, Math.round((Date.now() - new Date(lastEv.finish_time).getTime()) / 1000)) : null;
         let cls = "", badge = "待命中";
@@ -3036,7 +3210,7 @@ loadPreset(7);bomLoad();
         else if (starved) { cls = "lo"; badge = "等料中" }
         else if (x && x.util < 50) { cls = "lo"; badge = "稼動偏低" }
         else if (done > 0) { cls = "ok"; badge = "順暢作業" }
-        return { s, nm: nameMap[s] || "", preds, succ, root, done, wipIn, wipInInit: wipInInit[s] || 0, wipOut: done, lim, blk, starved, shortage, activeSec, cls, badge, x, stEvs, lastEv, ago, badCnt, reworkCnt, scrapCnt, pctDone: Math.min(100, done / maxDone * 100) };
+        return { s, nm: nameMap[s] || "", preds, succ, root, done, wipIn, wipInInit: wipInInit[s] || 0, wipOut: done, lim, blk, starved, shortage, activeSec, cls, badge, x, stEvs, lastEv, ago, badCnt, scrapCnt, pctDone: Math.min(100, done / maxDone * 100) };
       });
     }
     function renderOpBody(d, selSt) {
@@ -3050,7 +3224,7 @@ loadPreset(7);bomLoad();
       const remSets = target > 0 ? Math.max(0, target - c.outN) : 0;
       const barCls = p => p >= 100 ? "done" : p < 50 ? "low" : "";
       const sTag = st => st.blk ? "阻塞" : st.shortage ? "缺料鎖定" : st.activeSec != null ? `作業中 ${st.activeSec}s` : st.s === c.bn ? "瓶頸" : st.starved ? "等料" : st.x && st.x.util < 50 ? "偏低" : st.done > 0 ? "順暢" : "待命";
-      const noticeBar = renderNoticeBar(d.ev);
+      const noticeBar = renderNoticeBar(d.ev, d.fl, sel);
       const stBar = `<div class="op-stbar" role="tablist" aria-label="選擇工作站">
     <button class="op-stbtn ${sel === "ALL" ? "on" : ""}" data-opst="ALL">全線</button>
     ${stInfo.map(st => `<button class="op-stbtn ${sel === st.s ? "on" : ""}" data-opst="${esc(st.s)}"><i class="sdot ${st.cls}"></i>${esc(st.s)}</button>`).join("")}
@@ -3074,7 +3248,7 @@ loadPreset(7);bomLoad();
         : c.bn ? `瓶頸：${c.bn}（${f1(c.maxCT, "s")}）${starvedSt.length ? `　等料：${starvedSt.map(x => x.s).join("、")}` : ""}`
           : starvedSt.length ? `等料：${starvedSt.map(x => x.s).join("、")}`
             : `全線順暢　產出 ${c.outN}${target ? `/${target}` : ""} 組　在製品 ${totalWip}`);
-      const lineBar = `<div class="fs-alert ${lineCls}" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span>${lineMsg}</span><span style="font-size:14px;opacity:.9">全線廢品 ${c.scrap || 0} · 不良 ${c.bad}</span></div>`;
+      const lineBar = `<div class="fs-alert ${lineCls}" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span>${lineMsg}</span><span style="font-size:14px;opacity:.9">全線不良品 ${c.scrap || 0}</span></div>`;
       if (sel === "ALL" || !cur) {
         return `${noticeBar}${stBar}${goalCard}
       <div class="fs-strip">${stInfo.map(st => {
@@ -3128,11 +3302,10 @@ loadPreset(7);bomLoad();
         </div>
         <div class="op-gbar" style="height:16px"><i class="${barCls(curPct)}" style="width:${curPct}%"></i></div>
       </div>`: `<div class="op-gbar" style="height:12px"><i style="width:${cur.pctDone}%"></i></div>`}
-      <div class="op-metrics" style="grid-template-columns:repeat(4,1fr)">
+      <div class="op-metrics" style="grid-template-columns:repeat(3,1fr)">
         <div class="op-mbox"><span>CT</span><b>${cur.x ? f1(cur.x.ct, "s") : "--"}</b></div>
         <div class="op-mbox"><span>稼動</span><b>${cur.x ? f1(cur.x.util, "%") : "--"}</b></div>
-        <div class="op-mbox"><span>廢品</span><b style="color:${cur.scrapCnt ? "var(--bad)" : "var(--ok)"}">${cur.scrapCnt || 0}</b></div>
-        <div class="op-mbox"><span>重工</span><b style="color:${cur.reworkCnt ? "var(--warn)" : "var(--ok)"}">${cur.reworkCnt || 0}</b></div>
+        <div class="op-mbox"><span>不良品</span><b style="color:${cur.scrapCnt ? "var(--bad)" : "var(--ok)"}">${cur.scrapCnt || 0}</b></div>
       </div>
       <div style="margin-top:auto">
         <div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="mut" style="font-size:13px;font-weight:700">近期完工／通報</span><a class="btn ghost" href="${timerHref}" style="padding:4px 12px;font-size:12px">掃碼／AI 鏡頭頁</a></div>
@@ -3183,7 +3356,7 @@ loadPreset(7);bomLoad();
         const etaStr = remSets > 0 && (c.pred || c.actCT) ? fmtEta(remSets * (c.pred || c.actCT)) : "";
         const barCls = p => p >= 100 ? "done" : p < 50 ? "low" : "";
         const sTag = st => st.blk ? "阻塞" : st.shortage ? "缺料鎖定" : st.activeSec != null ? `作業中 ${st.activeSec}s` : st.s === c.bn ? "瓶頸" : st.starved ? "等料" : st.x && st.x.util < 50 ? "偏低" : st.done > 0 ? "順暢" : "待命";
-        const noticeBar = renderNoticeBar(d.ev);
+        const noticeBar = renderNoticeBar(d.ev, d.fl, "ADMIN");
         const ctPct = c.actCT != null ? Math.min(100, Math.round(c.actCT / 133 * 100)) : 0;
         body = `<div class="fs-body">
       ${noticeBar}
@@ -3210,7 +3383,7 @@ loadPreset(7);bomLoad();
         <div class="fs-kpi ${c.util == null ? "" : c.util >= 65 ? "good" : "bad"}"><b>${f1(c.util, "%")}</b><span>全線稼動（≥65%）</span><div class="op-gbar"><i class="${c.util != null && c.util >= 65 ? "done" : "low"}" style="width:${Math.min(100, c.util || 0)}%"></i></div></div>
         <div class="fs-kpi ${c.actCT == null ? "" : c.actCT <= 133 ? "good" : "bad"}"><b>${f1(c.actCT, "s")}</b><span>活動 CT（≤133s）</span><div class="op-gbar"><i style="width:${ctPct}%;background:${c.actCT != null && c.actCT <= 133 ? "var(--ok)" : "var(--bad)"}"></i></div></div>
         <div class="fs-kpi warn"><b>${totalWip} 套</b><span>全線在製品 WIP</span></div>
-        <div class="fs-kpi ${c.bad ? "bad" : "good"}"><b>${c.bad} 件</b><span>不良／廢品${c.scrap ? `（廢品 ${c.scrap}）` : ""}${aiN ? `（AI ${aiN}）` : ""}</span></div>
+        <div class="fs-kpi ${c.scrap ? "bad" : "good"}"><b>${c.scrap} 件</b><span>不良品${aiN ? `（AI ${aiN}）` : ""}</span></div>
       </div>
       <div class="fs-mgr">
         <div class="fs-panel" style="overflow:hidden">
@@ -3222,7 +3395,7 @@ loadPreset(7);bomLoad();
               <div class="row" style="gap:6px;flex-wrap:nowrap;white-space:nowrap"><b>${esc(st.s)}</b><span class="fs-badge" style="background:${st.cls === "bn" || st.cls === "blk" ? "var(--bad)" : st.cls === "lo" ? "var(--warn)" : st.cls === "ok" ? "var(--ok)" : "var(--line)"};color:${st.cls === "bn" || st.cls === "blk" ? "#fff" : st.cls ? "#03211d" : "var(--ink)"}">${sTag(st)}</span></div>
               <div class="op-gbar" style="height:14px;min-width:44px"><i class="${barCls(sp)}" style="width:${sp}%;${fillCol}"></i></div>
               <div style="text-align:right;font-weight:800;white-space:nowrap">${st.done}${target ? `/${target}` : ""} ${target ? `<span style="color:${srem ? "var(--warn)" : "var(--ok)"};font-size:12px">${srem ? `差${srem}` : "達標"}</span>` : ""}</div>
-              <div class="mut" style="text-align:right;font-size:12px;white-space:nowrap">${st.root ? "起始" : `WIP ${st.wipIn}`} · ${st.x ? f1(st.x.ct, "s") : "--"} · ${st.x ? Math.round(st.x.util) + "%" : "--"}${st.scrapCnt ? ` <b style="color:var(--bad)">廢${st.scrapCnt}</b>` : ""}${st.reworkCnt ? ` <b style="color:var(--warn)">重${st.reworkCnt}</b>` : ""}</div>
+              <div class="mut" style="text-align:right;font-size:12px;white-space:nowrap">${st.root ? "起始" : `WIP ${st.wipIn}`} · ${st.x ? f1(st.x.ct, "s") : "--"} · ${st.x ? Math.round(st.x.util) + "%" : "--"}${st.scrapCnt ? ` <b style="color:var(--bad)">不良${st.scrapCnt}</b>` : ""}</div>
               <div style="text-align:right;white-space:nowrap">${adm() && st.activeSec != null ? `<button class="ghost" data-fscancel="${esc(st.s)}" title="遠端取消此站進行中的計時" style="padding:2px 8px;font-size:11px;border-color:var(--bad);color:var(--bad);white-space:nowrap">取消</button>` : ""}</div>
             </div>`;
         }).join("") || '<div class="mut">尚無工站資料</div>'}</div>
@@ -3289,7 +3462,7 @@ loadPreset(7);bomLoad();
       const g = S.group, r = S.round, pk = fk(g, r);
       try {
         const [ev0, fl, gm, wipRows] = await Promise.all([api(`event?group_id=eq.${g}&select=*&order=start_time.asc`), flows(g, r), api(`station_wip?group_id=eq.${g}&station_id=eq.GROUP_MODE&select=input_wip`).catch(() => []), api(`station_wip?group_id=eq.${pk}&select=station_id,input_wip,output_wip`).catch(() => [])]); const live = gm.length ? dec(gm[0].input_wip) : null;
-        const ev = ev0.filter(e => inRound(e, r)), c = calc(ev, fl), aiN = ev.filter(e => /^REWORK:AI/.test(e.status || "")).length;
+        const ev = ev0.filter(e => inRound(e, r)), c = calc(ev, fl), aiN = ev.filter(e => /^(SCRAP|REWORK):AI/.test(e.status || "")).length;
         const target = parseTarget(wipRows, g, r);
         const stInfo = buildStationsInfo(ev, fl, wipRows, c);
         if (OP.t.t0 && !OP.t.busy && Date.now() - OP.t.t0 > 4000) {
@@ -3301,12 +3474,12 @@ loadPreset(7);bomLoad();
             beep(240, .2);
             toast(`⚠ 管理員已遠端取消 ${cSt} 的計時`);
           }
-        } FS.data = { g, r, c, ev, aiN, stInfo, target, live }; if (FS.open) renderFS(FS.data);
+        } FS.data = { g, r, c, ev, fl, aiN, stInfo, target, live }; if (FS.open) renderFS(FS.data);
         const goalPct = target > 0 ? Math.min(100, Math.round(c.outN / target * 100)) : 0;
         const totalWip = stInfo.reduce((s, x) => s + (x.wipIn || 0), 0);
         const k = (v, l, ok, tg) => `<div class="kpi ${ok == null ? "" : ok ? "good" : "bad"}"><b>${v}</b><span>${l}${tg ? `｜目標 ${tg}` : ""}</span></div>`;
         const stLiveHtml = `<div class="tw" style="margin-top:10px"><table>
-    <tr><th>工站<th>目前狀態<th>完工數<th>站前 WIP<th>WIP 上限<th>平均 CT<th>稼動率<th>廢品／重工${adm() ? "<th class=np>操作" : ""}</tr>
+    <tr><th>工站<th>目前狀態<th>完工數<th>站前 WIP<th>WIP 上限<th>平均 CT<th>稼動率<th>不良品${adm() ? "<th class=np>操作" : ""}</tr>
     ${stInfo.map(st => `<tr class="${st.s === c.bn ? "bn" : ""}">
       <td><b>${esc(st.s)}</b>${st.nm ? ` <span class="mut" style="font-size:12px">${esc(st.nm)}</span>` : ""}
       <td><span class="fs-badge" style="background:${st.cls === "bn" || st.cls === "blk" ? "var(--bad)" : st.cls === "lo" ? "var(--warn)" : st.cls === "ok" ? "var(--ok)" : "var(--line)"};color:${st.cls === "bn" || st.cls === "blk" ? "#fff" : st.cls ? "#03211d" : "var(--ink)"}">${st.badge}</span>
@@ -3315,7 +3488,7 @@ loadPreset(7);bomLoad();
       <td>${st.root ? '<span class="mut">-</span>' : (st.lim ? st.lim + " 套" : '<span class="mut">∞</span>')}
       <td>${st.x ? f1(st.x.ct, "s") : "--"}
       <td>${st.x ? `<span class="u"><i style="width:${st.x.util}%"></i></span>${f1(st.x.util, "%")}` : "--"}
-      <td>${st.scrapCnt ? `<b style="color:var(--bad)">廢品 ${st.scrapCnt}</b> ` : ""}${st.reworkCnt ? `<span style="color:var(--warn)">重工 ${st.reworkCnt}</span>` : (!st.scrapCnt ? "-" : "")}
+      <td>${st.scrapCnt ? `<b style="color:var(--bad)">不良 ${st.scrapCnt}</b>` : "-"}
       ${adm() ? `<td class="np">${st.activeSec != null ? `<button class="ghost" data-cancel-st="${esc(st.s)}" title="遠端取消此站進行中的計時" style="padding:2px 8px;font-size:12px;border-color:var(--bad);color:var(--bad)">取消計時</button>` : '<span class="mut">-</span>'}` : ""}
     </tr>`).join("") || `<tr><td colspan="${adm() ? 9 : 8}" class="mut">此場次尚無工站流程，請按右上方「調整順序與在製品」套用 9 站或 7 站流程。</td></tr>`}
   </table></div>`;
@@ -3350,10 +3523,10 @@ loadPreset(7);bomLoad();
       ${stInfo.length ? `<div class="row" style="margin-top:10px"><button id="dwSave">儲存各站 WIP 設定</button></div>` : ""}
     </div>
   </div>`: "";
-        const noticeBar = renderNoticeBar(ev);
+        const noticeBar = renderNoticeBar(ev, fl, "ADMIN");
         $("#dv").innerHTML = (noticeBar ? `<div style="margin-bottom:12px">${noticeBar}</div>` : "") + `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">橫向放大檢視模式 <span class="mut" style="font-weight:500">適合平板／電視橫向即時監控進度、各站狀況與在製品</span></span><span class="row" style="gap:8px"><button id="fsOp">作業員模式</button><button id="fsMgr" class="ghost">管理者模式</button>${adm() ? `<button id="dashInvBtn" class="ghost">訪客邀請碼</button>` : ""}</span></div></div>` + (c.bn ? `<div class="banner">目前瓶頸：${c.bn}（平均 CT ${f1(c.maxCT, "s")}），限制整條線產出</div>` : "") +
           `<div class="kpis">${k(c.outN + (target ? ` / ${target}` : "") + " 組", "終點站 " + (c.term || "-") + " 產出" + (target ? `（達成 ${goalPct}%）` : ""), target > 0 ? c.outN >= target : null)}${k(f1(c.actCT, "s"), "本次生產活動 CT /組", c.actCT == null ? null : c.actCT <= 133, "≤133s")}${k(f1(c.steady, "s"), "穩態產出間隔 /組")}
-  ${k(f1(c.lb, "%"), "線平衡率", c.lb == null ? null : c.lb >= 85, "≥85%")}${k(f1(c.util, "%"), "全線稼動率", c.util == null ? null : c.util >= 65, "≥65%")}${k(f1(c.wait, "s"), "總等待時間")}${k(f1(c.pred, "s"), "下一組預測（3 期移動平均）")}${k(c.scrap + " 件", "廢品報廢筆數", c.scrap ? false : null)}${k(c.bad, "重工／廢品總數" + (aiN ? `（AI 攔截 ${aiN}）` : ""), c.bad ? false : null)}</div>
+  ${k(f1(c.lb, "%"), "線平衡率", c.lb == null ? null : c.lb >= 85, "≥85%")}${k(f1(c.util, "%"), "全線稼動率", c.util == null ? null : c.util >= 65, "≥65%")}${k(f1(c.wait, "s"), "總等待時間")}${k(f1(c.pred, "s"), "下一組預測（3 期移動平均）")}${k(c.scrap + " 件", "不良品筆數" + (aiN ? `（AI 攔截 ${aiN}）` : ""), c.scrap ? false : null)}</div>
   <div class="card"><h2><span>工作站即時狀況、順序與 WIP <span class="mut">${esc(pk)}｜${stInfo.length} 站｜站間 WIP ${totalWip} 套</span></span>${adm() ? `<button id="dEditBtn" class="${DASH_EDIT ? "" : "ghost"} np" style="padding:5px 12px;font-size:13px">${DASH_EDIT ? "✓ 完成調整" : "調整順序與在製品"}</button>` : ""}</h2>
   <div id="mm" style="overflow-x:auto"></div>
   ${stLiveHtml}${dashEditHtml}
@@ -3443,7 +3616,7 @@ loadPreset(7);bomLoad();
             const txt = ($("#bcInp")?.value || "").trim(); if (!txt) return toast("請輸入通知內容");
             const now = Date.now(), pid = `${pre(r)}ALT-${String(now).slice(-4)}`;
             try {
-              await api("event", "POST", { group_id: g, station_id: "全線", product_id: pid, start_time: new Date(now).toISOString(), finish_time: new Date(now).toISOString(), duration_sec: 0, status: `ALERT:${txt}`, wip_before_start: 0, wip_after_finish: 0 });
+              await api("event", "POST", { group_id: g, station_id: "全線", product_id: pid, start_time: new Date(now).toISOString(), finish_time: new Date(now).toISOString(), duration_sec: 0, status: `ALERT:ALL:${txt}`, wip_before_start: 0, wip_after_finish: 0 });
               NOTICE.dismissedId = null; if ($("#bcInp")) $("#bcInp").value = ""; toast("✓ 已發送全線通知"); rd();
             } catch (e) { toast("發送失敗：" + e.message) }
           };
@@ -3674,8 +3847,7 @@ loadPreset(7);bomLoad();
       const btn = $("#opGo"); if (btn) { btn.disabled = true; btn.textContent = "寫入中…" }
       const t1 = Date.now(), dur = Math.max(.1, +((t1 - OP.t.t0) / 1000).toFixed(1));
       const n = (cur.done || 0) + 1, pid = `${pre(r)}P${String(n).padStart(3, "0")}`;
-      const df = ($("#opDf")?.value || OP.t.df || "").trim();
-      const stt = df ? "REWORK:" + df : "COMPLETED";
+      const stt = "COMPLETED";
       try {
         await api("event", "POST", { group_id: g, station_id: cur.s, product_id: pid, start_time: new Date(OP.t.t0).toISOString(), finish_time: new Date(t1).toISOString(), duration_sec: dur, status: stt, wip_before_start: OP.t.snap, wip_after_finish: n });
         try {
@@ -3684,7 +3856,7 @@ loadPreset(7);bomLoad();
           upW(k, cur.s + "_ACTIVE", { input_wip: 0, output_wip: 0 }).catch(() => { });
         } catch { }
         beep(520, .16);
-        toast(`✓ ${cur.s} 已記錄 ${dur} 秒${df ? `（重工：${df}）` : ""}`);
+        toast(`✓ ${cur.s} 已記錄 ${dur} 秒`);
         OP.t = { st: "", t0: 0, snap: 0, busy: 0, df: "" };
         clearInterval(OP.tick);
       } catch (e) {
@@ -3700,13 +3872,14 @@ loadPreset(7);bomLoad();
       if (!cur) return;
       const m = $("#invModal"); if (!m) return;
       const submitReport = async (type, reason, lockShortage) => {
-        const isScrap = type === "SCRAP";
+        const isScrap = type === "SCRAP", isLineAll = type === "LINE_ALL";
         const now = Date.now();
         const isRunHere = !!(OP.t.t0 && OP.t.st === cur.s);
         const dur = isScrap && isRunHere ? +((now - OP.t.t0) / 1000).toFixed(1) : 0;
         const pid = `${pre(r)}${isScrap ? "SCRAP" : "ALT"}-${String(now).slice(-4)}`;
+        const statusStr = isLineAll ? `ALERT:ALL:${reason}` : `${type}:${reason}`;
         try {
-          await api("event", "POST", { group_id: g, station_id: cur.s, product_id: pid, start_time: new Date(isScrap && isRunHere ? OP.t.t0 : now).toISOString(), finish_time: new Date(now).toISOString(), duration_sec: dur, status: `${type}:${reason}`, wip_before_start: cur.root ? 0 : Math.max(0, cur.wipIn || 0), wip_after_finish: cur.done || 0 });
+          await api("event", "POST", { group_id: g, station_id: cur.s, product_id: pid, start_time: new Date(isScrap && isRunHere ? OP.t.t0 : now).toISOString(), finish_time: new Date(now).toISOString(), duration_sec: dur, status: statusStr, wip_before_start: cur.root ? 0 : Math.max(0, cur.wipIn || 0), wip_after_finish: cur.done || 0 });
           if (lockShortage) await upW(fk(g, r), cur.s + "_SHORTAGE", { input_wip: 1, output_wip: 0 }).catch(() => { });
           if (isScrap && isRunHere) {
             OP.t = { st: "", t0: 0, snap: 0, busy: 0, df: "" };
@@ -3714,21 +3887,21 @@ loadPreset(7);bomLoad();
             upW(fk(g, r), cur.s + "_ACTIVE", { input_wip: 0, output_wip: 0 }).catch(() => { });
           }
           NOTICE.dismissedId = null;
-          beep(220, .2);
+          if (isLineAll) { beep(880, .18); setTimeout(() => beep(660, .18), 200); setTimeout(() => beep(880, .25), 400); } else beep(220, .2);
           closeInviteModal();
-          toast(lockShortage ? `⛔ ${cur.s} 已通報缺料（鎖定計時）` : isScrap ? `✓ 已通報 ${cur.s} 廢品：${reason}` : `✓ 已發送全線通知：${cur.s} ${reason}`);
+          toast(isLineAll ? `🚨 已發送全線緊急通知：${reason}` : lockShortage ? `⛔ ${cur.s} 已通報缺料（鎖定計時）` : isScrap ? `✓ 已通報 ${cur.s} 不良品：${reason}` : `✓ 已通知相關工站與管理員：${reason}`);
           if ($("#opv")) opSync(); else if ($("#dv")) dash();
         } catch (e) { toast("通報失敗：" + e.message) }
       };
       m.classList.add("on");
-      m.innerHTML = `<div class="inv-modal-box" style="width:min(420px,100%)">
+      m.innerHTML = `<div class="inv-modal-box" style="width:min(440px,100%)">
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <b style="font-size:17px">${esc(cur.s)} 通報</b>
           <button id="opRpClose" class="ghost" style="padding:4px 10px;font-size:13px">✕</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px">
           <div>
-            <div class="mut" style="font-size:12px;margin-bottom:5px">不良品</div>
+            <div class="mut" style="font-size:12px;margin-bottom:5px">不良品（僅通知有接觸過的上游工站與管理員）</div>
             <div class="row" style="gap:6px">
               <button class="ghost" data-oprp="SCRAP|不良品-漏裝|0" style="border-color:var(--bad);color:var(--bad);padding:6px 10px;font-size:13px">漏裝</button>
               <button class="ghost" data-oprp="SCRAP|不良品-裝錯零件|0" style="border-color:var(--bad);color:var(--bad);padding:6px 10px;font-size:13px">裝錯</button>
@@ -3740,11 +3913,19 @@ loadPreset(7);bomLoad();
             </div>
           </div>
           <div>
-            <div class="mut" style="font-size:12px;margin-bottom:5px">異常／缺料</div>
+            <div class="mut" style="font-size:12px;margin-bottom:5px">異常／缺料（僅通知相關工站與管理員）</div>
             <div class="row" style="gap:6px">
               <button class="ghost" data-oprp="ALERT|缺料補料|1" style="border-color:var(--warn);color:var(--warn);background:var(--warn2);padding:6px 10px;font-size:13px">缺料</button>
               <button class="ghost" data-oprp="ALERT|設備異常|0" style="border-color:var(--warn);color:var(--warn);padding:6px 10px;font-size:13px">設備異常</button>
               <button class="ghost" data-oprp="ALERT|請求支援|0" style="border-color:var(--warn);color:var(--warn);padding:6px 10px;font-size:13px">請求支援</button>
+            </div>
+          </div>
+          <div style="padding:8px 10px;border-radius:10px;background:var(--bad2);border:1px solid var(--bad)">
+            <div style="font-size:12px;font-weight:800;color:#fca5a5;margin-bottom:6px">🚨 緊急全線通知（通知全部工站與管理員）</div>
+            <div class="row" style="gap:6px">
+              <button data-oprp="LINE_ALL|工傷事故・全線停止|0" style="background:var(--bad);color:#fff;padding:6px 10px;font-size:13px">工傷・全線停止</button>
+              <button data-oprp="LINE_ALL|重大安全異常・全線停止|0" style="background:var(--bad);color:#fff;padding:6px 10px;font-size:13px">安全異常・停線</button>
+              <button data-oprp="LINE_ALL|重大設備故障・全線暫停|0" style="background:var(--bad);color:#fff;padding:6px 10px;font-size:13px">重大故障・暫停</button>
             </div>
           </div>
           <div class="row" style="gap:6px;padding-top:8px;border-top:1px solid var(--line)">
@@ -3752,6 +3933,7 @@ loadPreset(7);bomLoad();
               <option value="SCRAP">不良品</option>
               <option value="ALERT">異常</option>
               <option value="SHORTAGE">缺料</option>
+              <option value="LINE_ALL">🚨 全線通知</option>
             </select>
             <input id="opRpTxt" placeholder="其他原因" style="flex:1;min-width:100px">
             <button id="opRpSend" style="padding:7px 12px">送出</button>
@@ -3793,7 +3975,7 @@ loadPreset(7);bomLoad();
           api(`station_wip?group_id=eq.${fk(g, r)}&select=station_id,input_wip,output_wip`).catch(() => [])
         ]);
         const live = gm.length ? dec(gm[0].input_wip) : null;
-        const ev = ev0.filter(e => inRound(e, r)), c = calc(ev, fl), aiN = ev.filter(e => /^REWORK:AI/.test(e.status || "")).length;
+        const ev = ev0.filter(e => inRound(e, r)), c = calc(ev, fl), aiN = ev.filter(e => /^(SCRAP|REWORK):AI/.test(e.status || "")).length;
         const target = parseTarget(wipRows, g, r);
         const stInfo = buildStationsInfo(ev, fl, wipRows, c);
         if (OP.t.t0 && !OP.t.busy && Date.now() - OP.t.t0 > 4000) {
@@ -3807,7 +3989,7 @@ loadPreset(7);bomLoad();
           }
         }
         if (!OP.st) OP.st = S.opSt || (stInfo[0] ? stInfo[0].s : "ALL");
-        const d = { g, r, c, ev, mkg: 0, aiN, stInfo, target, live };
+        const d = { g, r, c, ev, fl, mkg: 0, aiN, stInfo, target, live };
         FS.data = d; if (FS.open) renderFS(d);
         const liveHint = live && live !== r ? `<div class="banner" style="background:var(--warn2);color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>管理者目前開啟的全組場次為「${lab(live)}」（你目前看的是「${lab(r)}」）</span><button id="opSyncLive" style="padding:5px 12px;font-size:13px">同步切換至 ${lab(live)}</button></div>` : "";
         const topBar = `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between">
@@ -3973,14 +4155,13 @@ loadPreset(7);bomLoad();
       const root = q.root === "1" || !preds.length, nx = succ[0] || "";
       const stationCfg = (S.cfg[fk(g, r)] || {})[st] || {}, stationMode = stationCfg.mode || "compat";
       if (!["scan", "btn"].includes(S.tmode)) S.tmode = "scan";
-      T = { g, st, r, root, preds, succ, rn: q.rn || stationCfg.rn || "", ri: +(q.ri ?? stationCfg.ri) || 0, lim: +(q.lim ?? stationCfg.lim) || 0, sub: +(q.sub ?? stationCfg.sub) || 0, dbIn: +(q.sub ?? stationCfg.sub) || 0, t0: 0, lock: 0, avail: root ? Infinity : 0, ready: 0, n: 0, stationMode, compatSession: null };
+      T = { g, st, r, fl, root, preds, succ, rn: q.rn || stationCfg.rn || "", ri: +(q.ri ?? stationCfg.ri) || 0, lim: +(q.lim ?? stationCfg.lim) || 0, sub: +(q.sub ?? stationCfg.sub) || 0, dbIn: +(q.sub ?? stationCfg.sub) || 0, t0: 0, lock: 0, avail: root ? Infinity : 0, ready: 0, n: 0, stationMode, compatSession: null };
       if (q.camera === "entry" || q.camera === "exit") return dualCameraView(q);
       $("#app").innerHTML = guestBannerHtml("timer") + `<div id="tNotice" style="margin-bottom:10px"></div><div class="card" style="padding:10px 14px"><div class="row" style="justify-content:space-between;font-size:13px"><span id="tLiveBar" class="mut">全線同步中…</span><span id="tGoalBar" class="mut"></span></div></div><div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:20px">${esc(g)}・${esc(st)}</b> <span class="mut">${r === "OFFICIAL" ? "正式實作" : "第 " + esc(r) + " 次測試"}${q.part ? "｜料號 " + esc(q.part) : ""}</span></div><span class="row" style="gap:6px"><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/timer">桌牌／切換工站</a><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/operator?group=${encodeURIComponent(g)}&round=${encodeURIComponent(r)}&station=${encodeURIComponent(st)}">作業員看板</a></span></div>
   <p class="mut" style="margin:6px 0 0">前置：${preds.join("、") || "原料直接進入（起始站）"}　送往：${esc(nx) || "成品出口"}</p>
   <div class="station-status-line"><span class="mode-tag compat">${stationMode === "compat" ? "按鈕／QR 相容模式" : "相容備援入口"}</span><span class="mut">${stationMode === "compat" ? "保留原本按鈕／QR 計時與單機鏡頭品檢。" : stationMode === "hybrid" ? "本站已設定雙手機＋手動備援；此頁保留舊式按鈕／QR 操作作為備援。" : "本站已設定雙手機自動模式；此頁仍保留舊式按鈕／QR 相容操作。"}</span><a class="mut" href="#/timer" style="margin-left:auto">切換本站模式</a></div>${stationMode !== "compat" ? `<div class="row" style="margin-top:8px;gap:6px"><a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "entry", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📥 進站手機</a><a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "exit", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📤 出站手機</a></div>` : ""}</div>
   <div class="kpis"><div class="kpi" id="avCard"><b id="av">-</b><span id="avLbl">站前在製品（套）</span></div><div class="kpi"><b id="dn">0</b><span>本站累計完工</span></div><div class="kpi" id="scCard"><b id="sc">0</b><span>本站累計廢品</span></div>${T.rn ? `<div class="kpi"><b id="rw">-</b><span>${esc(T.rn)} 剩餘（顆）</span></div>` : ""}</div>
   <div class="card"><div class="row" style="justify-content:center;margin-bottom:6px"><button class="ghost" data-m="scan">掃碼切換</button><button class="ghost" data-m="btn">按鈕切換</button></div><div class="big" id="clk">00:00.0</div><button class="act" id="go" disabled>載入在製品狀態…</button>
-  <div class="row" style="margin-top:10px"><label class="mut">不良／重工原因 <select id="df"><option value="">無（良品）</option><option>漏裝</option><option>裝錯零件</option><option>鬆動</option><option>刮傷</option><option>其他</option></select></label></div>
   <div id="cam"></div><div id="vbox"><video id="vv" playsinline muted></video></div>${camBar()}<p id="vl" class="vl"></p><div id="vres"></div><p id="sts" style="text-align:center;margin:0;color:var(--warn);font-weight:700"></p><p id="hint" class="mut" style="text-align:center;margin:0"></p></div>
   <div class="card np"><h2>通報廢品／異常狀況</h2>
   <div class="row" style="gap:8px;margin-bottom:8px">
@@ -3995,6 +4176,8 @@ loadPreset(7);bomLoad();
     <button class="ghost" data-qrp="ALERT:缺料請求補料" style="border-color:var(--warn);color:var(--warn);padding:5px 10px;font-size:13px">缺料補料</button>
     <button class="ghost" data-qrp="ALERT:工具／設備異常" style="border-color:var(--warn);color:var(--warn);padding:5px 10px;font-size:13px">工具異常</button>
     <button class="ghost" data-qrp="ALERT:請求支援" style="border-color:var(--warn);color:var(--warn);padding:5px 10px;font-size:13px">請求支援</button>
+    <button data-qrp="ALERT:ALL:工傷事故・全線停止" style="background:var(--bad);color:#fff;padding:5px 10px;font-size:13px">🚨 工傷・全線停止</button>
+    <button data-qrp="ALERT:ALL:重大安全異常・全線停止" style="background:var(--bad);color:#fff;padding:5px 10px;font-size:13px">🚨 安全異常・停線</button>
   </div></div>
   <div class="card np"><details id="vd"><summary>AI 影像品檢 <span id="vst" class="mut">未設定模型</span></summary>
   <p class="mut" style="margin:8px 0">預設使用「訓練」頁替本站存的模型；也可以貼 Teachable Machine 網址改用外部模型（留空＝用訓練頁的）。類別：<b>空桌</b>、<b>組裝中</b>、<b>完成OK</b>，其他名稱（如「漏裝」）＝不良原因。完工時會拍照判定，判為不良自動記為重工。</p>
@@ -4043,7 +4226,7 @@ loadPreset(7);bomLoad();
         const ev = allEv.filter(x => (x.station_id || "").trim().toUpperCase() === st), prodEv = ev.filter(x => !/^(ALERT|SCRAP):/.test(x.status || "")), scCnt = ev.filter(x => (x.status || "").startsWith("SCRAP")).length;
         const tn = $("#tNotice"); if (tn) {
           const shortBar = T.shortage ? `<div class="fs-alert bad np" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span>⛔ <b>${esc(st)} 缺料鎖定中</b>：補料完成前無法開始計時</span><button id="tReplenish" style="padding:4px 12px;font-size:13px;background:var(--ok);color:#03211d">✓ 已補料・解除鎖定</button></div>` : "";
-          tn.innerHTML = shortBar + renderNoticeBar(allEv);
+          tn.innerHTML = shortBar + renderNoticeBar(allEv, T.fl, st);
           bindNoticeDismiss(tn, refresh);
           const trBtn = $("#tReplenish");
           if (trBtn) trBtn.onclick = async () => { try { await upW(fk(g, r), st + "_SHORTAGE", { input_wip: 0, output_wip: 0 }); beep(784, .12); toast(`✓ ${st} 已補料，恢復可開始計時`); refresh() } catch (e) { toast("解除失敗：" + e.message) } };
@@ -4088,8 +4271,8 @@ loadPreset(7);bomLoad();
         beep(784); setTimeout(() => beep(988), 130); const b = $("#go"); b.textContent = "完工"; b.className = "act fin"; b.disabled = false; $("#sts").textContent = ""; upW(fk(T.g, T.r), T.st + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(T.t0 / 1000) }).catch(() => { }); return
       }
       T.busy = 1; const b = $("#go"); if (b) { b.disabled = true; b.textContent = "上傳中…" }
-      const t1 = Math.max(o.t || Date.now(), T.t0 + 100), dur = +((t1 - T.t0) / 1000).toFixed(1), n = T.n + 1, d = $("#df").value, pid = `${pre(T.r)}P${String(n).padStart(2, "0")}`;
-      const ai = d ? null : o.ai || (V.m ? await vJudge() : null), zr = d || (ai && ai.k === "bg") ? [] : await vZJudge(), zb = zr.find(x => x.k === "ng" && x.p >= S.vth), ng0 = ai && ai.k === "ng" && ai.p >= S.vth, ng = ng0 || !!zb, why = ng0 ? vWhy(ai.c) : zb ? `${zb.name}-${vWhy(zb.c)}`.slice(0, 30) : "", stt = d ? "REWORK:" + d : ng ? "REWORK:AI-" + why : "COMPLETED";
+      const t1 = Math.max(o.t || Date.now(), T.t0 + 100), dur = +((t1 - T.t0) / 1000).toFixed(1), n = T.n + 1, pid = `${pre(T.r)}P${String(n).padStart(2, "0")}`;
+      const ai = o.ai || (V.m ? await vJudge() : null), zr = (ai && ai.k === "bg") ? [] : await vZJudge(), zb = zr.find(x => x.k === "ng" && x.p >= S.vth), ng0 = ai && ai.k === "ng" && ai.p >= S.vth, ng = ng0 || !!zb, why = ng0 ? vWhy(ai.c) : zb ? `${zb.name}-${vWhy(zb.c)}`.slice(0, 30) : "", stt = ng ? "SCRAP:AI-" + why : "COMPLETED";
       if (ng) { beep(220, .25); setTimeout(() => beep(180, .35), 280) } else { beep(523); setTimeout(() => beep(659), 130); setTimeout(() => beep(784), 260) }
       const session = T.compatSession, finalPid = session ? session.product_id : pid;
       try {
@@ -4106,7 +4289,7 @@ loadPreset(7);bomLoad();
           x.length ? await api(`station_wip?id=eq.${x[0].id}`, "PATCH", body) : await api("station_wip", "POST", { group_id: k, station_id: T.st, ...body });
           upW(k, T.st + "_ACTIVE", { input_wip: 0, output_wip: 0 }).catch(() => { })
         } catch { }
-        toast(ng ? `AI 判定不良：${why}，已記為重工` : `✓ 已記錄 ${dur} 秒`); $("#sts").textContent = ""; T.vArm = 0; T.tEnd = t1; T.t0 = 0; T.lock = Date.now() + 4000; T.btnLock = Date.now() + 300; $("#clk").textContent = "00:00.0"; $("#df").value = ""; if (b) { b.className = "act"; b.textContent = "開始"; b.disabled = false }
+        toast(ng ? `AI 判定不良：${why}，已記為不良品` : `✓ 已記錄 ${dur} 秒`); $("#sts").textContent = ""; T.vArm = 0; T.tEnd = t1; T.t0 = 0; T.lock = Date.now() + 4000; T.btnLock = Date.now() + 300; $("#clk").textContent = "00:00.0"; if (b) { b.className = "act"; b.textContent = "開始"; b.disabled = false }
       }
       catch (e) { const msg = "寫入失敗：" + e.message; toast(msg); $("#sts").textContent = msg; if (b) { b.disabled = false; b.textContent = "完工" } } T.busy = 0; refresh()
     }
@@ -4314,7 +4497,7 @@ loadPreset(7);bomLoad();
         const manualReason = $("#dualReason")?.value || "";
         const bad = !!manualReason || !ai || (ai.k !== "ok" && ai.k !== "work") || ai.p < S.vth || zr.some(z => z.k === "ng" && z.p >= S.vth);
         const why = manualReason || (!ai ? "未取得影像模型－需人工覆核" : (ai.k !== "ok" && ai.k !== "work") ? vWhy(ai.c) : ai.p < S.vth ? "AI信心不足－需人工覆核" : (zr.find(z => z.k === "ng" && z.p >= S.vth) || {}).name || "");
-        const status = bad ? `REWORK:AI-${String(why).slice(0, 30)}` : "COMPLETED";
+        const status = bad ? `SCRAP:AI-${String(why).slice(0, 30)}` : "COMPLETED";
         const qc = { class_name: ai?.c || null, confidence: ai?.p ?? null, passed: !bad, reason: why || null, zones: zr.map(z => ({ name: z.name, result: z.c, confidence: z.p, passed: z.k === "ok" })) };
         const existing = await api(`event?station_session_id=eq.${encodeURIComponent(session.id)}&select=id`);
         if (!existing.length) {
@@ -4327,13 +4510,13 @@ loadPreset(7);bomLoad();
         let handoffError = "";
         try { await dualHandoff(T.succ[0] || "", session.product_id, finishMs) } catch (handoffErr) { handoffError = handoffErr.message || "下一站交接失敗" }
         const img = ai?.img || "";
-        const panel = $("#dualQC"); if (panel) panel.innerHTML = `<div class="vr ${bad ? "ng" : "ok"}">${img ? `<img src="${img}" alt="成品品檢照片">` : ""}<div><b>${bad ? "不良／需重工" : "良品通過"}</b><div>${esc(session.product_id)}｜${esc(why || ai?.c || "AI OK")}</div><div class="mut">AI 信心度：${ai ? Math.round(ai.p * 100) + "%" : "未取得"}</div>${zr.map(z => `<div class="mut">${z.k === "ok" ? "✓" : "✕"} ${esc(z.name)}：${esc(z.c)}</div>`).join("")}</div></div>`;
+        const panel = $("#dualQC"); if (panel) panel.innerHTML = `<div class="vr ${bad ? "ng" : "ok"}">${img ? `<img src="${img}" alt="成品品檢照片">` : ""}<div><b>${bad ? "不良品" : "良品通過"}</b><div>${esc(session.product_id)}｜${esc(why || ai?.c || "AI OK")}</div><div class="mut">AI 信心度：${ai ? Math.round(ai.p * 100) + "%" : "未取得"}</div>${zr.map(z => `<div class="mut">${z.k === "ok" ? "✓" : "✕"} ${esc(z.name)}：${esc(z.c)}</div>`).join("")}</div></div>`;
         T.dualSession = null; T.dualNeedClear = true;
         const manualFinishBtn = $("#dualManualFinish"); if (manualFinishBtn) manualFinishBtn.disabled = true;
         const manualStartBtn = $("#dualManualStart"); if (manualStartBtn) manualStartBtn.disabled = false;
         const p = $("#dualProduct"); if (p) p.textContent = "等待下一件產品";
-        dualStatus(`${bad ? "⚠ 品檢未通過，已記錄重工" : "✓ 品檢通過，本站已完工"}｜${session.product_id}｜總耗時 ${dualFmt(finishMs - new Date(session.started_at).getTime())}${handoffError ? `｜交接提醒：${handoffError}` : T.succ[0] ? `｜已交接 ${T.succ[0]}` : "｜最後一站，產品完成"}`, handoffError ? "warn" : bad ? "bad" : "");
-        toast(handoffError ? "本站已完工，但下一站交接需要處理：" + handoffError : bad ? "AI 品檢判定需重工" : "完工與品檢成功，已自動交接下一站");
+        dualStatus(`${bad ? "⚠ 品檢未通過，已記錄不良品" : "✓ 品檢通過，本站已完工"}｜${session.product_id}｜總耗時 ${dualFmt(finishMs - new Date(session.started_at).getTime())}${handoffError ? `｜交接提醒：${handoffError}` : T.succ[0] ? `｜已交接 ${T.succ[0]}` : "｜最後一站，產品完成"}`, handoffError ? "warn" : bad ? "bad" : "");
+        toast(handoffError ? "本站已完工，但下一站交接需要處理：" + handoffError : bad ? "AI 品檢判定不良品" : "完工與品檢成功，已自動交接下一站");
       } catch (e) { dualStatus("完工／品檢失敗：" + e.message, "bad"); toast("完工上傳失敗：" + e.message) }
       finally { T.dualBusy = 0 }
     }
@@ -4362,7 +4545,7 @@ loadPreset(7);bomLoad();
       <div class="kpis"><div class="kpi"><b id="dualProduct">等待產品</b><span>目前產品編號</span></div><div class="kpi"><b id="dualStarted">--</b><span>本站開始時間</span></div><div class="kpi"><b>${T.dualRole === "entry" ? "START" : "END + QC"}</b><span>此手機角色</span></div></div>
       <div class="card"><div style="max-width:560px;margin:auto"><video id="vv" playsinline muted style="display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;background:#000"></video>${camBar()}<div class="row" style="justify-content:center;margin-top:12px"><button id="dualCamStart" class="act">啟動此手機鏡頭</button><button id="dualCamStop" class="ghost">停止鏡頭</button></div><p id="vl" class="vl" style="margin-top:12px">AI 模型載入中…</p></div></div>
       ${T.dualFallback ? `<div class="card"><h2>手動備援操作 <span class="mode-tag hybrid">混合備援已啟用</span></h2><p class="mut">正常情況由鏡頭自動觸發。相機失效、遮擋或辨識不穩時，可使用下方按鈕接管；系統仍會保留同一個產品編號與前後站交接。</p><div class="fallback-actions">${T.dualRole === "entry" ? `<button id="dualManualStart" class="fallback-start">手動開始本站計時</button><div class="fallback-caption">按下後會建立本站 Session；鏡頭恢復後不會重複開工。</div>` : `<button id="dualManualFinish" class="fallback-end" disabled>手動完工＋AI 品檢</button><div class="fallback-caption">按下後以當下時間結束，仍會拍照並執行 AI 品檢；未取得模型時會標記需人工覆核。</div>`}</div></div>` : ""}
-      ${T.dualRole === "exit" ? `<div class="card"><label>人工覆核（選填） <select id="dualReason"><option value="">依 AI 自動判定</option><option value="人工覆核-不良">人工判定不良／重工</option></select></label><div id="dualQC" style="margin-top:12px"></div></div>` : ""}
+      ${T.dualRole === "exit" ? `<div class="card"><label>人工覆核（選填） <select id="dualReason"><option value="">依 AI 自動判定</option><option value="人工覆核-不良">人工判定不良品</option></select></label><div id="dualQC" style="margin-top:12px"></div></div>` : ""}
       <div class="card"><div class="row" style="justify-content:space-between"><b>模型設定與訓練</b><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/train?group=${encodeURIComponent(T.g)}&round=${encodeURIComponent(T.r)}&station=${encodeURIComponent(T.st)}&camera=${T.dualRole}">訓練這支鏡頭的模型</a></div><details id="vd"><summary>AI 模型與相機設定 <span id="vst" class="mut">載入中</span></summary><p class="mut">此角色可使用自己的模型網址。只需要「啟動」與「結束」兩類。A、B 兩支手機可共用同一個模型（在訓練頁選「共用」只訓練一次）。</p><div class="row"><input id="vmu" placeholder="留空使用此工站訓練頁模型；也可貼 Teachable Machine 網址" style="flex:1;min-width:220px"><button id="vml">載入</button><button id="vmc" class="ghost">清除網址</button></div><div class="row" style="margin-top:8px"><label class="mut">不良判定門檻 <select id="vth">${[.6, .7, .8, .9].map(v => `<option value="${v}" ${(S.vth || .7) == v ? "selected" : ""}>${v * 100}%</option>`).join("")}</select></label><label class="mut">完成穩定秒數 <select id="vend">${[1.5, 3, 5, 8].map(v => `<option value="${v}" ${(S.vend || 1.5) == v ? "selected" : ""}>${v} 秒</option>`).join("")}</select></label><input id="vau" type="checkbox" style="display:none"></div><p id="vsm" class="mut" style="margin:8px 0 0"></p></details></div>`;
       camBind(async () => { await vCam(0); await vCam(1) });
       $("#dualCamStart").onclick = async () => {
@@ -4411,10 +4594,10 @@ loadPreset(7);bomLoad();
       if (!n) return null; const [c, s] = Object.entries(acc).sort((a, b) => b[1] - a[1])[0]; return { c, p: s / n, k: vKind(c), img: vSnap(v) }
     }
     function vShow(a, pid, stt, zr = []) {
-      const ng = stt.startsWith("REWORK:AI"), el = $("#vres"); if (!el) return; const cls = ng ? "ng" : a.k === "ok" ? "ok" : "bg";
-      el.innerHTML = `<div class="vr ${cls}">${a.img ? `<img src="${a.img}" alt="完工照片">` : ""}<div><div class="mut">${esc(pid)} 完工照片 AI 判定</div><b>${a.k === "none" ? "區域檢查結果" : vTxt(a)}</b>${zr.map(z => `<div style="font-size:14px">${z.k === "ok" ? "[OK]" : z.p >= S.vth ? "[NG]" : "[?]"} ${esc(z.name)}：${esc(z.c)}${z.p < 1 ? `（${Math.round(z.p * 100)}%）` : ""}</div>`).join("")}<div class="mut">${ng ? "已自動記為重工" : a.k === "bg" ? "鏡頭沒拍到產品，未判定" : a.k === "work" ? "看起來還沒完成，暫記良品" : a.k === "ng" ? "信心不足門檻，暫記良品" : "記為良品"}</div>
-      <button class="ghost" id="vfx" style="margin-top:6px;padding:4px 10px;font-size:13px">${ng ? "AI 誤判，改為良品" : "其實是不良，改為重工"}</button></div></div>`;
-      $("#vfx").onclick = async () => { const to = ng ? "COMPLETED" : "REWORK:人工覆核"; try { await api(`event?group_id=eq.${encodeURIComponent(T.g)}&station_id=eq.${encodeURIComponent(T.st)}&product_id=eq.${encodeURIComponent(pid)}`, "PATCH", { status: to }); toast("✓ 已更正為 " + (ng ? "良品" : "重工")); el.innerHTML = ""; refresh() } catch (e) { toast("更正失敗：" + e.message) } }
+      const ng = /^(SCRAP|REWORK):AI/.test(stt), el = $("#vres"); if (!el) return; const cls = ng ? "ng" : a.k === "ok" ? "ok" : "bg";
+      el.innerHTML = `<div class="vr ${cls}">${a.img ? `<img src="${a.img}" alt="完工照片">` : ""}<div><div class="mut">${esc(pid)} 完工照片 AI 判定</div><b>${a.k === "none" ? "區域檢查結果" : vTxt(a)}</b>${zr.map(z => `<div style="font-size:14px">${z.k === "ok" ? "[OK]" : z.p >= S.vth ? "[NG]" : "[?]"} ${esc(z.name)}：${esc(z.c)}${z.p < 1 ? `（${Math.round(z.p * 100)}%）` : ""}</div>`).join("")}<div class="mut">${ng ? "已自動記為不良品" : a.k === "bg" ? "鏡頭沒拍到產品，未判定" : a.k === "work" ? "看起來還沒完成，暫記良品" : a.k === "ng" ? "信心不足門檻，暫記良品" : "記為良品"}</div>
+      <button class="ghost" id="vfx" style="margin-top:6px;padding:4px 10px;font-size:13px">${ng ? "AI 誤判，改為良品" : "其實是不良，改為不良品"}</button></div></div>`;
+      $("#vfx").onclick = async () => { const to = ng ? "COMPLETED" : "SCRAP:人工覆核"; try { await api(`event?group_id=eq.${encodeURIComponent(T.g)}&station_id=eq.${encodeURIComponent(T.st)}&product_id=eq.${encodeURIComponent(pid)}`, "PATCH", { status: to }); toast("✓ 已更正為 " + (ng ? "良品" : "不良品")); el.innerHTML = ""; refresh() } catch (e) { toast("更正失敗：" + e.message) } }
     }
     function vInit(q) {
       const key = T.g + "-" + T.st + (T.dual ? "-" + T.dualRole : ""), inp = $("#vmu"); if (q.vm) S.vm[key] = q.vm; save(); inp.value = tmURL(S.vm[key] || "");
@@ -4656,7 +4839,7 @@ loadPreset(7);bomLoad();
     }
     addEventListener("message", e => { if (e.data && e.data.type === "sim-height" && e.data.h) { const f = $("#simFrame"); if (f) f.style.height = Math.max(600, +e.data.h + 24) + "px" } });
     // ---- 路由 ----
-    function stop() { closeFS(); closeInviteModal(); clearInterval(tm); clearInterval(OP.tick); clearInterval(RT.fb); RT.fb = null; RT.cb = null; TR.cgen = (TR.cgen || 0) + 1; clearInterval(T.tick); clearInterval(T.dualPoll); clearInterval(T.compatPoll); if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } TR.live = 0; clearInterval(TR.iv); TR.iv = 0; vCam(0); V.live = 0; V.gen = (V.gen || 0) + 1; if (T.cam) { T.cam.stop().catch(() => { }); T.cam = null } }
+    function stop() { closeFS(); closeInviteModal(); hideEmergencyOverlay(); clearInterval(tm); clearInterval(OP.tick); clearInterval(RT.fb); RT.fb = null; RT.cb = null; TR.cgen = (TR.cgen || 0) + 1; clearInterval(T.tick); clearInterval(T.dualPoll); clearInterval(T.compatPoll); if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } TR.live = 0; clearInterval(TR.iv); TR.iv = 0; vCam(0); V.live = 0; V.gen = (V.gen || 0) + 1; if (T.cam) { T.cam.stop().catch(() => { }); T.cam = null } }
     function route() {
       stop(); const [p0, qs] = (location.hash || "#/dashboard").slice(2).split("?"), q = Object.fromEntries(new URLSearchParams(qs || ""));
       const urlInv = (q.invite || new URLSearchParams(location.search).get("invite") || "").trim();
