@@ -143,6 +143,11 @@
       padding: 16px
     }
 
+    main.sim-wide {
+      max-width: min(96vw, 1560px);
+      padding: 12px 16px
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -740,6 +745,76 @@
       background: var(--bad);
       color: #fff;
       transform: scale(.97)
+    }
+
+    .tselrow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px
+    }
+
+    .tselrow button {
+      min-height: 48px;
+      font-size: 16px
+    }
+
+    .tselrow button.on {
+      background: var(--pri);
+      color: #03211d;
+      border-color: var(--pri)
+    }
+
+    .shrgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      margin-top: 4px
+    }
+
+    .shrgrid .sh {
+      position: relative;
+      cursor: pointer;
+      border-radius: 10px;
+      overflow: hidden;
+      display: block
+    }
+
+    .shrgrid .sh img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block
+    }
+
+    .shrgrid .sh.on {
+      outline: 3px solid var(--pri);
+      outline-offset: -3px
+    }
+
+    .shrgrid .sh i {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .45);
+      color: #fff;
+      font-style: normal;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .shrgrid .sh.on i {
+      background: var(--pri);
+      color: #03211d
+    }
+
+    [data-libshot].on {
+      background: var(--bad);
+      color: #fff
     }
 
     .ttot {
@@ -2205,6 +2280,7 @@
           href="https://brian0985991686-source.github.io/new-chair-database-/" id="dcLink">資料中心</a></nav>
       <div class="row" id="ctl">
         <select id="g" aria-label="組別"></select><select id="r" aria-label="場次"></select>
+        <button id="noticeTopBtn" class="ghost" style="display:none" title="檢視歷史通知與發送全線通知">通知管理</button>
         <button id="invTopBtn" class="ghost" style="display:none" title="生成與管理訪客邀請碼">邀請碼</button>
         <button id="lk" class="ghost" title="帳號">帳號</button><span class="mut" id="rtStat"><i class="dot"></i>每 3
           秒同步</span>
@@ -2232,35 +2308,49 @@
    LAYOUT 上：資料來源與參數；中：模擬工廠；下：緩衝分析、AI × 碳排、輸出 */
 :root{color-scheme:dark;--bg:#07090a;--card:#101514;--ink:#e8f1ee;--mut:#8aa098;--line:#1f2b28;--pri:#2dd4bf;--pri2:#0f2e29;--bad:#f87171;--bad2:#2a1214;--warn:#fbbf24;--warn2:#2b2108;--ok:#4ade80;--ok2:#0f2a1a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.bar{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.logo{font-weight:800;font-size:18px;margin-right:auto}.logo small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+.bar{max-width:1520px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.logo{font-weight:800;font-size:18px;margin-right:auto}.logo small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 select,input,button{font:inherit;color:inherit}
-select,input{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 9px;min-height:36px}
-input[type=number]{width:74px}input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--pri)}
-button,.btn{background:var(--pri);color:#03211d;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+select,input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px}
+input[type=number]{width:80px}input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--pri)}
+button,.btn{background:var(--pri);color:#03211d;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s}button:active,.btn:active{opacity:.8}
 button.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-main{max-width:1100px;margin:auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.card h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+main{max-width:1520px;margin:auto;padding:14px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:700;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h1{font-size:clamp(22px,3.4vw,32px);line-height:1.15;margin:4px 0 6px;text-wrap:balance}
 .lede{color:var(--mut);margin:0 0 14px;max-width:70ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.kpi b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mut)}.kpi.good b{color:var(--ok)}.kpi.bad b{color:var(--bad)}
-.banner{padding:10px 14px;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:600;margin:10px 0}.banner.bad{background:var(--bad2);color:var(--bad)}.banner.warn{background:var(--warn2);color:var(--warn)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut);font-size:13px}
-.tw,.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}
-td input[type=number]{width:64px}td input.nm{width:130px}
-.tag{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--bad);color:#fff;margin-left:6px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mut)}.kpi.good b{color:var(--ok)}.kpi.bad b{color:var(--bad)}
+.banner{padding:12px 16px;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:600;margin:10px 0}.banner.bad{background:var(--bad2);color:var(--bad)}.banner.warn{background:var(--warn2);color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.mut{color:var(--mut);font-size:14px}
+.tw,.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:13px}
+td input[type=number]{width:76px}td input.nm{width:140px}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--bad);color:#fff;margin-left:6px}
 .sb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);min-width:160px}.sb i{display:block;height:100%}
 .lg{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--mut)}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.quick>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.quick b{font-size:13px}.quick input[type=number]{width:62px;min-height:32px;padding:4px 6px}.quick .e{border-style:dashed}
-.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:12px;flex-wrap:wrap}
-.tabs button{background:transparent;color:var(--mut);min-height:36px;padding:6px 12px}.tabs button.on{background:var(--pri);color:#03211d}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.quick>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.quick b{font-size:13px}.quick input[type=number]{width:70px;min-height:40px;padding:6px 8px}.quick .e{border-style:dashed}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px;border-radius:14px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;color:var(--mut);min-height:40px;padding:7px 14px;border-radius:10px;font-weight:700}.tabs button.on{background:var(--pri);color:#03211d}
+.sim-pane{display:none}.sim-pane.on{display:block}
+.sim-pr-grid{display:none;grid-template-columns:minmax(0,.92fr) minmax(0,1.25fr);gap:14px;align-items:start;margin-bottom:16px}
+.sim-pr-grid.on{display:grid}
+.sim-pr-grid>.card{margin-bottom:0;min-width:0;padding:16px}
+.sim-pr-grid table{font-size:13px}
+.sim-pr-grid th,.sim-pr-grid td{padding:6px 5px}
+.sim-pr-grid th:first-child,.sim-pr-grid td:first-child{white-space:normal;word-break:break-word;min-width:74px}
+.sim-pr-grid td input.nm{width:100%;min-width:82px;max-width:128px;min-height:34px;padding:4px 6px;font-size:13px}
+.sim-pr-grid td input[type=number]{width:54px;min-height:34px;padding:4px 5px;font-size:13px}
+.sim-pr-grid .row input[type=number]{width:64px;min-height:34px;padding:4px 6px;font-size:13px}
+.sim-pr-grid .sb{min-width:60px}
+.sim-pr-grid .kpis{grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin:10px 0}
+.sim-pr-grid .kpi{padding:8px 10px}.sim-pr-grid .kpi b{font-size:20px}.sim-pr-grid .kpi span{font-size:12px}
+@media(max-width:1120px){.sim-pr-grid{grid-template-columns:1fr}}
 #fac{position:relative;height:300px;min-width:620px}#fac canvas{position:absolute;inset:0;width:100%;height:100%}
 .fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -2269,11 +2359,16 @@ td input[type=number]{width:64px}td input.nm{width:130px}
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .cmp>div{border:1px solid var(--line);border-radius:14px;padding:12px}.cmp h3{margin:0 0 6px;font-size:14px}
 .hb{display:grid;grid-template-columns:7.5em 1fr 5.5em;gap:8px;align-items:center;font-size:13px;margin:5px 0}.hb .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:0 4px 4px 0}.hb b{text-align:right;font-variant-numeric:tabular-nums}
-details{margin-top:8px}summary{cursor:pointer;color:var(--pri);font-weight:600}
+details{margin-top:8px}summary{cursor:pointer;color:var(--pri);font-weight:600;min-height:44px;display:flex;align-items:center}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow-x:auto;max-height:260px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw}#toast.on{opacity:1}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
-@media(max-width:600px){.logo small{display:none}table{font-size:13px}}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;display:grid;gap:6px;justify-items:center;transition:border-color .15s,background .15s}
+.drop:hover,.drop.on{border-color:var(--pri);background:var(--pri2)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--mut);min-height:38px;padding:6px 14px;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--pri);color:#03211d}
+@media(max-width:600px){.logo small{display:none}table{font-size:14px}main{padding:16px 12px}.card{padding:16px}}
 </style>
 </head>
 <body>
@@ -2282,12 +2377,29 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
   <a class="btn ghost" href="#/dashboard" onclick="if(window.parent&&window.parent!==window){event.preventDefault();window.parent.location.hash='#/dashboard'}" style="text-decoration:none;color:var(--pri);border:1px solid var(--pri);background:transparent">← 回看板</a>
 </div></header>
 <main>
-<h1>模擬工廠：先在電腦裡試，再上產線</h1>
-<p class="lede">載入同學實際掃 QR 的工時，系統自動算出每站的平均時間與變異，再用離散事件模擬跑上百次，找出「中間要放幾個半成品才不會卡住」，並比較有無 AI 影像辨識時的報廢與碳排。</p>
+<h1>模擬工廠</h1>
+<div class="tabs" id="simTabs" role="tablist" aria-label="模擬功能切換">
+  <button class="on" data-tab="imp" role="tab" aria-selected="true">匯入實測</button>
+  <button data-tab="fac" role="tab" aria-selected="false">模擬工廠</button>
+  <button data-tab="pd" role="tab" aria-selected="false">預測資料</button>
+  <button data-tab="sw" role="tab" aria-selected="false">緩衝分析</button>
+  <button data-tab="carbon" role="tab" aria-selected="false">碳足跡與 AI 碳排</button>
+  <button data-tab="out" role="tab" aria-selected="false">輸出結果</button>
+</div>
 
-<div class="card">
+<div class="card sim-pane on" data-pane="imp">
+  <h2>匯入實測檔案</h2>
+  <div id="impDrop" class="drop" role="button" tabindex="0" aria-label="選擇或拖放 CSV 檔案">
+    <div style="font-size:28px;line-height:1;color:var(--pri)">⇪</div>
+    <div><b>拖放 CSV 到這裡</b>，或點選檔案</div>
+  </div>
+  <input id="impFile" type="file" accept=".csv,text/csv" multiple hidden>
+  <div id="impOut"></div>
+</div>
+
+<div class="card sim-pane" data-pane="fac">
   <input type="hidden" id="g" value="G01"><input type="hidden" id="r" value="1">
-  <h2><span>1. 模擬工廠 <span class="mut" id="srcInfo">目前：7 站（改良後）</span></span><span class="row"><button id="simEditBtn" class="ghost" style="padding:5px 12px;min-height:36px;font-size:13px">調整站點與產線</button><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="aiOn"> AI 影像辨識</label><button id="play" class="ghost">⏸ 暫停</button><button id="rst" class="ghost">⟲ 重播</button><select id="spd" aria-label="播放速度"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="30">×30</option></select></span></h2>
+  <h2><span>模擬工廠 <span class="mut" id="srcInfo">目前：7 站（改良後）</span></span><span class="row"><button id="simEditBtn" class="ghost" style="padding:5px 12px;min-height:36px;font-size:13px">調整站點與產線</button><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="aiOn"> AI 影像辨識</label><button id="play" class="ghost">⏸ 暫停</button><button id="rst" class="ghost">⟲ 重播</button><select id="spd" aria-label="播放速度"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="30">×30</option></select></span></h2>
   <div id="simEditPanel" style="display:none;margin-bottom:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)">
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <b>調整工作站順序與連線</b>
@@ -2321,62 +2433,87 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
   <input id="tl" type="range" min="0" max="1000" value="0" style="width:100%;min-height:0;padding:0;border:0;background:none;accent-color:var(--pri)" aria-label="時間軸">
   <div class="row" id="clock" style="font-variant-numeric:tabular-nums;font-weight:600"></div>
   <div style="margin-top:4px"><span class="lg"><i style="background:var(--pri)"></i>作業中</span><span class="lg"><i style="background:var(--warn)"></i>等料</span><span class="lg"><i style="background:#c08a4a"></i>半成品</span><span class="lg"><i style="background:var(--bad);border-radius:50%"></i>做錯的件</span></div>
-  <div id="verdict" style="margin-top:10px"></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="tw"><table id="res"></table></div>
 </div>
 
+<div class="sim-pr-grid sim-pane" data-pane="fac">
 <div class="card">
-  <h2>2. 詳細參數 <span class="mut">改任一格會自動重跑</span></h2>
+  <h2>詳細參數</h2>
   <div class="tw"><table id="stT"></table></div>
-  <p class="mut" style="margin:6px 0">CT＝平均作業秒數；CV＝變異係數（標準差÷平均，0 代表每次都一樣）。</p>
-  <div class="tw"><table id="edT"></table></div>
-  <p class="mut" style="margin:6px 0">預置＝開工前先放好的半成品數。</p>
-  <div class="row" style="margin-top:8px">
-    <label class="mut">模擬時間 <input id="H" type="number" min="0" step="5"> 分（0＝做完為止）</label>
-    <label class="mut">投入 <input id="N" type="number" min="0"> 套（0＝不限）</label>
+  <div class="tw" style="margin-top:10px"><table id="edT"></table></div>
+  <div class="row" style="margin-top:10px">
+    <label class="mut">模擬時間 <input id="H" type="number" min="0" step="5"> 分</label>
+    <label class="mut">投入 <input id="N" type="number" min="0"> 套</label>
     <label class="mut">重複次數 <input id="R" type="number" min="1" max="500"></label>
     <label class="mut">亂數種子 <input id="seed" type="number" min="1"></label>
   </div>
 </div>
 
-
-
 <div class="card">
-  <h2>3. 半成品要放多少？ <span class="row"><select id="swE" aria-label="分析哪個緩衝"></select><button id="sw">開始分析</button></span></h2>
-  <div id="swOut"><p class="mut">選一個緩衝，按「開始分析」：系統會把該處的數量從 0 一路加上去，每個數值都重跑多次取平均。</p></div>
+  <h2>模擬結果</h2>
+  <div id="verdict"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tw"><table id="res"></table></div>
+</div>
 </div>
 
-<div class="card" id="bomCard">
-  <h2>4. 零件表與碳足跡 <span class="row"><button id="bAdd" class="ghost">＋ 新增零件</button><button id="bDemo" class="ghost">還原示範值</button><button id="bExp" class="ghost">匯出 CSV</button><label class="btn ghost" style="border:1px solid var(--pri);color:var(--pri);background:transparent;display:inline-flex;align-items:center">匯入 CSV<input id="bImp" type="file" accept=".csv,text/csv" hidden></label></span></h2>
-  <p class="mut" style="margin-top:0">每一列是一種零件：填單重、材料的碳排係數（kgCO₂e/kg，請查環境部「碳足跡排放係數」資料集並寫在來源欄），以及它在每一站裝幾個。「重做報廢」是 AI 抓到錯誤、當站拆掉重做時，這個零件有幾成不能再用（可回收再裝就填 0）。</p>
+<div class="card sim-pane" data-pane="pd">
+  <h2>預測資料產生</h2>
+  <div class="row">
+    <label class="mut">方式 <select id="pdMode"><option value="auto">自動配適（用全部實測）</option><option value="emp">經驗重抽（用全部實測）</option><option value="four">四筆手填</option></select></label>
+    <label class="mut">工站 <select id="pdSt"></select></label>
+    <label class="mut">實測1 <input id="pd1" type="number" min="0" step="0.1"></label>
+    <label class="mut">實測2 <input id="pd2" type="number" min="0" step="0.1"></label>
+    <label class="mut">實測3 <input id="pd3" type="number" min="0" step="0.1"></label>
+    <label class="mut">實測4 <input id="pd4" type="number" min="0" step="0.1"></label>
+    <span class="mut">秒</span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label class="mut">曲線預設 <select id="pdDist">
+      <option value="gamma">Gamma 分配</option>
+      <option value="normal">常態分配</option>
+      <option value="tri">三角分配</option>
+      <option value="unif">均勻分配</option>
+      <option value="exp">指數分配</option>
+    </select></label>
+    <label class="mut">標準差（秒） <input id="pdSd" type="number" min="0" step="0.1" placeholder="自動"></label>
+    <label class="mut">產生筆數 <select id="pdN"><option>100</option><option>500</option><option selected>1000</option><option>5000</option></select></label>
+    <button id="pdGen">產生預測資料</button>
+    <button id="pdAll" class="ghost">全部工站一次配適套用</button>
+    <button id="pdApplyLo" class="ghost" disabled>套用低情境</button>
+    <button id="pdApply" class="ghost" disabled>套用中情境</button>
+    <button id="pdApplyHi" class="ghost" disabled>套用高情境</button>
+    <button id="pdCsv" class="ghost" disabled>下載 CSV</button>
+  </div>
+  <p class="mut" id="pdSrc" style="margin:8px 0 0"></p>
+  <div id="pdOut" style="margin-top:10px"></div>
+</div>
+
+<div class="card sim-pane" data-pane="sw">
+  <h2>緩衝分析 <span class="row"><select id="swE" aria-label="分析哪個緩衝"></select><button id="sw">開始分析</button></span></h2>
+  <div id="swOut"></div>
+</div>
+
+<div class="card sim-pane" id="bomCard" data-pane="carbon">
+  <h2>零件表與碳足跡 <span class="row"><button id="bAdd" class="ghost">＋ 新增零件</button><button id="bDemo" class="ghost">還原示範值</button><button id="bExp" class="ghost">匯出 CSV</button><label class="btn ghost" style="border:1px solid var(--pri);color:var(--pri);background:transparent;display:inline-flex;align-items:center">匯入 CSV<input id="bImp" type="file" accept=".csv,text/csv" hidden></label></span></h2>
   <div class="tw"><table id="bomT"></table></div>
   <div id="bomSum" style="margin-top:10px"></div>
   <p class="mut" id="bomMsg"></p>
-  <details><summary>計算方式</summary><p class="mut">單件碳排（g）＝單重（g）× 係數（kgCO₂e/kg）。<br>每張椅子碳足跡＝Σ（單件碳排 × 各站用量）。終檢才發現做錯 → 整張椅子報廢 → 損失＝每張椅子碳足跡。<br>AI 在第 i 站當場抓到 → 只拆第 i 站剛裝上去的零件重做 → 損失＝Σ（單件碳排 × 第 i 站用量 × 重做報廢比例）。前面各站的零件不受影響。</p></details>
 </div>
-<div class="card">
-  <h2>5. AI 影像辨識 × 報廢碳排</h2>
+<div class="card sim-pane" data-pane="carbon">
+  <h2>AI 影像辨識與碳排比較</h2>
   <div class="row">
     <label class="mut">即時檢出率 <input id="aD" type="number" min="0" max="100"> %</label>
     <label class="mut">提示後失誤下降 <input id="aP" type="number" min="0" max="100"> %</label>
     <label class="mut">當站重工耗時 <input id="aR" type="number" min="0" max="300"> % CT</label>
     <label class="mut">人工終檢檢出率 <input id="qD" type="number" min="0" max="100"> %</label>
-  </div>
-  <div class="row" style="margin-top:8px">
     <label class="mut">推估年產量 <input id="yr" type="number" min="0" step="1000"> 套</label>
   </div>
-  <p class="mut">碳排全部由上方「零件表」計算。沒有 AI：做錯的件一路流到最後，終檢才發現，整張椅子報廢，損失＝整張椅子所有零件的碳排；漏檢的流到客戶手上。有 AI：每站拍照比對，當場發現就當站拆掉重做，只損失這一站剛裝上、而且拆了不能再用的零件；即時提示也讓下一件更少出錯。</p>
   <div id="aiOut"></div>
 </div>
 
-<div class="card">
-  <h2>6. 輸出結果 <span class="row"><button id="cp" class="ghost">複製 JSON</button><button id="sv">儲存到 Supabase（sim_result）</button></span></h2>
-  <p class="mut">儲存後，看板（index.html）會在該組別顯示最新的模擬建議。若尚未建立 sim_result 資料表，先在 Supabase SQL Editor 執行 sim_result.sql。</p>
-  <details><summary>查看要儲存的內容</summary><pre id="js"></pre></details>
-</div>
-<div class="card mut" style="font-size:13px">
-  <b style="color:var(--ink)">模型說明</b>：離散事件模擬（Law, 2015）。每站作業時間採 Gamma 分配（平均＝CT、變異係數＝CV；CV＝1 即指數分配）；緩衝滿時上游做完放不下即「阻塞」（blocking after service）。WIP 以「套當量」計（四組椅腳各算 ¼ 套），並以利特爾法則 WIP＝TH×FT 自我檢核。引擎已用兩站指數產線的理論解驗證：緩衝 0/1/2/5 時產出率理論值 0.667/0.750/0.800/0.875，模擬值 0.667/0.751/0.801/0.875。示範情境的錯誤率、碳足跡與 7 站作業時間是假設值，請以實測取代。
+<div class="card sim-pane" data-pane="out">
+  <h2>輸出結果 <span class="row"><button id="cp" class="ghost">複製 JSON</button><button id="sv">儲存到 Supabase</button></span></h2>
+  <details><summary>查看 JSON</summary><pre id="js"></pre></details>
 </div>
 </main>
 <footer>資料僅用於流程改善，作業員不具名、不做個人績效評比。</footer>
@@ -2571,7 +2708,7 @@ $("#dfChain").onclick=()=>{rw.forEach((x,i)=>{x.n=i<rw.length-1?(rw[i+1].s||""):
 $("#dfs").onclick=()=>{applyFlowToSim();toast("✓ 已套用工作站設定到模擬")};
 function render(){
   $("#srcInfo").textContent="目前："+src;
-  $("#stT").innerHTML=`<tr><th>工站<th>CT 秒<th>CV<th>人數<th>錯誤率 %${M.stations.some(s=>s.n)?"<th>樣本數":""}</tr>`+M.stations.map((s,i)=>`<tr>
+  $("#stT").innerHTML=`<tr><th>工站<th>CT（秒）<th>CV（無單位）<th>人數<th>錯誤率（%）${M.stations.some(s=>s.n)?"<th>樣本數":""}</tr>`+M.stations.map((s,i)=>`<tr>
    <td><input class="nm" data-s="${i}" data-k="name" value="${esc(s.name)}" aria-label="工站名稱"><td><input type="number" step="0.1" min="0.1" data-s="${i}" data-k="ct" value="${s.ct}"><td><input type="number" step="0.05" min="0" max="2" data-s="${i}" data-k="cv" value="${s.cv}">
    <td><input type="number" min="1" max="9" data-s="${i}" data-k="servers" value="${s.servers}"><td><input type="number" step="0.5" min="0" max="100" data-s="${i}" data-k="p" data-x="100" value="${+(s.p*100).toFixed(2)}">${s.n?`<td>${s.n}`:M.stations.some(s=>s.n)?"<td>":""}</tr>`).join("");
   $("#edT").innerHTML=`<tr><th>緩衝<th>預置</tr>`+M.edges.map((e,i)=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td><input type="number" min="0" data-e="${i}" data-k="init" value="${e.init}"></tr>`).join("");
@@ -2585,7 +2722,8 @@ function render(){
   bomRender();
   $("#swE").innerHTML=M.edges.map((e,i)=>`<option value="${i}">${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}</option>`).join("");
   $("#swE").value=Math.min(M.sweep??0,M.edges.length-1);
-  swRes=null;$("#swOut").innerHTML='<p class="mut">選一個緩衝，按「開始分析」：系統會把該處的數量從 0 一路加上去，每個數值都重跑多次取平均。</p>';
+  pdSyncSt();
+  swRes=null;$("#swOut").innerHTML='';
   run();
 }
 const cfg=(o={})=>({stations:M.stations,edges:M.edges,horizon:M.H*60,N:M.N,seed:M.seed,ai:{...M.ai,on:!!M.aiOn},qcDetect:M.qcDetect,...(()=>{const c=bomCalc();return{chairCarbon:c.total,stLoss:c.loss}})(),...o});
@@ -2611,12 +2749,14 @@ function run(){
   const m=M.measured;let vd="";
   if(m){const d=(rep.lastExit-m.span)/m.span;vd=`<div class="banner ${Math.abs(d)<.1?"":"warn"}">孿生驗證：模擬做完 ${rep.good+rep.scrap+rep.esc>0?f1(rep.out,0):"-"} 套平均需 ${mmss(rep.lastExit)}（±${f1(rep.ci.lastExit,0)} 秒），實測 ${mmss(m.span)}（${esc(m.src)}），誤差 ${d>0?"+":""}${f1(d*100)}%。${Math.abs(d)<.1?"模型可信，可以拿來試新方案。":"誤差偏大：檢查 CV、站間搬運或暖線時間。"}</div>`}
   const s=rep.stations,blk=s.map((x,i)=>[x.blocked,i]).sort((a,b)=>b[0]-a[0])[0],stv=s.map((x,i)=>[x.starved,i]).filter(([,i])=>i>bi).sort((a,b)=>b[0]-a[0])[0];
-  vd+=`<div class="banner bad">瓶頸：${esc(M.stations[bi].name)}，作業中比例 ${pct(s[bi].busy)}。${blk&&blk[0]>.15?` 上游 ${esc(M.stations[blk[1]].name)} 有 ${pct(blk[0])} 的時間做好卻放不下（阻塞）。`:""}${stv&&stv[0]>.15?` 下游 ${esc(M.stations[stv[1]].name)} 有 ${pct(stv[0])} 的時間在等料。`:""}</div>`;
+  const wipIn=i=>rep.edges.filter(e=>e.to===i).reduce((a,e)=>({avg:a.avg+e.avg,max:Math.max(a.max,e.max)}),{avg:0,max:0});
+  const bw=wipIn(bi);
+  vd+=`<div class="banner bad">瓶頸：${esc(M.stations[bi].name)}，作業中比例 ${pct(s[bi].busy)}，瓶頸前平均堆積半成品 ${f1(bw.avg,1)} 個（最多 ${bw.max} 個），全線平均在製品 ${f1(rep.wipAvg,2)} 套。${blk&&blk[0]>.15?` 上游 ${esc(M.stations[blk[1]].name)} 有 ${pct(blk[0])} 的時間做好卻放不下（阻塞）。`:""}${stv&&stv[0]>.15?` 下游 ${esc(M.stations[stv[1]].name)} 有 ${pct(stv[0])} 的時間在等料。`:""}</div>`;
   $("#verdict").innerHTML=vd;
   $("#kpis").innerHTML=k(f1(rep.good,1)+" 套","良品產出（平均）")+k(f1(rep.goodTH*3600,1),"產出率 套/小時")+k(f1(rep.wipAvg,2)+" 套","平均在製品 WIP")+k(mmss(rep.ft),"平均流程時間 FT")
    +k(f1(rep.th*rep.ft,2),"檢核 TH×FT（應≈WIP）",Math.abs(rep.th*rep.ft-rep.wipAvg)<.05*rep.wipAvg+.05?"good":"bad")+k(f1(rep.scrap,1)+" / "+f1(rep.esc,1),"報廢 / 流出不良",rep.scrap+rep.esc>0?"bad":"")+k(f1(rep.carbon,2),"不良造成碳排 kgCO₂e");
-  $("#res").innerHTML=`<tr><th>工站<th style="text-align:left">時間分配<th>作業中<th>阻塞<th>飢餓<th>錯誤件</tr>`+s.map((x,i)=>`<tr><td>${esc(M.stations[i].name)}${i===bi?'<span class="tag">瓶頸</span>':""}<td style="text-align:left"><div class="sb" title="作業 ${pct(x.busy)}・阻塞 ${pct(x.blocked)}・飢餓 ${pct(x.starved)}"><i style="width:${x.busy*100}%;background:var(--pri)"></i><i style="width:${x.blocked*100}%;background:var(--bad)"></i><i style="width:${x.starved*100}%;background:var(--warn)"></i></div><td>${pct(x.busy)}<td>${pct(x.blocked)}<td>${pct(x.starved)}<td>${f1(x.err,1)}</tr>`).join("")
-   +`<tr><th>緩衝<th style="text-align:left">平均存量<th>最多<th colspan=3></tr>`+rep.edges.map(e=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td style="text-align:left">${f1(e.avg,2)} 個<td>${e.max}<td colspan=3></tr>`).join("");
+  $("#res").innerHTML=`<tr><th>工站<th style="text-align:left">時間分配<th>作業<th>阻塞<th>飢餓<th>站前WIP<th>最多<th>錯誤</tr>`+s.map((x,i)=>{const w=wipIn(i);return `<tr><td>${esc(M.stations[i].name)}${i===bi?'<span class="tag">瓶頸</span>':""}<td style="text-align:left"><div class="sb" title="作業 ${pct(x.busy)}・阻塞 ${pct(x.blocked)}・飢餓 ${pct(x.starved)}"><i style="width:${x.busy*100}%;background:var(--pri)"></i><i style="width:${x.blocked*100}%;background:var(--bad)"></i><i style="width:${x.starved*100}%;background:var(--warn)"></i></div><td>${pct(x.busy)}<td>${pct(x.blocked)}<td>${pct(x.starved)}<td>${f1(w.avg,1)} 個<td>${w.max}<td>${f1(x.err,1)}</tr>`}).join("")
+   +`<tr><th>緩衝（半成品區）<th style="text-align:left">平均存量<th>最多<th colspan=5></tr>`+rep.edges.map(e=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td style="text-align:left">${f1(e.avg,2)} 個<td>${e.max}<td colspan=5></tr>`).join("");
   aiRun();sync();startAnim();out();
 }
 
@@ -2702,6 +2842,348 @@ function step(n){if(!playing)return;const t=Math.min(last.T,ft+(n-t0)/1000*+$("#
 const ro=new ResizeObserver(()=>last&&drawAt(last.T*tl.value/1000));ro.observe($("#fac"));
 function startAnim(){layout();tl.value=0;if(rm){tl.value=1000;drawAt(last.T);setPlay(false)}else{drawAt(0);setPlay(true)}}
 
+// ---------- 匯入實測檔案 ----------
+let impRows=[],impFiles=[],impHashes=[];
+const impDrop=$("#impDrop"),impFile=$("#impFile");
+impDrop.onclick=()=>impFile.click();
+impDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();impFile.click()}};
+["dragover","dragenter"].forEach(ev=>impDrop.addEventListener(ev,e=>{e.preventDefault();impDrop.classList.add("on")}));
+["dragleave","drop"].forEach(ev=>impDrop.addEventListener(ev,e=>{e.preventDefault();impDrop.classList.remove("on")}));
+impDrop.addEventListener("drop",e=>impRead(e.dataTransfer.files));
+impFile.onchange=()=>{impRead(impFile.files);impFile.value=""};
+function impParse(text){
+  text=text.replace(/^\ufeff/,"");
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(x=>x!==""))rows.push(row);row=[]}
+    else cur+=c}
+  if(cur!==""||row.length){row.push(cur);if(row.some(x=>x!==""))rows.push(row)}
+  if(rows.length<2)return[];
+  const head=rows[0].map(h=>h.trim()),ix=n=>head.indexOf(n);
+  const iG=ix("group_id"),iR=ix("round_flow_id"),iS=ix("station_id"),iD=ix("duration_sec"),iSt=ix("start_time"),iF=ix("finish_time");
+  if(iS<0||iD<0)return null;
+  return rows.slice(1).map(r=>({g:iG>=0?r[iG]:"",round:iR>=0?r[iR]:"",st:String(r[iS]||"").trim().toUpperCase(),d:+r[iD],
+    start:iSt>=0?Date.parse(r[iSt]):NaN,finish:iF>=0?Date.parse(r[iF]):NaN})).filter(x=>x.st&&x.d>0);
+}
+function impFingerprint(text){
+  const t=text.replace(/^\ufeff/,"").replace(/\r\n?/g,"\n").trim();
+  let h1=0x811c9dc5,h2=5381;
+  for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);
+    h1=Math.imul(h1^c,0x01000193);h2=(Math.imul(h2,33)^c)|0}
+  return t.length+":"+(h1>>>0).toString(16)+":"+(h2>>>0).toString(16);
+}
+async function impRead(files){
+  const list=[...files].filter(f=>/\.csv$/i.test(f.name)||f.type.includes("csv"));
+  if(!list.length)return toast("請選擇 CSV 檔案");
+  let added=0;const bad=[],dup=[];
+  for(const f of list){
+    const text=await f.text(),fp=impFingerprint(text);
+    if(impHashes.includes(fp)){dup.push(f.name);continue}
+    const parsed=impParse(text);
+    if(!parsed||!parsed.length){bad.push(f.name);continue}
+    impRows.push(...parsed);impFiles.push(f.name);impHashes.push(fp);added+=parsed.length;
+  }
+  if(dup.length)toast("⚠ 重複檔案已擋下："+dup.join("、")+"（內容跟已匯入的完全一樣，重複匯入會讓筆數灌水、區間假裝變窄）");
+  if(bad.length)toast("讀不懂的檔案："+bad.join("、")+"（需要 station_id 與 duration_sec 欄位）");
+  if(added)toast(`✓ 已匯入 ${added} 筆`);
+  impRender();
+}
+function impStats(rows,excl){
+  const by={};let dropped=0;
+  rows.forEach(r=>{if(excl&&r.d<5){dropped++;return}(by[r.st]??=[]).push(r.d)});
+  const out=Object.keys(by).sort().map(st=>{const d=by[st],n=d.length,m=d.reduce((a,b)=>a+b,0)/n,
+    sd=n>1?Math.sqrt(d.reduce((a,x)=>a+(x-m)*(x-m),0)/(n-1)):0;
+    return{st,n,m,sd,cv:m?sd/m:0,min:Math.min(...d),max:Math.max(...d)}});
+  return{out,dropped};
+}
+function impRoundSuffix(r){const p=String(r||"").split("-");return p.length>1?p[p.length-1]:String(r||"")}
+function impSelGroups(groups){
+  const boxes=[...document.querySelectorAll(".impGchk")];
+  if(!boxes.length)return groups.slice();
+  const checked=boxes.filter(b=>b.checked).map(b=>b.value);
+  const sel=groups.filter(g=>checked.includes(g));
+  return sel.length?sel:groups.slice();
+}
+function impGroupLabel(groups,sel){
+  if(!groups.length)return"";
+  return sel.length===groups.length&&groups.length>1?`全部 ${sel.length} 組`:sel.join("＋");
+}
+function impRender(){
+  const el=$("#impOut");if(!impRows.length){el.innerHTML="";pdSrcUpdate();return}
+  const groups=[...new Set(impRows.map(r=>r.g).filter(Boolean))];
+  const selG=impSelGroups(groups);
+  const g=impGroupLabel(groups,selG);
+  const rounds=[...new Set(impRows.filter(r=>!groups.length||selG.includes(r.g)).map(r=>impRoundSuffix(r.round)).filter(Boolean))].sort();
+  const r0=$("#impRound")?$("#impRound").dataset.v:"";
+  const round=rounds.includes(r0)?r0:"";
+  const excl=$("#impExcl")?$("#impExcl").checked:true;
+  const rows=impRows.filter(r=>(!groups.length||selG.includes(r.g))&&(!round||impRoundSuffix(r.round)===round));
+  const{out,dropped}=impStats(rows,excl);
+  const span=selG.length===1&&round&&rows.length&&isFinite(rows[0].start)?(Math.max(...rows.map(r=>r.finish))-Math.min(...rows.map(r=>r.start)))/1000:NaN;
+  el.innerHTML=`
+   <div class="row" style="margin-top:16px">
+     ${groups.length?`<span class="mut">組別（勾選要一起算的，可多選）</span>${groups.map(x=>`<label class="mut" style="display:inline-flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" class="impGchk" value="${esc(x)}" ${selG.includes(x)?"checked":""}> ${esc(x)}</label>`).join("")}`:`<span class="mut">組別 <b style="color:var(--ink)">—</b></span>`}
+     <span class="seg" id="impRound" data-v="${esc(round)}" role="group" aria-label="場次"><button data-r="" class="${round===""?"on":""}">全部場次</button>${rounds.map(x=>`<button data-r="${esc(x)}" class="${round===x?"on":""}">${esc(x)}</button>`).join("")}</span>
+     <label class="mut" style="display:inline-flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="impExcl" ${excl?"checked":""}> 排除異常值（&lt;5 秒）</label>
+   </div>
+   <p class="mut">${esc(impFiles.join("、"))}・共 ${impRows.length} 筆，目前選取 ${esc(g||"全部")} ${rows.length} 筆${dropped?`，已排除 ${dropped} 筆異常`:""}${round&&isFinite(span)?`・實際總時間 ${mmss(span)}`:""}</p>
+   <div class="tw"><table><tr><th>工站<th>筆數<th>平均（秒）<th>標準差（秒）<th>CV（無單位）<th>最快（秒）<th>最慢（秒）</tr>
+   ${out.map(x=>`<tr><td><b>${esc(x.st)}</b><td>${x.n}<td>${f1(x.m,1)}<td>${f1(x.sd,1)}<td>${f1(x.cv,2)}<td>${f1(x.min,0)}<td>${f1(x.max,0)}</tr>`).join("")}</table></div>
+   <div class="row" style="margin-top:16px">
+     <button id="impApply">套用到模擬並執行</button>
+     <button id="impClear" class="ghost">清除匯入</button>
+   </div>`;
+  document.querySelectorAll(".impGchk").forEach(c=>c.onchange=()=>{
+    if(!document.querySelectorAll(".impGchk:checked").length){c.checked=true;return toast("至少要勾選一組")}
+    impRender()});
+  document.querySelectorAll("#impRound button").forEach(b=>b.onclick=()=>{$("#impRound").dataset.v=b.dataset.r;impRender()});
+  $("#impExcl").onchange=impRender;
+  $("#impClear").onclick=()=>{impRows=[];impFiles=[];impHashes=[];impRender();toast("已清除匯入資料")};
+  $("#impApply").onclick=()=>impApply(g,round,out,rows,span);
+  pdFillFromImport();
+}
+function stIdOf(s){return String((s&&(s.id||s.name.split(" ")[0]))||"").trim().toUpperCase()}
+function impApply(g,round,out,rows,span){
+  if(!out.length)return toast("沒有可套用的資料");
+  const has89=out.some(x=>/^ST0[89]$/.test(x.st));
+  if(has89&&!M.stations.some(s=>/^ST0[89]$/.test(stIdOf(s))))loadPreset(9);
+  else if(!has89&&M.stations.length!==7&&out.every(x=>/^ST0[1-7]$/.test(x.st)))loadPreset(7);
+  let applied=0;
+  out.forEach(x=>{const i=M.stations.findIndex(s=>stIdOf(s)===x.st);if(i<0||!M.stations[i])return;
+    M.stations[i].ct=+x.m.toFixed(1);M.stations[i].cv=+x.cv.toFixed(2);M.stations[i].n=x.n;applied++});
+  const termIdx=M.stations.findIndex((_,i)=>!M.edges.some(e=>e.from===i));
+  const termSt=termIdx>=0?stIdOf(M.stations[termIdx]):"ST07";
+  const chairs=rows.filter(r=>r.st===termSt).length||rows.filter(r=>r.st==="ST07").length;
+  if(chairs>0){M.N=chairs;M.H=0}
+  src=`${g||"匯入"} 實測${round?" "+round:""}（${rows.length} 筆）`;
+  M.measured=round&&isFinite(span)?{span,src:`${g} ${round} 實測`}:null;
+  render();
+  toast(`✓ 已套用 ${applied} 站實測數據，模擬已重跑`);
+  simSwitchTab("fac");
+  const v=document.querySelector("#verdict");if(v)v.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function pdImportValues(stIdx){
+  if(!impRows.length)return{d:[],st:"",g:"",round:""};
+  const groups=[...new Set(impRows.map(r=>r.g).filter(Boolean))];
+  const selG=impSelGroups(groups);
+  const g=impGroupLabel(groups,selG);
+  const round=$("#impRound")?$("#impRound").dataset.v:"";
+  const excl=$("#impExcl")?$("#impExcl").checked:true;
+  const st=stIdOf(M.stations[stIdx==null?+$("#pdSt").value:stIdx])||"ST01";
+  const d=impRows.filter(r=>(!groups.length||selG.includes(r.g))&&(!round||impRoundSuffix(r.round)===round)&&r.st===st&&(!excl||r.d>=5)).map(r=>r.d).sort((a,b)=>a-b);
+  return{d,st,g,round};
+}
+function pdFillFromImport(){
+  const{d}=pdImportValues();
+  if(d.length<2)return;
+  const pick=[.125,.375,.625,.875].map(p=>d[Math.min(d.length-1,Math.floor(d.length*p))]);
+  pick.forEach((v,i)=>{const e=$("#pd"+(i+1));e.value=+v.toFixed(1);e.style.outline=""});
+}
+function pdSrcUpdate(){
+  const el=$("#pdSrc");if(!el)return;
+  const{d,st,g,round}=pdImportValues();
+  el.textContent=d.length?`目前選取 ${g||""}${round?" "+round:" 全部場次"}・${st} 有 ${d.length} 筆實測可用（平均 ${f1(d.reduce((a,b)=>a+b,0)/d.length,1)} 秒）。自動配適／經驗重抽會用這 ${d.length} 筆，不再只挑四筆。`
+    :"尚未匯入 CSV：自動配適與經驗重抽需要先在最上面匯入實測檔案；或切到「四筆手填」。";
+}
+
+// ---------- 預測：四筆實測產生大量資料 ----------
+let pdData=null;
+function pdSyncSt(){const el=$("#pdSt");if(!el)return;const cur=+el.value||0;
+  el.innerHTML=M.stations.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");
+  el.value=cur<M.stations.length?cur:0;
+  [1,2,3,4].forEach(i=>{$("#pd"+i).placeholder="約 "+M.stations[+el.value].ct});pdSrcUpdate()}
+$("#pdSt").onchange=()=>{const s=M.stations[+$("#pdSt").value];if(s)[1,2,3,4].forEach(i=>{$("#pd"+i).placeholder="約 "+s.ct});pdFillFromImport();pdSrcUpdate()};
+function pdSample(r,dist,m,sd){
+  if(dist==="exp")return -Math.log(1-r())*m;
+  if(!(sd>0))return m;
+  if(dist==="normal"){let x;do{x=m+gauss(r)*sd}while(x<=0);return x}
+  if(dist==="tri")return Math.max(.1,m+Math.sqrt(6)*sd*(r()+r()-1));
+  if(dist==="unif")return Math.max(.1,m+(r()*2-1)*Math.sqrt(3)*sd);
+  return sampleT(r,m,sd/m);
+}
+// pd-fit-start
+function pdLgamma(x){const c=[0.9999999999998099,676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
+  if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-pdLgamma(1-x);
+  x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function pdDigamma(x){let r=0;while(x<8){r-=1/x;x++}const inv=1/x,inv2=inv*inv;
+  return r+Math.log(x)-0.5*inv-inv2*(1/12-inv2*(1/120-inv2/252))}
+function pdTrigamma(x){let r=0;while(x<8){r+=1/(x*x);x++}const inv=1/x,inv2=inv*inv;
+  return r+inv+0.5*inv2+inv*inv2*(1/6-inv2*(1/30-inv2/42))}
+function pdErf(x){const t=1/(1+0.3275911*Math.abs(x));
+  const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return x<0?-y:y}
+function pdGammaCdf(x,k,th){if(x<=0)return 0;const z=x/th;
+  if(z<k+1){let term=1/k,sum=term;for(let n=1;n<300;n++){term*=z/(k+n);sum+=term;if(term<sum*1e-12)break}
+    return Math.min(1,sum*Math.exp(-z+k*Math.log(z)-pdLgamma(k)))}
+  let b=z+1-k,c=1e300,d=1/b,h=d;
+  for(let i=1;i<300;i++){const an=-i*(i-k);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;
+    c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-12)break}
+  return Math.max(0,1-Math.exp(-z+k*Math.log(z)-pdLgamma(k))*h)}
+function pdFitAll(d){
+  const n=d.length,m=d.reduce((a,b)=>a+b,0)/n,lm=d.reduce((a,x)=>a+Math.log(x),0)/n,out=[];
+  // Gamma (MLE)
+  const s0=Math.log(m)-lm;
+  if(s0>1e-9){let k=(3-s0+Math.sqrt((s0-3)*(s0-3)+24*s0))/(12*s0);
+    for(let i=0;i<60;i++){const f=Math.log(k)-pdDigamma(k)-s0,fp=1/k-pdTrigamma(k);
+      const nk=k-f/fp;if(!(nk>0))break;if(Math.abs(nk-k)<1e-10){k=nk;break}k=nk}
+    const th=m/k,ll=(k-1)*d.reduce((a,x)=>a+Math.log(x),0)-d.reduce((a,x)=>a+x,0)/th-n*k*Math.log(th)-n*pdLgamma(k);
+    out.push({id:"gamma",name:"Gamma",par:`形狀 k=${f1(k,2)}、尺度 θ=${f1(th,2)}`,ll,
+      pdf:x=>Math.exp((k-1)*Math.log(x)-x/th-k*Math.log(th)-pdLgamma(k)),
+      cdf:x=>pdGammaCdf(x,k,th),sample:r=>sampleT(r,m,1/Math.sqrt(k))})}
+  // Lognormal (MLE)
+  const sg=Math.sqrt(d.reduce((a,x)=>a+(Math.log(x)-lm)*(Math.log(x)-lm),0)/n);
+  if(sg>1e-9){const ll=-d.reduce((a,x)=>a+Math.log(x),0)-n*Math.log(sg*Math.sqrt(2*Math.PI))
+      -d.reduce((a,x)=>a+(Math.log(x)-lm)*(Math.log(x)-lm),0)/(2*sg*sg);
+    out.push({id:"logn",name:"Lognormal",par:`μ=${f1(lm,3)}、σ=${f1(sg,3)}`,ll,
+      pdf:x=>Math.exp(-(Math.log(x)-lm)*(Math.log(x)-lm)/(2*sg*sg))/(x*sg*Math.sqrt(2*Math.PI)),
+      cdf:x=>0.5*(1+pdErf((Math.log(x)-lm)/(sg*Math.SQRT2))),
+      sample:r=>Math.exp(lm+sg*gauss(r))})}
+  // Weibull (MLE)
+  let kw=1.5;
+  for(let i=0;i<80;i++){let sk=0,skl=0,skll=0;
+    d.forEach(x=>{const xk=Math.pow(x,kw),lx=Math.log(x);sk+=xk;skl+=xk*lx;skll+=xk*lx*lx});
+    const f=1/kw+lm-skl/sk,fp=-1/(kw*kw)-(skll*sk-skl*skl)/(sk*sk);
+    const nk=kw-f/fp;if(!(nk>0.05&&nk<100))break;if(Math.abs(nk-kw)<1e-10){kw=nk;break}kw=nk}
+  const lam=Math.pow(d.reduce((a,x)=>a+Math.pow(x,kw),0)/n,1/kw);
+  const llw=n*Math.log(kw)-n*kw*Math.log(lam)+(kw-1)*d.reduce((a,x)=>a+Math.log(x),0)
+    -d.reduce((a,x)=>a+Math.pow(x/lam,kw),0);
+  out.push({id:"weib",name:"Weibull",par:`形狀 k=${f1(kw,2)}、尺度 λ=${f1(lam,1)}`,ll:llw,
+    pdf:x=>(kw/lam)*Math.pow(x/lam,kw-1)*Math.exp(-Math.pow(x/lam,kw)),
+    cdf:x=>1-Math.exp(-Math.pow(x/lam,kw)),
+    sample:r=>lam*Math.pow(-Math.log(1-r()),1/kw)});
+  out.forEach(f=>{f.aic=4-2*f.ll;
+    f.ks=Math.max(...d.map((x,i)=>Math.max(Math.abs((i+1)/n-f.cdf(x)),Math.abs(f.cdf(x)-i/n))))});
+  out.sort((a,b)=>a.aic-b.aic);
+  return out;
+}
+function pdBootMeanCI(d,r,B){
+  const n=d.length,means=[];
+  for(let b=0;b<B;b++){let s=0;for(let i=0;i<n;i++)s+=d[Math.floor(r()*n)];means.push(s/n)}
+  means.sort((a,b)=>a-b);
+  return[means[Math.floor(.025*B)],means[Math.min(B-1,Math.floor(.975*B))]];
+}
+// pd-fit-end
+$("#pdGen").onclick=()=>{
+  const mode=$("#pdMode").value,n=+$("#pdN").value,r=mkRng(M.seed||1);
+  const stIdx=+$("#pdSt").value;
+  let src=[],data=[],fit=null,fits=null,ci=null,srcLabel="",warn="";
+  if(mode==="four"){
+    const els=[1,2,3,4].map(i=>$("#pd"+i));
+    const xs=els.map(e=>+e.value).filter(x=>x>0);
+    if(xs.length<2){
+      els.forEach(e=>e.style.outline=+e.value>0?"":"2px solid var(--bad)");
+      $("#pdOut").innerHTML=`<div class="banner warn">先填實測秒數再按產生：四格都填最好，至少兩格。灰色的「約 XX」只是提示，不是已經填好的數字。${impRows.length?"":"也可以先在最上面匯入 CSV，改用自動配適。"}</div>`;
+      const first=els.find(e=>!(+e.value>0));if(first)first.focus();
+      return;
+    }
+    els.forEach(e=>e.style.outline="");
+    src=xs;
+    const m=xs.reduce((a,b)=>a+b,0)/xs.length;
+    const sdAuto=Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/(xs.length-1));
+    const sdIn=+$("#pdSd").value,sd=sdIn>0?sdIn:sdAuto,dist=$("#pdDist").value;
+    data=Array.from({length:n},()=>pdSample(r,dist,m,sd)).sort((a,b)=>a-b);
+    const tcrit={1:12.71,2:4.303,3:3.182}[xs.length-1]||2.776;
+    const mg=tcrit*sdAuto/Math.sqrt(xs.length);
+    ci=[Math.max(0.1,m-mg),m+mg];
+    srcLabel=`四筆手填（實際填 ${xs.length} 筆）・${{gamma:"Gamma",normal:"常態",tri:"三角",unif:"均勻",exp:"指數"}[dist]}分配${sdIn>0?`・手動標準差 ${f1(sd,1)} 秒`:""}`;
+    warn=`<div class="banner warn">只有 ${xs.length} 筆實測：平均 ${f1(m,1)} 秒的 95% 不確定區間是 <b>${f1(ci[0],1)}–${f1(ci[1],1)} 秒</b>，寬成這樣。產生 ${n} 筆不會增加資訊，P5／P95 是曲線假設編出來的尾巴。建議匯入 CSV 用全部實測配適，或至少用低／高情境各跑一次看結果差多少。</div>`;
+  }else{
+    const iv=pdImportValues();src=iv.d;
+    if(src.length<8){
+      $("#pdOut").innerHTML=`<div class="banner warn">${iv.st||"本站"} 目前只有 ${src.length} 筆實測，配適曲線至少要 8 筆才不算亂猜。先在最上面匯入 CSV（或換組別／場次／工站），不然就切到「四筆手填」並看它的不確定區間。</div>`;
+      return;
+    }
+    if(mode==="auto"){fits=pdFitAll(src);fit=fits[0];
+      data=Array.from({length:n},()=>fit.sample(r)).sort((a,b)=>a-b);
+      srcLabel=`${iv.g||""}${iv.round?" "+iv.round:" 全部場次"}・${iv.st} 全部 ${src.length} 筆實測，自動配適選 ${fit.name}（${fit.par}）`;
+    }else{
+      data=Array.from({length:n},()=>src[Math.floor(r()*src.length)]).sort((a,b)=>a-b);
+      srcLabel=`${iv.g||""}${iv.round?" "+iv.round:" 全部場次"}・${iv.st} 全部 ${src.length} 筆實測，經驗重抽（產生值只會是實測出現過的秒數）`;
+    }
+    ci=pdBootMeanCI(src,r,1000);
+    if(src.length<20)warn=`<div class="banner warn">實測只有 ${src.length} 筆，配適和區間都還偏粗；能再多量幾場，結果會穩很多。</div>`;
+  }
+  const gm=data.reduce((a,b)=>a+b,0)/n,gsd=Math.sqrt(data.reduce((a,x)=>a+(x-gm)*(x-gm),0)/(n-1));
+  const q=p=>data[Math.min(n-1,Math.floor(p*n))];
+  const sm=src.reduce((a,b)=>a+b,0)/src.length;
+  pdData={st:stIdx,data,mean:gm,sd:gsd,srcN:src.length,ciLo:ci[0],ciHi:ci[1]};
+  // 圖：實測直方圖 + 配適曲線（四筆模式畫產生資料直方圖）
+  const chartSrc=mode==="four"?data:src;
+  const lo=Math.min(...chartSrc),hi=Math.max(...chartSrc);
+  const bins=mode==="four"?24:Math.max(8,Math.min(16,Math.round(Math.sqrt(src.length)*1.5)));
+  const bw=(hi-lo)/bins||1,cnts=Array(bins).fill(0);
+  chartSrc.forEach(x=>cnts[Math.min(bins-1,Math.floor((x-lo)/bw))]++);
+  const mx=Math.max(...cnts),W=240,H=90,barW=W/bins;
+  const bars=cnts.map((c,i)=>`<rect x="${(i*barW).toFixed(1)}" y="${(H-c/mx*H).toFixed(1)}" width="${(barW-1).toFixed(1)}" height="${(c/mx*H).toFixed(1)}" fill="var(--pri)" opacity=".55"><title>${f1(lo+i*bw,0)}–${f1(lo+(i+1)*bw,0)} 秒：${c} 筆</title></rect>`).join("");
+  let curve="";
+  if(fit){const pts=[];for(let i=0;i<=60;i++){const x=lo+(hi-lo)*i/60;
+      const y=fit.pdf(x)*src.length*bw;pts.push(`${(i/60*W).toFixed(1)},${(H-Math.min(y,mx)/mx*H).toFixed(1)}`)}
+    curve=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(--bad)" stroke-width="2"/>`}
+  const fitTable=fits?`<div class="tw"><table><tr><th>曲線<th>參數<th>AIC（越小越像）<th>KS 距離（越小越像）</tr>
+    ${fits.map((f,i)=>`<tr><td><b>${f.name}</b>${i===0?" ✓ 選用":""}<td>${f.par}<td>${f1(f.aic,1)}<td>${f1(f.ks,3)}</tr>`).join("")}</table></div>
+    <p class="mut">紅線是選用曲線，長條是實測分布；紅線跟長條形狀對不上，就代表這條曲線不適合，換經驗重抽比較老實。</p>`:"";
+  $("#pdOut").innerHTML=`${warn}<div class="kpis">
+    <div class="kpi"><b>${f1(sm,1)} 秒</b><span>實測平均（${src.length} 筆）</span></div>
+    <div class="kpi"><b>${f1(ci[0],1)}–${f1(ci[1],1)}</b><span>平均 95% 不確定區間（秒）</span></div>
+    <div class="kpi"><b>${f1(gm,1)} 秒</b><span>產生資料平均（CT）・標準差 ${f1(gsd,1)}（CV ${f1(gsd/gm,2)}）</span></div>
+    <div class="kpi"><b>${f1(q(.05),0)} / ${f1(q(.5),0)} / ${f1(q(.95),0)}</b><span>P5 / 中位數 / P95 秒・產生 ${n} 筆</span></div></div>
+   <p class="mut">${esc(srcLabel)}</p>
+   <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:110px;background:var(--bg);border:1px solid var(--line);border-radius:10px">${bars}${curve}</svg>
+   <div class="row" style="justify-content:space-between"><span class="mut">最快 ${f1(lo,1)} 秒</span><span class="mut">${mode==="four"?"產生資料分布":"實測分布"+(fit?"＋配適曲線":"")}</span><span class="mut">最慢 ${f1(hi,1)} 秒</span></div>
+   ${fitTable}
+   <p class="mut">套用時：中情境用產生平均，低／高情境用區間下／上限當 CT（CV 不變）。三種都跑一次，結論如果翻盤，代表實測還不夠，別只報中間那個數字。前 20 筆：${data.slice(0,20).map(x=>f1(x,1)).join("、")}…</p>`;
+  $("#pdApply").disabled=false;$("#pdApplyLo").disabled=false;$("#pdApplyHi").disabled=false;$("#pdCsv").disabled=false;
+  $("#pdOut").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+function pdApplyScenario(which){
+  if(!pdData)return;const s=M.stations[pdData.st];if(!s)return toast("工站不存在，請重新產生");
+  const ct=which==="lo"?pdData.ciLo:which==="hi"?pdData.ciHi:pdData.mean;
+  s.ct=+ct.toFixed(1);s.cv=+(pdData.sd/pdData.mean).toFixed(2);s.n=pdData.srcN;
+  render();toast(`✓ 已套用到 ${s.name}（${which==="lo"?"低":which==="hi"?"高":"中"}情境）：CT ${s.ct} 秒、CV ${s.cv}、實測 ${s.n} 筆，模擬已重跑`);
+}
+$("#pdApply").onclick=()=>pdApplyScenario("mid");
+$("#pdApplyLo").onclick=()=>pdApplyScenario("lo");
+$("#pdApplyHi").onclick=()=>pdApplyScenario("hi");
+$("#pdAll").onclick=()=>{
+  const mode=$("#pdMode").value;
+  if(mode==="four")return toast("四筆手填沒辦法一次配適全部工站，請先切到「自動配適」或「經驗重抽」");
+  if(!impRows.length)return toast("先在最上面匯入 CSV，才能全部工站一次配適");
+  const r=mkRng(M.seed||1),rows=[];let applied=0;
+  M.stations.forEach((s,i)=>{
+    const iv=pdImportValues(i),src=iv.d;
+    if(src.length<8){rows.push(`<tr><td><b>${esc(s.name)}</b><td>${src.length}<td colspan="5">筆數不足 8 筆，未套用（保留原 CT ${s.ct}、CV ${s.cv}）</tr>`);return}
+    let fitName,data;
+    if(mode==="auto"){const fit=pdFitAll(src)[0];fitName=fit.name;
+      data=Array.from({length:1000},()=>fit.sample(r));
+      var ks=fit.ks;
+    }else{fitName="經驗重抽";ks=null;
+      data=Array.from({length:1000},()=>src[Math.floor(r()*src.length)])}
+    const gm=data.reduce((a,b)=>a+b,0)/1000;
+    const gsd=Math.sqrt(data.reduce((a,x)=>a+(x-gm)*(x-gm),0)/999);
+    const ci=pdBootMeanCI(src,r,1000);
+    const sm=src.reduce((a,b)=>a+b,0)/src.length;
+    s.ct=+gm.toFixed(1);s.cv=+(gsd/gm).toFixed(2);s.n=src.length;applied++;
+    rows.push(`<tr><td><b>${esc(s.name)}</b><td>${src.length}<td>${fitName}<td>${f1(sm,1)}<td>${f1(ci[0],1)}–${f1(ci[1],1)}<td>${f1(s.cv,2)}<td>${ks==null?"—":f1(ks,3)}</tr>`);
+  });
+  pdData=null;
+  $("#pdApply").disabled=true;$("#pdApplyLo").disabled=true;$("#pdApplyHi").disabled=true;$("#pdCsv").disabled=true;
+  render();
+  $("#pdOut").innerHTML=`<p class="mut">已用目前勾選的組別／場次，逐站${mode==="auto"?"自動配適選線":"經驗重抽"}並套用中情境（CT＝產生平均、CV 照配適結果），共套用 ${applied} 站，模擬已重跑。低／高情境要逐站切換工站、按產生後再套。</p>
+   <div class="tw"><table><tr><th>工站<th>實測筆數<th>選用方式<th>實測平均（秒）<th>平均不確定區間<th>CV（無單位）<th>KS（像不像）</tr>${rows.join("")}</table></div>
+   <p class="mut">看表就看三件事：筆數夠不夠、區間寬不寬、CV 大不大。KS 超過 0.2 的站形狀不太像，考慮改經驗重抽或多量幾筆。</p>`;
+  toast(`✓ 全部工站配適完成，已套用 ${applied} 站`);
+  $("#pdOut").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("#pdCsv").onclick=()=>{if(!pdData)return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff秒數\n"+pdData.data.map(x=>x.toFixed(2)).join("\n")],{type:"text/csv"}));
+  a.download="預測資料_"+M.stations[pdData.st].name+".csv";a.click();URL.revokeObjectURL(a.href)};
+
 // ---------- 緩衝分析 ----------
 $("#sw").onclick=()=>{const ei=+$("#swE").value,mode="init",e=M.edges[ei],up=M.stations[e.from],dn=M.stations[e.to];
   $("#sw").disabled=true;$("#swOut").innerHTML='<p class="mut">分析中…</p>';
@@ -2768,7 +3250,7 @@ const pc=p=>(+p.g||0)/1000*(+p.ef||0);// 單件 kgCO2e
 const bomCalc=()=>{const n=M.stations.length,add=new Array(n).fill(0),loss=new Array(n).fill(0);
   B.parts.forEach(p=>view(p).forEach((q,i)=>{add[i]+=pc(p)*q;loss[i]+=pc(p)*q*(+p.scr||0)}));return{add,loss,total:add.reduce((a,b)=>a+b,0)}};
 function bomRender(){bomFit();const S=M.stations,c=bomCalc(),g=x=>f1(x*1000,1);
-  $("#bomT").innerHTML=`<tr><th>料號<th style="text-align:left">名稱<th style="text-align:left">材質<th>單重 g<th>係數<th style="text-align:left">係數來源<th>重做報廢 %${S.map(s=>`<th title="${esc(s.name)}">${esc(s.name.length>6?s.name.slice(0,6)+"…":s.name)}`).join("")}<th>每張用量<th>每張碳排 g<th></tr>`+
+  $("#bomT").innerHTML=`<tr><th>料號<th style="text-align:left">名稱<th style="text-align:left">材質<th>單重（g）<th>碳足跡係數（kgCO₂e/kg）<th style="text-align:left">係數來源<th>重做報廢（%）${S.map(s=>`<th title="${esc(s.name)}">${esc(s.name.length>6?s.name.slice(0,6)+"…":s.name)}`).join("")}<th>每張用量<th>每張碳排（g）<th></tr>`+
    B.parts.map((p,i)=>`<tr><td><input class="nm" style="width:70px" data-b="${i}" data-f="id" value="${esc(p.id)}" aria-label="料號"><td><input class="nm" style="width:110px" data-b="${i}" data-f="name" value="${esc(p.name)}" aria-label="名稱"><td><input class="nm" style="width:100px" data-b="${i}" data-f="mat" value="${esc(p.mat)}" aria-label="材質">
      <td><input type="number" min="0" step="0.1" data-b="${i}" data-f="g" value="${p.g}" aria-label="單重"><td><input type="number" min="0" step="0.01" data-b="${i}" data-f="ef" value="${p.ef}" aria-label="係數"><td><input class="nm" style="width:170px" data-b="${i}" data-f="src" value="${esc(p.src)}" aria-label="係數來源">
      <td><input type="number" min="0" max="100" data-b="${i}" data-f="scr" data-x="100" value="${Math.round(p.scr*100)}" aria-label="重做報廢比例">${view(p).map((q,j)=>`<td><input type="number" min="0" max="99" style="width:52px" data-b="${i}" data-u="${j}" value="${q}" aria-label="${esc(S[j].name)} 用量">`).join("")}
@@ -2801,12 +3283,19 @@ async function bomLoad(){if(!bomAuth())return $("#bomMsg").textContent="未登�
 function payload(){return{group_id:$("#g").value,round:$("#r").value,scenario:src,
   params:{H_min:M.H,N:M.N,R:M.R,stations:M.stations.map(({name,ct,cv,servers,p,newbie,f0,lr})=>({name,ct,cv,servers,p,newbie,f0,lr})),edges:M.edges,ai:M.ai,qcDetect:M.qcDetect,bom:B,chairCarbon_kg:+bomCalc().total.toFixed(4)},
   result:{good:rep.good,th_per_hr:rep.goodTH*3600,wip:rep.wipAvg,ft_sec:rep.ft,span_sec:rep.lastExit,bottleneck:M.stations[rep.stations.reduce((b,s,i,a)=>s.busy>a[b].busy?i:b,0)].name,
-    stations:rep.stations.map(s=>({name:s.name,busy:+s.busy.toFixed(3),blocked:+s.blocked.toFixed(3),starved:+s.starved.toFixed(3)})),buffer:swRes&&{edge:swRes.edge,mode:swRes.mode,value:swRes.value,th_per_hr:swRes.th},ai:aiRes},
+    stations:rep.stations.map((s,i)=>({name:s.name,busy:+s.busy.toFixed(3),blocked:+s.blocked.toFixed(3),starved:+s.starved.toFixed(3),wip_before_avg:+rep.edges.filter(e=>e.to===i).reduce((a,e)=>a+e.avg,0).toFixed(2),wip_before_max:rep.edges.filter(e=>e.to===i).reduce((a,e)=>Math.max(a,e.max),0)})),buffer:swRes&&{edge:swRes.edge,mode:swRes.mode,value:swRes.value,th_per_hr:swRes.th},ai:aiRes},
   rec_buffer:swRes?swRes.value:null,rec_edge:swRes?swRes.edge:null,th_per_hr:+(rep.goodTH*3600).toFixed(2),wip:+rep.wipAvg.toFixed(3),ft_sec:+rep.ft.toFixed(1),co2_saved_per_chair_kg:aiRes?+aiRes.saved_per_chair.toFixed(4):null}}
 function out(){$("#js").textContent=JSON.stringify(payload(),(k,v)=>typeof v==="number"?+v.toFixed(4):v,2)}
 $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#js").textContent);toast("已複製")}catch{toast("無法複製，請展開後手動選取")}};
 $("#sv").onclick=async()=>{const p=JSON.parse($("#js").textContent);$("#sv").disabled=true;try{await api("sim_result","POST",p);toast("✓ 已存到 sim_result，看板會顯示這筆建議")}catch(e){toast("儲存失敗："+e.message+"（預覽頁無法連線；或尚未建立 sim_result 表）")}$("#sv").disabled=false};
 loadPreset(7);bomLoad();
+function simSwitchTab(tab){
+  document.querySelectorAll("#simTabs button").forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
+  document.querySelectorAll(".sim-pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===tab));
+  if(tab==="fac"&&last){layout();drawAt(last.T*tl.value/1000)}
+  if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:"sim-height",h:document.documentElement.scrollHeight},"*")}catch{}}
+}
+document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchTab(b.dataset.tab));
 // Embedded mode helper (auto-hide duplicate header, sync group/round, auto-height)
 (function(){
   if(window.parent && window.parent !== window){
@@ -3094,10 +3583,14 @@ loadPreset(7);bomLoad();
       }
       return [...visited].sort();
     }
+    const NOTICE_MAX_AGE_MS = 5 * 60 * 1000;
     function getLatestNotice(ev, fl, viewerSt) {
-      const vSt = String(viewerSt || "").trim().toUpperCase();
-      const allAl = (ev || []).filter(e => /^(SCRAP|ALERT):/.test(e.status || ""))
-        .sort((a, b) => new Date(a.finish_time || a.start_time).getTime() - new Date(b.finish_time || b.start_time).getTime());
+      const vSt = String(viewerSt || "").trim().toUpperCase(), nowMs = Date.now();
+      const allAl = (ev || []).filter(e => {
+        if (!/^(SCRAP|ALERT):/.test(e.status || "")) return false;
+        const ts = new Date(e.finish_time || e.start_time).getTime();
+        return isFinite(ts) && (nowMs - ts) <= NOTICE_MAX_AGE_MS;
+      }).sort((a, b) => new Date(a.finish_time || a.start_time).getTime() - new Date(b.finish_time || b.start_time).getTime());
       const relevant = allAl.filter(e => {
         if (isLineWideNotice(e)) return true;
         if (!vSt || vSt === "ADMIN" || vSt === "ALL") return true;
@@ -3340,7 +3833,7 @@ loadPreset(7);bomLoad();
       ${adm() ? `<button data-fsm="mgr" class="${FS.mode === "mgr" ? "on" : ""}">管理者模式</button>` : ""}
     </div>
     <div class="row" style="gap:6px">
-      ${adm() ? `<button id="fsInvite" class="ghost" style="padding:6px 12px;font-size:13px" title="生成訪客邀請碼，讓訪客將數據紀錄到指定帳號">訪客邀請碼</button>` : ""}
+      ${adm() ? `<button id="fsNoticeBtn" class="ghost" style="padding:6px 12px;font-size:13px" title="檢視歷史通知與發送通知">通知管理</button><button id="fsInvite" class="ghost" style="padding:6px 12px;font-size:13px" title="生成訪客邀請碼，讓訪客將數據紀錄到指定帳號">訪客邀請碼</button>` : ""}
       <button id="fsFull" class="ghost" style="padding:6px 12px;font-size:13px">${document.fullscreenElement ? "退出全螢幕" : "全螢幕"}</button>
       <button id="fsClose" class="ghost" style="padding:6px 12px;font-size:13px">✕ 關閉</button>
     </div>
@@ -3438,6 +3931,7 @@ loadPreset(7);bomLoad();
         el.querySelectorAll("[data-fsdel]").forEach(b => b.onclick = async () => { const item = ev.find(x => String(x.id) === b.dataset.fsdel); try { if (await delEvent(item, g, r)) { if ($("#dv")) dash(); else opSync() } } catch (err) { toast("刪除失敗：" + err.message) } });
         el.querySelectorAll("[data-fscancel]").forEach(b => b.onclick = async () => { if (await adminCancelActiveTimer(g, r, b.dataset.fscancel)) { if ($("#dv")) dash(); else opSync() } });
       }
+      if ($("#fsNoticeBtn")) $("#fsNoticeBtn").onclick = () => openNoticeManager();
       if ($("#fsInvite")) $("#fsInvite").onclick = () => openInviteModal();
       $("#fsClose").onclick = closeFS;
       $("#fsFull").onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else document.documentElement.requestFullscreen?.().catch(() => toast("此瀏覽器不支援全螢幕")) };
@@ -3524,7 +4018,7 @@ loadPreset(7);bomLoad();
     </div>
   </div>`: "";
         const noticeBar = renderNoticeBar(ev, fl, "ADMIN");
-        $("#dv").innerHTML = (noticeBar ? `<div style="margin-bottom:12px">${noticeBar}</div>` : "") + `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">橫向放大檢視模式 <span class="mut" style="font-weight:500">適合平板／電視橫向即時監控進度、各站狀況與在製品</span></span><span class="row" style="gap:8px"><button id="fsOp">作業員模式</button><button id="fsMgr" class="ghost">管理者模式</button>${adm() ? `<button id="dashInvBtn" class="ghost">訪客邀請碼</button>` : ""}</span></div></div>` + (c.bn ? `<div class="banner">目前瓶頸：${c.bn}（平均 CT ${f1(c.maxCT, "s")}），限制整條線產出</div>` : "") +
+        $("#dv").innerHTML = (noticeBar ? `<div style="margin-bottom:12px">${noticeBar}</div>` : "") + `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">橫向放大檢視模式 <span class="mut" style="font-weight:500">適合平板／電視橫向即時監控進度、各站狀況與在製品</span></span><span class="row" style="gap:8px"><button id="fsOp">作業員模式</button><button id="fsMgr" class="ghost">管理者模式</button>${adm() ? `<button id="dashNoticeBtn" class="ghost">通知管理</button><button id="dashInvBtn" class="ghost">訪客邀請碼</button>` : ""}</span></div></div>` + (c.bn ? `<div class="banner">目前瓶頸：${c.bn}（平均 CT ${f1(c.maxCT, "s")}），限制整條線產出</div>` : "") +
           `<div class="kpis">${k(c.outN + (target ? ` / ${target}` : "") + " 組", "終點站 " + (c.term || "-") + " 產出" + (target ? `（達成 ${goalPct}%）` : ""), target > 0 ? c.outN >= target : null)}${k(f1(c.actCT, "s"), "本次生產活動 CT /組", c.actCT == null ? null : c.actCT <= 133, "≤133s")}${k(f1(c.steady, "s"), "穩態產出間隔 /組")}
   ${k(f1(c.lb, "%"), "線平衡率", c.lb == null ? null : c.lb >= 85, "≥85%")}${k(f1(c.util, "%"), "全線稼動率", c.util == null ? null : c.util >= 65, "≥65%")}${k(f1(c.wait, "s"), "總等待時間")}${k(f1(c.pred, "s"), "下一組預測（3 期移動平均）")}${k(c.scrap + " 件", "不良品筆數" + (aiN ? `（AI 攔截 ${aiN}）` : ""), c.scrap ? false : null)}</div>
   <div class="card"><h2><span>工作站即時狀況、順序與 WIP <span class="mut">${esc(pk)}｜${stInfo.length} 站｜站間 WIP ${totalWip} 套</span></span>${adm() ? `<button id="dEditBtn" class="${DASH_EDIT ? "" : "ghost"} np" style="padding:5px 12px;font-size:13px">${DASH_EDIT ? "✓ 完成調整" : "調整順序與在製品"}</button>` : ""}</h2>
@@ -3567,6 +4061,7 @@ loadPreset(7);bomLoad();
           mmd().then(() => mermaid.render("mm" + Date.now(), m)).then(o => { const e = $("#mm"); if (e) e.innerHTML = o.svg }).catch(() => { })
         })();
         $("#fsOp").onclick = () => openFS("op"); $("#fsMgr").onclick = () => openFS("mgr");
+        if ($("#dashNoticeBtn")) $("#dashNoticeBtn").onclick = () => openNoticeManager();
         if ($("#dashInvBtn")) $("#dashInvBtn").onclick = () => openInviteModal();
         const rd = () => dash();
         bindNoticeDismiss($("#dv"), rd);
@@ -3645,6 +4140,125 @@ loadPreset(7);bomLoad();
       const p = new URLSearchParams({ invite: code });
       if (groupId && /^G\d+$/i.test(groupId)) p.set("group", groupId.toUpperCase());
       return `${base}#/operator?${p.toString()}`;
+    }
+    // ---- 管理員：通知管理系統（檢視所有歷史通知、篩選、發送與刪除）----
+    const NM = { kind: "ALL", range: "ROUND" };
+    function openNoticeManager() {
+      const m = $("#invModal"); if (!m || !adm()) return;
+      m.classList.add("on");
+      m.innerHTML = `<div class="inv-modal-box" style="width:min(900px,100%)"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">通知管理系統（${esc(S.group)}）</b><button id="nmClose" class="ghost" style="padding:5px 12px;font-size:13px">✕ 關閉</button></div><div id="nmBody"></div></div>`;
+      m.onclick = e => { if (e.target === m) closeInviteModal() };
+      $("#nmClose").onclick = closeInviteModal;
+      renderNoticeManager();
+    }
+    async function renderNoticeManager() {
+      const host = $("#nmBody"); if (!host || !adm()) return;
+      const g = S.group, r = S.round;
+      host.innerHTML = `<p class="mut">載入歷史通知中…</p>`;
+      try {
+        const [ev0, fl] = await Promise.all([
+          api(`event?group_id=eq.${encodeURIComponent(g)}&select=*&order=finish_time.desc`),
+          flows(g, r).catch(() => [])
+        ]);
+        const nowMs = Date.now();
+        const allNotifs = (ev0 || []).filter(e => /^(SCRAP|ALERT):/.test(e.status || ""));
+        const roundNotifs = allNotifs.filter(e => inRound(e, r));
+        const recent5m = roundNotifs.filter(e => {
+          const ts = new Date(e.finish_time || e.start_time).getTime();
+          return isFinite(ts) && (nowMs - ts) <= NOTICE_MAX_AGE_MS;
+        });
+        const baseList = NM.range === "ALL_ROUNDS" ? allNotifs : NM.range === "5M" ? recent5m : roundNotifs;
+        const list = baseList.filter(e => {
+          if (NM.kind === "LINE") return isLineWideNotice(e);
+          if (NM.kind === "SCRAP") return (e.status || "").startsWith("SCRAP");
+          if (NM.kind === "ALERT") return (e.status || "").startsWith("ALERT") && !isLineWideNotice(e);
+          return true;
+        });
+        const roundOfEv = e => {
+          const p = String(e.product_id || "").toUpperCase();
+          const m = p.match(/^TEST(\d+)-/);
+          return m ? `第 ${m[1]} 次測試` : p.startsWith("TEST-") ? "第 1 次測試" : "正式實作";
+        };
+        host.innerHTML = `
+          <div class="row" style="gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px">
+            <select id="nmSendType" style="font-size:13px">
+              <option value="LINE">🚨 全線緊急通知（全螢幕閃光）</option>
+              <option value="ALERT">一般異常通知</option>
+            </select>
+            <input id="nmSendTxt" placeholder="輸入通知內容（例如：工傷事故・全線停止）" style="flex:1;min-width:180px">
+            <button id="nmSendBtn" style="background:var(--bad);color:#fff;padding:7px 14px">立即發送</button>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px">
+            <div class="row" style="gap:6px">
+              <button class="${NM.kind === "ALL" ? "" : "ghost"}" data-nmk="ALL" style="padding:4px 10px;font-size:12px">全部 (${baseList.length})</button>
+              <button class="${NM.kind === "LINE" ? "" : "ghost"}" data-nmk="LINE" style="padding:4px 10px;font-size:12px">🚨 全線緊急</button>
+              <button class="${NM.kind === "SCRAP" ? "" : "ghost"}" data-nmk="SCRAP" style="padding:4px 10px;font-size:12px">不良品</button>
+              <button class="${NM.kind === "ALERT" ? "" : "ghost"}" data-nmk="ALERT" style="padding:4px 10px;font-size:12px">缺料／異常</button>
+            </div>
+            <div class="row" style="gap:6px">
+              <select id="nmRange" style="font-size:12px;padding:4px 8px">
+                <option value="ROUND" ${NM.range === "ROUND" ? "selected" : ""}>本場次歷史（${roundNotifs.length} 則）</option>
+                <option value="5M" ${NM.range === "5M" ? "selected" : ""}>最近 5 分鐘（${recent5m.length} 則）</option>
+                <option value="ALL_ROUNDS" ${NM.range === "ALL_ROUNDS" ? "selected" : ""}>本組全部場次（${allNotifs.length} 則）</option>
+              </select>
+              <button id="nmRef" class="ghost" style="padding:4px 10px;font-size:12px">重新整理</button>
+            </div>
+          </div>
+          <div class="tw"><table>
+            <tr><th>時間${NM.range === "ALL_ROUNDS" ? "<th>場次" : ""}<th>類型<th>來源工站<th>通知內容<th>通知對象<th>操作</tr>
+            ${list.map(e => {
+          const lw = isLineWideNotice(e), ek = evKind(e.status), raw = String(e.status || "");
+          const detail = lw ? raw.replace(/^ALERT:(ALL:)?/i, "") : raw.split(":").slice(1).join(":");
+          const ts = new Date(e.finish_time || e.start_time);
+          const ageSec = Math.max(0, Math.round((nowMs - ts.getTime()) / 1000));
+          const isRecent = ageSec <= 300;
+          const badge = lw
+            ? `<span class="fs-badge" style="background:var(--bad);color:#fff">🚨 全線緊急</span>`
+            : `<span class="fs-badge" style="background:${ek.col};color:${ek.fg}">${ek.txt}</span>`;
+          const targets = lw ? "全部工站＋管理員" : (touchedStations(e.station_id, fl).join("、") || e.station_id) + "、管理員";
+          return `<tr>
+                <td style="font-size:12px">${ts.toLocaleString("zh-TW", { hour12: false })}${isRecent ? ' <span class="fs-badge" style="background:var(--ok2);color:var(--ok);margin-left:4px">5分內</span>' : ""}
+                ${NM.range === "ALL_ROUNDS" ? `<td style="font-size:12px">${esc(roundOfEv(e))}` : ""}
+                <td>${badge}
+                <td><b>${esc(e.station_id)}</b>
+                <td style="white-space:normal;min-width:160px;text-align:left">${esc(detail || raw)}
+                <td style="font-size:12px;white-space:normal;max-width:180px;text-align:left">${esc(targets)}
+                <td>${e.id != null ? `<button class="ghost" data-nmdel="${esc(e.id)}" style="padding:2px 8px;font-size:12px;border-color:var(--bad);color:var(--bad)">刪除</button>` : "-"}
+              </tr>`;
+        }).join("") || `<tr><td colspan="${NM.range === "ALL_ROUNDS" ? 7 : 6}" class="mut">此篩選條件下尚無歷史通知紀錄</td></tr>`}
+          </table></div>`;
+        host.querySelectorAll("[data-nmk]").forEach(b => b.onclick = () => { NM.kind = b.dataset.nmk; renderNoticeManager() });
+        const rng = $("#nmRange"); if (rng) rng.onchange = () => { NM.range = rng.value; renderNoticeManager() };
+        const ref = $("#nmRef"); if (ref) ref.onclick = () => renderNoticeManager();
+        const sendFn = async () => {
+          const txt = ($("#nmSendTxt")?.value || "").trim(), tp = $("#nmSendType")?.value || "LINE";
+          if (!txt) return toast("請輸入通知內容");
+          const now = Date.now(), pid = `${pre(r)}ALT-${String(now).slice(-4)}`;
+          const status = tp === "LINE" ? `ALERT:ALL:${txt}` : `ALERT:${txt}`;
+          try {
+            await api("event", "POST", { group_id: g, station_id: "全線", product_id: pid, start_time: new Date(now).toISOString(), finish_time: new Date(now).toISOString(), duration_sec: 0, status, wip_before_start: 0, wip_after_finish: 0 });
+            NOTICE.dismissedId = null;
+            toast(tp === "LINE" ? `🚨 已發送全線緊急通知：${txt}` : `✓ 已發送通知：${txt}`);
+            renderNoticeManager();
+            if ($("#dv")) dash();
+          } catch (err) { toast("發送失敗：" + err.message) }
+        };
+        if ($("#nmSendBtn")) $("#nmSendBtn").onclick = sendFn;
+        if ($("#nmSendTxt")) $("#nmSendTxt").onkeydown = e => { if (e.key === "Enter") sendFn() };
+        host.querySelectorAll("[data-nmdel]").forEach(b => b.onclick = async () => {
+          const item = allNotifs.find(x => String(x.id) === b.dataset.nmdel);
+          if (!item) return;
+          if (!confirm(`確定要刪除這筆歷史通知？\n${item.station_id}｜${item.status}`)) return;
+          try {
+            await api(`event?id=eq.${encodeURIComponent(item.id)}`, "DELETE");
+            toast("✓ 已刪除通知紀錄");
+            renderNoticeManager();
+            if ($("#dv")) dash();
+          } catch (err) { toast("刪除失敗：" + err.message) }
+        });
+      } catch (e) {
+        host.innerHTML = `<div class="banner">載入歷史通知失敗：${esc(e.message)}</div>`;
+      }
     }
     function closeInviteModal() {
       const m = $("#invModal");
@@ -4054,23 +4668,23 @@ loadPreset(7);bomLoad();
         : `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">各工站桌牌 QR Code <span class="mut" style="font-weight:500">點選任意工站可直接進入計時</span></span><button id="pr" class="ghost" style="padding:6px 12px;font-size:13px">列印桌牌</button></div></div>`;
       const modeMeta = {
         compat: { name: "按鈕／QR 相容模式", tag: "compat", help: "沿用原本操作：作業員按「開始／完工」或掃 QR；本站手機鏡頭可協助拍照與 AI 品檢。適合目前已經用按鈕操作的工站。" },
-        dual: { name: "雙手機自動模式", tag: "", help: "兩支不同手機分工：進站手機自動開始，出站手機自動結束並做 AI 品檢。" },
-        hybrid: { name: "雙手機＋手動備援", tag: "hybrid", help: "平常由雙鏡頭自動觸發；相機失效或辨識不穩時，可在手機畫面手動開始／完工，不會卡住產線。" }
+        dual: { name: "鏡頭自動模式", tag: "", help: "每個交界一支手機：出站手機看到「結束」自動完工、做 AI 品檢，並同時幫下一站開工；只有起始站需要進站手機。" },
+        hybrid: { name: "鏡頭自動＋手動備援", tag: "hybrid", help: "平常由鏡頭自動觸發；相機失效或辨識不穩時，可在手機畫面手動開始／完工，不會卡住產線。" }
       };
       const cards = `<div class="grid">${sts.map(s => {
         const pd = fl.filter(f => (f.next_station_id || "").trim() === s).length, c = cf[s] ??= {}, nm = (fl.find(f => f.station_id.trim() === s) || {}).station_name || "", savedMode = modeMeta[c.mode] ? c.mode : "compat", guestOnly = isGuest() && !AU.inv, mode = guestOnly ? "compat" : savedMode;
         return `<div class="qc"><h3>${g}・${s}</h3><div class="mut qc-sub" title="${esc((nm ? nm + " · " : "") + (pd ? "接收半成品" : "起始站"))}">${nm ? esc(nm) + " · " : ""}${pd ? "接收半成品" : "起始站"}</div><div class="q" id="q_${s}"></div>
     <div class="station-mode">
       <div class="station-mode-top"><span class="station-mode-title">本站操作模式</span><span class="mode-tag ${modeMeta[mode].tag}">${mode === "compat" ? "保留舊操作" : mode === "dual" ? "自動感測" : "可手動接管"}</span></div>
-      <select data-mode-st="${s}" aria-label="${esc(s)} 操作模式"><option value="compat" ${mode === "compat" ? "selected" : ""}>按鈕／QR 相容模式</option><option value="dual" ${mode === "dual" ? "selected" : ""} ${guestOnly ? "disabled" : ""}>雙手機自動模式${guestOnly ? "（需登入或邀請碼）" : ""}</option><option value="hybrid" ${mode === "hybrid" ? "selected" : ""} ${guestOnly ? "disabled" : ""}>雙手機＋手動備援${guestOnly ? "（需登入或邀請碼）" : ""}</option></select>
+      <select data-mode-st="${s}" aria-label="${esc(s)} 操作模式"><option value="compat" ${mode === "compat" ? "selected" : ""}>按鈕／QR 相容模式</option><option value="dual" ${mode === "dual" ? "selected" : ""} ${guestOnly ? "disabled" : ""}>鏡頭自動模式${guestOnly ? "（需登入或邀請碼）" : ""}</option><option value="hybrid" ${mode === "hybrid" ? "selected" : ""} ${guestOnly ? "disabled" : ""}>鏡頭自動＋手動備援${guestOnly ? "（需登入或邀請碼）" : ""}</option></select>
       <div class="station-mode-help" data-mode-help="${s}">${modeMeta[mode].help}${guestOnly ? " 訪客可使用相容模式；跨手機同步需兩支手機登入同一帳號或輸入同組邀請碼。" : ""}</div>
     </div>
     <div class="station-actions ${mode === "compat" ? "" : "is-multi"}">
-      <a class="btn ghost" data-mode-action="entry" href="#/timer?${uCam(s, pd, "entry")}${mode === "hybrid" ? "&fallback=1" : ""}" style="${mode === "compat" ? "display:none" : ""}">📥 進站手機</a>
+      <a class="btn ghost" data-mode-action="entry" href="#/timer?${uCam(s, pd, "entry")}${mode === "hybrid" ? "&fallback=1" : ""}" style="${mode === "compat" || pd ? "display:none" : ""}">📥 進站手機（看到「啟動」開工）</a>
       <a class="btn ghost" data-mode-action="exit" href="#/timer?${uCam(s, pd, "exit")}${mode === "hybrid" ? "&fallback=1" : ""}" style="${mode === "compat" ? "display:none" : ""}">📤 出站手機</a>
       <a class="btn ${mode === "compat" ? "" : "ghost"}" data-mode-action="compat" href="#/timer?${u(s, pd)}">${mode === "compat" ? "進入按鈕／QR 計時" : "相容操作"}</a>
     </div>
-    <div class="mut qc-hint" style="margin-top:8px;font-size:11px">QR 桌牌固定通往相容計時頁；可在上方選單調整本站模式。</div>
+    <div class="mut qc-hint" style="margin-top:8px;font-size:11px">${pd ? "本站開始由前站出站手機自動交接，不用進站手機。" : "起始站：進站手機看到「啟動」開工。"}QR 桌牌固定通往相容計時頁；可在上方選單調整本站模式。</div>
     </div>`}).join("")}</div>`;
       $("#app").innerHTML = guestBar + quickTimer + flowCtl + cards;
       bindGuestBanner($("#app"), () => qrTimerHub());
@@ -4081,8 +4695,8 @@ loadPreset(7);bomLoad();
       document.querySelectorAll(".qc input").forEach(i => i.onchange = () => { cf[i.dataset.s][i.dataset.k] = i.value.trim(); save(); draw() });
       const MODE_META = {
         compat: { name: "按鈕／QR 相容模式", help: "沿用原本操作：作業員按「開始／完工」或掃 QR；本站手機鏡頭可協助拍照與 AI 品檢。適合目前已經用按鈕操作的工站。" },
-        dual: { name: "雙手機自動模式", help: "兩支不同手機分工：進站手機自動開始，出站手機自動結束並做 AI 品檢。" },
-        hybrid: { name: "雙手機＋手動備援", help: "平常由雙鏡頭自動觸發；相機失效或辨識不穩時，可在手機畫面手動開始／完工，不會卡住產線。" }
+        dual: { name: "鏡頭自動模式", help: "每個交界一支手機：出站手機看到「結束」自動完工、做 AI 品檢，並同時幫下一站開工；只有起始站需要進站手機。" },
+        hybrid: { name: "鏡頭自動＋手動備援", help: "平常由鏡頭自動觸發；相機失效或辨識不穩時，可在手機畫面手動開始／完工，不會卡住產線。" }
       };
       document.querySelectorAll("[data-mode-st]").forEach(sel => sel.onchange = () => {
         const st = sel.dataset.modeSt, mode = MODE_META[sel.value] ? sel.value : "compat";
@@ -4093,10 +4707,10 @@ loadPreset(7);bomLoad();
         const actWrap = card && card.querySelector(".station-actions");
         if (actWrap) actWrap.classList.toggle("is-multi", mode !== "compat");
         const links = card && card.querySelectorAll("[data-mode-action]"); links && links.forEach(a => {
-          const act = a.dataset.modeAction;
-          a.style.display = (act === "compat" || mode !== "compat") ? "" : "none";
+          const act = a.dataset.modeAction, pd = fl.some(f => (f.next_station_id || "").trim() === st);
+          a.style.display = (act === "compat" || (mode !== "compat" && !(act === "entry" && pd))) ? "" : "none";
           if (act === "compat") { a.textContent = mode === "compat" ? "進入按鈕／QR 計時" : "相容操作"; a.classList.toggle("ghost", mode !== "compat") }
-          if (act === "entry" || act === "exit") { const pd = fl.some(f => (f.next_station_id || "").trim() === st); const p = uCam(st, pd, act); if (mode === "hybrid") p.set("fallback", "1"); a.href = "#/timer?" + p.toString() }
+          if (act === "entry" || act === "exit") { const p = uCam(st, pd, act); if (mode === "hybrid") p.set("fallback", "1"); a.href = "#/timer?" + p.toString() }
         });
         toast(`${st} 已切換為「${MODE_META[mode].name}」`);
       });
@@ -4159,7 +4773,7 @@ loadPreset(7);bomLoad();
       if (q.camera === "entry" || q.camera === "exit") return dualCameraView(q);
       $("#app").innerHTML = guestBannerHtml("timer") + `<div id="tNotice" style="margin-bottom:10px"></div><div class="card" style="padding:10px 14px"><div class="row" style="justify-content:space-between;font-size:13px"><span id="tLiveBar" class="mut">全線同步中…</span><span id="tGoalBar" class="mut"></span></div></div><div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:20px">${esc(g)}・${esc(st)}</b> <span class="mut">${r === "OFFICIAL" ? "正式實作" : "第 " + esc(r) + " 次測試"}${q.part ? "｜料號 " + esc(q.part) : ""}</span></div><span class="row" style="gap:6px"><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/timer">桌牌／切換工站</a><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/operator?group=${encodeURIComponent(g)}&round=${encodeURIComponent(r)}&station=${encodeURIComponent(st)}">作業員看板</a></span></div>
   <p class="mut" style="margin:6px 0 0">前置：${preds.join("、") || "原料直接進入（起始站）"}　送往：${esc(nx) || "成品出口"}</p>
-  <div class="station-status-line"><span class="mode-tag compat">${stationMode === "compat" ? "按鈕／QR 相容模式" : "相容備援入口"}</span><span class="mut">${stationMode === "compat" ? "保留原本按鈕／QR 計時與單機鏡頭品檢。" : stationMode === "hybrid" ? "本站已設定雙手機＋手動備援；此頁保留舊式按鈕／QR 操作作為備援。" : "本站已設定雙手機自動模式；此頁仍保留舊式按鈕／QR 相容操作。"}</span><a class="mut" href="#/timer" style="margin-left:auto">切換本站模式</a></div>${stationMode !== "compat" ? `<div class="row" style="margin-top:8px;gap:6px"><a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "entry", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📥 進站手機</a><a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "exit", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📤 出站手機</a></div>` : ""}</div>
+  <div class="station-status-line"><span class="mode-tag compat">${stationMode === "compat" ? "按鈕／QR 相容模式" : "相容備援入口"}</span><span class="mut">${stationMode === "compat" ? "保留原本按鈕／QR 計時與單機鏡頭品檢。" : stationMode === "hybrid" ? "本站已設定鏡頭自動＋手動備援；此頁保留舊式按鈕／QR 操作作為備援。" : "本站已設定鏡頭自動模式；此頁仍保留舊式按鈕／QR 相容操作。"}</span><a class="mut" href="#/timer" style="margin-left:auto">切換本站模式</a></div>${stationMode !== "compat" ? `<div class="row" style="margin-top:8px;gap:6px;align-items:center">${root ? `<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "entry", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📥 進站手機（看到「啟動」開工）</a>` : `<span class="mut">本站開始由前站（${esc(preds.join("、"))}）出站手機自動交接，不用另外放進站手機</span>`}<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "exit", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📤 出站手機（${esc(st)} 完工${nx ? `＋${esc(nx)} 開始` : ""}）</a></div>` : ""}</div>
   <div class="kpis"><div class="kpi" id="avCard"><b id="av">-</b><span id="avLbl">站前在製品（套）</span></div><div class="kpi"><b id="dn">0</b><span>本站累計完工</span></div><div class="kpi" id="scCard"><b id="sc">0</b><span>本站累計廢品</span></div>${T.rn ? `<div class="kpi"><b id="rw">-</b><span>${esc(T.rn)} 剩餘（顆）</span></div>` : ""}</div>
   <div class="card"><div class="row" style="justify-content:center;margin-bottom:6px"><button class="ghost" data-m="scan">掃碼切換</button><button class="ghost" data-m="btn">按鈕切換</button></div><div class="big" id="clk">00:00.0</div><button class="act" id="go" disabled>載入在製品狀態…</button>
   <div id="cam"></div><div id="vbox"><video id="vv" playsinline muted></video></div>${camBar()}<p id="vl" class="vl"></p><div id="vres"></div><p id="sts" style="text-align:center;margin:0;color:var(--warn);font-weight:700"></p><p id="hint" class="mut" style="text-align:center;margin:0"></p></div>
@@ -4186,6 +4800,7 @@ loadPreset(7);bomLoad();
   <label class="mut">看到「完成」後再等 <select id="vend">${[1.5, 3, 5, 8].map(v => `<option value="${v}" ${(S.vend || 1.5) == v ? "selected" : ""}>${v} 秒</option>`).join("")}</select> 才自動完工（還在鎖螺絲就不會被算完成）</label>
   <label class="mut"><input type="checkbox" id="vau"> AI 自動計時：產品放上來自動開工、看到完成自動完工（需要「空桌」「組裝中」「完成」三類）</label></div>
   <p class="mut" id="vsm" style="margin:8px 0 0"></p></details></div>
+  <div class="card np" id="zoneDebugCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">椅腳顏色辨識診斷</h2><div class="row" style="gap:6px"><button class="ghost" id="vTestZones">測試目前相機畫面</button><button class="ghost" id="vReloadZones">重新載入區域模型</button></div></div><p class="mut" style="font-size:13px;margin:6px 0">這裡會顯示實際裁切的黃色框影像、使用的辨識模式、模型類別及信心度。椅腳區會優先使用 AI 模型，不會靜默退回平均色相。</p><div id="vzoneDebug" class="mut">正在載入椅腳區域設定…</div></div>
   <div class="card"><h2>本站最近紀錄</h2><div id="hs" class="mut">載入中…</div></div>`;
       bindGuestBanner($("#app"), () => timerView(q), `#/operator?group=${encodeURIComponent(g)}&round=${encodeURIComponent(r)}&station=${encodeURIComponent(st)}`);
       $("#go").onclick = () => toggle({ btn: 1 }); T.tick = setInterval(() => { if (T.t0) { const s = (Date.now() - T.t0) / 1000; $("#clk").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}` } }, 100);
@@ -4272,14 +4887,14 @@ loadPreset(7);bomLoad();
       }
       T.busy = 1; const b = $("#go"); if (b) { b.disabled = true; b.textContent = "上傳中…" }
       const t1 = Math.max(o.t || Date.now(), T.t0 + 100), dur = +((t1 - T.t0) / 1000).toFixed(1), n = T.n + 1, pid = `${pre(T.r)}P${String(n).padStart(2, "0")}`;
-      const ai = o.ai || (V.m ? await vJudge() : null), zr = (ai && ai.k === "bg") ? [] : await vZJudge(), zb = zr.find(x => x.k === "ng" && x.p >= S.vth), ng0 = ai && ai.k === "ng" && ai.p >= S.vth, ng = ng0 || !!zb, why = ng0 ? vWhy(ai.c) : zb ? `${zb.name}-${vWhy(zb.c)}`.slice(0, 30) : "", stt = ng ? "SCRAP:AI-" + why : "COMPLETED";
+      const ai = o.ai || (V.m ? await vJudge() : null), zr = (ai && ai.k === "bg") ? [] : await vZJudge(), zb = zr.find(x => x.k === "ng" || x.k === "review"), ng0 = ai && ai.k === "ng" && ai.p >= S.vth, ng = ng0 || !!zb, why = ng0 ? vWhy(ai.c) : zb ? `${zb.name}-${zb.k === "review" ? "辨識信心不足需覆核" : vWhy(zb.c)}`.slice(0, 30) : "", stt = ng ? "SCRAP:AI-" + why : "COMPLETED";
       if (ng) { beep(220, .25); setTimeout(() => beep(180, .35), 280) } else { beep(523); setTimeout(() => beep(659), 130); setTimeout(() => beep(784), 260) }
       const session = T.compatSession, finalPid = session ? session.product_id : pid;
       try {
         const alreadySaved = session ? await api(`event?station_session_id=eq.${encodeURIComponent(session.id)}&select=id`) : [];
         if (!alreadySaved.length) await api("event", "POST", { ...(session ? { station_session_id: session.id } : {}), group_id: T.g, station_id: T.st, product_id: finalPid, start_time: new Date(T.t0).toISOString(), finish_time: new Date(t1).toISOString(), duration_sec: dur, status: stt, wip_before_start: T.snap, wip_after_finish: n });
         if (session) {
-          const qc = { class_name: ai?.c || null, confidence: ai?.p ?? null, passed: !ng, reason: why || null, zones: zr.map(z => ({ name: z.name, result: z.c, confidence: z.p, passed: z.k === "ok" })) };
+          const qc = { class_name: ai?.c || null, confidence: ai?.p ?? null, passed: !ng, reason: why || null, zones: zr.map(z => ({ name: z.name, result: z.c, confidence: z.p, decision: z.k, method: z.method || null, alternatives: z.scores || [], passed: z.k === "ok" })) };
           try { await api(`station_sessions?id=eq.${encodeURIComponent(session.id)}`, "PATCH", { status: ng ? "REWORK" : "COMPLETED", finished_at: new Date(t1).toISOString(), qc_result: qc, updated_at: new Date().toISOString() }); await dualHandoff(T.succ[0] || "", finalPid, t1) } catch (syncErr) { toast("本站紀錄已保存，但下一站交接同步失敗：" + syncErr.message) }
           T.compatSession = null;
         }
@@ -4298,6 +4913,8 @@ loadPreset(7);bomLoad();
     const TMB = "https://teachablemachine.withgoogle.com/models/";
     const tmURL = v => { v = (v || "").trim(); if (!v) return ""; if (!/^https?:\/\//i.test(v)) v = TMB + v; try { const u = new URL(v); if (u.protocol !== "https:") return ""; return v.replace(/(model\.json|metadata\.json)?$/, "").replace(/\/?$/, "/") } catch { return "" } };
     const tmID = v => { const u = tmURL(v); return u.startsWith(TMB) ? u.slice(TMB.length).replace(/\/$/, "") : u };
+    // 椅腳／腳管區域固定使用 AI 區域模型，不允許悄悄退回平均色相。
+    const isFootZone = z => /腳|脚|leg|foot/i.test(typeof z === "string" ? z : (z?.name || ""));
     // 類別名稱 → 種類：bg 空桌（舊模型相容）／work 啟動／ok 結束（良品）／ng 不良（名稱＝原因）
     const vKind = n => /^\s*(啟動|開始|非空桌|有產品|有東西|組裝中|組裝|作業中|進行中|work|wip|assembl)/i.test(n) ? "work" : /^\s*(結束|ok|good|pass|正確|良品|合格|完成|done)/i.test(n) ? "ok" : /^\s*(bg|background|背景|空|無|none|empty)/i.test(n) ? "bg" : "ng";
     const vWhy = n => String(n).replace(/^\s*(ng|不良|錯誤)[\s\-_:：]*/i, "").trim().slice(0, 20) || "不良";
@@ -4334,15 +4951,28 @@ loadPreset(7);bomLoad();
     const cName = c => { const x = hsv(c); if (x.v < .2) return "黑"; if (x.s < .22) return x.v > .75 ? "白" : "灰"; return [[15, "紅"], [40, "橙"], [70, "黃"], [160, "綠"], [200, "青"], [255, "藍"], [320, "紫"], [361, "紅"]].find(([t]) => x.h < t)[1] };
     const cMatch = (c, ref, tol = 30) => { const a = hsv(c), b = hsv(ref); if (b.s < .22 || a.s < .22) return b.s < .22 && a.s < .22 && Math.abs(a.v - b.v) < .25; const dh = Math.min(Math.abs(a.h - b.h), 360 - Math.abs(a.h - b.h)); return dh <= tol };
     const cCss = c => `rgb(${c.r | 0},${c.g | 0},${c.b | 0})`;
+    // 開鏡頭：facingMode 用 exact 強制前／後鏡頭（只寫字串是「偏好」，iPhone 常不理、永遠給後鏡頭）；
+    // exact 失敗就從裝置清單依名稱挑，還是失敗才退回偏好模式
+    async function camStream(extra = {}) {
+      const want = S.cam;
+      try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: want }, ...extra }, audio: false }) } catch { }
+      try {
+        const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+        const front = /front|user|facetime|前/i, back = /back|rear|environment|後/i;
+        const pick = devs.find(d => (want === "user" ? front : back).test(d.label)) || (devs.length > 1 ? devs[want === "user" ? 0 : devs.length - 1] : devs[0]);
+        if (pick) return await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: pick.deviceId }, ...extra }, audio: false });
+      } catch { }
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: want, ...extra }, audio: false });
+    }
     const camBar = () => `<div class="row camb"><button class="ghost" data-flip>左右翻轉${S.flip ? "（已翻轉）" : ""}</button><button class="ghost" data-cam>${S.cam === "user" ? "前鏡頭" : "後鏡頭"}（點我切換）</button></div>`;
     function camBind(restart) {
       document.querySelectorAll("[data-flip]").forEach(b => b.onclick = () => { S.flip = !S.flip; save(); document.body.classList.toggle("vflip", S.flip); b.textContent = "左右翻轉" + (S.flip ? "（已翻轉）" : ""); toast(S.flip ? "已左右翻轉（拍照和辨識也一起翻）" : "已恢復原本方向") });
-      document.querySelectorAll("[data-cam]").forEach(b => b.onclick = async () => { S.cam = S.cam === "user" ? "environment" : "user"; save(); b.textContent = `${S.cam === "user" ? "前鏡頭" : "後鏡頭"}（點我切換）`; await restart(); toast("已切換到" + (S.cam === "user" ? "前鏡頭" : "後鏡頭") + "（只有一個鏡頭的裝置不會變）") })
+      document.querySelectorAll("[data-cam]").forEach(b => b.onclick = async () => { S.cam = S.cam === "user" ? "environment" : "user"; save(); b.textContent = `${S.cam === "user" ? "前鏡頭" : "後鏡頭"}（點我切換）`; await restart(); const vv = document.querySelector("#tv") || $("#vv"), tr = vv && vv.srcObject && vv.srcObject.getVideoTracks()[0], actual = tr && tr.getSettings && tr.getSettings().facingMode; toast(actual && actual !== S.cam ? "這台裝置切不過去，實際還是" + (actual === "user" ? "前鏡頭" : "後鏡頭") : "已切換到" + (S.cam === "user" ? "前鏡頭" : "後鏡頭")) })
     }
     const vSrc = () => { const v = document.querySelector("#cam video"); return v && v.readyState >= 2 ? v : $("#vv") && $("#vv").readyState >= 2 ? $("#vv") : null };
     async function vCam(on) {
       const el = $("#vv"); if (!on) { if (V.s) { V.s.getTracks().forEach(t => t.stop()); V.s = null } if (el) el.style.display = "none"; return }
-      if (V.s || !el) return; try { V.s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: S.cam }, audio: false }); el.srcObject = V.s; el.style.display = "block"; await el.play() } catch { toast("相機無法啟動，AI 品檢暫停") }
+      if (V.s || !el) return; try { V.s = await camStream(); el.srcObject = V.s; el.style.display = "block"; await el.play() } catch { toast("相機無法啟動，AI 品檢暫停") }
     }
     async function vLoad(raw, own) {
       const u = own ? raw : tmURL(raw), st = $("#vst"); V.m = null; V.live = 0; V.gen = (V.gen || 0) + 1; $("#vl").textContent = "";
@@ -4352,9 +4982,21 @@ loadPreset(7);bomLoad();
         const m = await tmImage.load(u + "model.json" + t, u + "metadata.json" + t), L = m.getClassLabels(); V.m = m; V.url = u; V.L = L; V.bg = L.some(x => vKind(x) === "bg"); V.work = L.some(x => vKind(x) === "work");
         st.textContent = own ? "✓ 已啟用（訓練頁的模型）" : "✓ 已啟用"; const col = { ok: "ok", bg: "mut", work: "warn", ng: "bad" };
         $("#vsm").innerHTML = "類別：" + L.map(x => `<b style="color:var(--${col[vKind(x)]})">${esc(x)}</b>`).join("、") + (L.some(x => vKind(x) === "ok" || vKind(x) === "work") ? "" : "　沒有「啟動／結束」類別");
-        if (S.tmode === "btn") await vCam(1); V.live = 1; V.sk = null; if (!V.bg) T.vArm = 1; vLoop(V.gen); V.zones = []; if (own) vZLoad(V.gen)
+        if (S.tmode === "btn") await vCam(1); V.live = 1; V.sk = null; if (!V.bg) T.vArm = 1; vLoop(V.gen);
+        // 無論整體模型是本站模型或外部 Teachable Machine，都載入本站獨立的椅腳區域模型。
+        V.zones = []; V.zoneTotal = 0; V.zoneLoadPromise = vZLoad(V.gen);
       }
-      catch (e) { V.m = null; if (own) { st.textContent = "此站還沒有訓練好的整體模型（到上方「訓練」頁建立），計時照常"; const g = V.gen; V.zones = []; vZLoad(g).then(() => { if (V.gen === g && V.zones.length) { st.textContent = "✓ 只啟用區域檢查（還沒有整體模型）"; if (S.tmode === "btn") vCam(1) } }); return } st.textContent = "載入失敗：" + (e.message || e); toast("AI 模型載入失敗，計時照常運作") }
+      catch (e) {
+        V.m = null; V.live = 0;
+        st.textContent = own ? "整體模型尚未載入；正在檢查是否有獨立椅腳模型…" : "整體模型載入失敗；正在檢查獨立椅腳模型…";
+        const g = V.gen; V.zones = []; V.zoneTotal = 0;
+        V.zoneLoadPromise = vZLoad(g).then(() => {
+          if (V.gen !== g) return;
+          if (V.zones.length) { st.textContent = "✓ 已載入獨立區域品檢（整體模型未載入）"; if (S.tmode === "btn") vCam(1) }
+          else if (st) st.textContent = "沒有可用的整體／區域模型；請到 AI 訓練頁檢查模型與照片。";
+        });
+        if (!own) toast("整體 AI 模型載入失敗；仍會檢查本站椅腳區域模型");
+      }
     }
     // ---- 自動計時：狀態機＋去抖動 ----
     // 每 0.35 秒看一次畫面。同一個結果「連續出現」好幾次才算數（避免手晃過去、光線閃一下就誤判）。
@@ -4363,20 +5005,126 @@ loadPreset(7);bomLoad();
     //  完工後要先看到空桌（產品拿走）才會再開工，避免同一件被算兩次
     const VN = { start: 3, end: 4 }, VMIN = .6;
     async function vZLoad(g) {
-      const role = T.dual ? `${T.dualRole}/` : "", zj = await stJSON(`${UP()}samples/${T.g}/${T.st}/${role}zones.json`), zs = (zj && zj.zones) || [], ok = [];
-      for (const z of zs) { if (z.mode === "color") { if (z.ref) ok.push({ z, color: 1 }); continue } try { const u = stURL(`${UP()}models/${T.g}/${T.st}/${role}z_${z.id}/`), t = "?t=" + Date.now(); ok.push({ z, m: await tmImage.load(u + "model.json" + t, u + "metadata.json" + t) }) } catch { } }
-      if (V.gen !== g) return; V.zones = ok; if (ok.length) $("#vsm").insertAdjacentHTML("beforeend", `<br>完工時另外檢查 ${ok.length} 個區域：<b>${ok.map(x => esc(x.z.name)).join("、")}</b>` + (zs.length > ok.length ? `（${zs.length - ok.length} 個區域還沒訓練）` : ""))
-    }
-    async function vZJudge() {
-      const v = vSrc(); if (!v || !V.zones || !V.zones.length) return []; const out = [];
-      for (const { z, m, color } of V.zones) {
-        if (color) {
-          let r = 0, g = 0, b = 0; for (let i = 0; i < 3; i++) { const c = vAvg(v, z); r += c.r / 3; g += c.g / 3; b += c.b / 3; await new Promise(x => setTimeout(x, 40)) } const c = { r, g, b }, good = cMatch(c, z.ref, z.tol || 30);
-          out.push({ name: z.name, c: good ? `顏色正確（${cName(c)}）` : `應為${cName(z.ref)}實為${cName(c)}`, p: 1, k: good ? "ok" : "ng" }); continue
+      V.zoneConfigSaveError = null;
+      const rolePrefix = T.dual ? `${T.dualRole}/` : "";
+      const sampleRoot = `${UP()}samples/${T.g}/${T.st}/`;
+      const zoneCandidates = T.dual ? [`${sampleRoot}${rolePrefix}zones.json`, `${sampleRoot}zones.json`] : [`${sampleRoot}zones.json`];
+      let zj = null, zonesPath = zoneCandidates[0];
+      for (let i = 0; i < zoneCandidates.length; i++) {
+        const doc = await stJSON(zoneCandidates[i]);
+        if (doc && Array.isArray(doc.zones) && doc.zones.length) { zj = doc; zonesPath = zoneCandidates[i]; break }
+      }
+      const zs = (zj && zj.zones) || [], loaded = []; let changed = false;
+      const modelPrefixes = z => T.dual
+        ? [`${UP()}models/${T.g}/${T.st}/${T.dualRole}/z_${z.id}/`, `${UP()}models/${T.g}/${T.st}/z_${z.id}/`]
+        : [`${UP()}models/${T.g}/${T.st}/z_${z.id}/`];
+      const loadZoneAI = async z => {
+        let lastError = "找不到模型檔案";
+        for (const prefix of modelPrefixes(z)) {
+          const u = stURL(prefix);
+          try {
+            if (!window.tmImage) await tfLibs();
+            const t = `?t=${Date.now()}`;
+            const m = await tmImage.load(u + "model.json" + t, u + "metadata.json" + t);
+            const labels = (m.getClassLabels && m.getClassLabels()) || [];
+            if (!labels.length) throw Error("模型沒有類別標籤");
+            return { z, m, method: "ai", loaded: true, labels, modelURL: u, source: prefix.includes(`/${T.dualRole}/`) ? `${T.dualRole} 專屬模型` : "本站／共用區域模型", error: null };
+          } catch (e) { lastError = e.message || String(e) }
         }
-        const acc = {}; let n = 0; for (let i = 0; i < 3; i++) { try { (await m.predict(vZone(v, z))).forEach(x => acc[x.className] = (acc[x.className] || 0) + x.probability); n++ } catch { } }
-        if (n) { const [c, s] = Object.entries(acc).sort((a, b) => b[1] - a[1])[0]; out.push({ name: z.name, c, p: s / n, k: vKind(c) === "ok" ? "ok" : "ng" }) }
-      } return out
+        return { z, method: "ai", loaded: false, error: lastError, source: "AI 區域模型" };
+      };
+      // 舊有椅腳區若還標記為 color，代表舊畫面可能只走平均色相；椅腳固定升級 AI。
+      // 其他區域若已存在 AI 模型，也自動切換到該模型，避免「模型已訓練但仍未被使用」。
+      for (const z of zs) {
+        if (!z.mode) { z.mode = z.ref ? "color" : "ai"; changed = true }
+        if (isFootZone(z) && z.mode !== "ai") { z.mode = "ai"; changed = true }
+        if (z.mode === "color" && !isFootZone(z)) {
+          const aiItem = await loadZoneAI(z);
+          if (aiItem.loaded) { z.mode = "ai"; changed = true; loaded.push(aiItem) }
+          else loaded.push({ z, color: 1, method: "color", loaded: !!z.ref, source: "區域顏色設定", error: z.ref ? null : "尚未記住正確顏色" });
+        } else {
+          loaded.push(await loadZoneAI(z));
+        }
+      }
+      if (changed && zj) {
+        try { await stPut(zonesPath, JSON.stringify({ zones: zs }), "application/json") }
+        catch (e) { V.zoneConfigSaveError = e.message || String(e) }
+      }
+      if (V.gen !== g) return;
+      V.zones = loaded; V.zoneTotal = zs.length; V.zoneConfigPath = zonesPath;
+      const failed = loaded.filter(x => !x.loaded).length;
+      if (zs.length && $("#vsm")) {
+        const summary = loaded.map(x => `${esc(x.z.name)}：${x.method === "color" ? "傳統顏色比對" : x.loaded ? "AI 模型已載入" : "AI 模型未載入"}`).join("、");
+        $("#vsm").insertAdjacentHTML("beforeend", `<br><b>椅腳／區域品檢：</b>${summary}${failed ? `<br><span style="color:var(--warn)">${failed} 區未載入，該區會要求人工覆核</span>` : ""}${V.zoneConfigSaveError ? `<br><span style="color:var(--warn)">區域模式回存提醒：${esc(V.zoneConfigSaveError)}</span>` : ""}`);
+      }
+      vRenderZoneDebug();
+      return loaded;
+    }
+    async function vZJudge(showDebug = false) {
+      // 若品檢發生在模型載入完成前，先等區域模型載入，避免太早回傳「沒有區域」。
+      if ((!V.zones || !V.zones.length) && V.zoneLoadPromise) { try { await V.zoneLoadPromise } catch { } }
+      const v = vSrc(), zones = V.zones || [], out = [];
+      if (!zones.length) { V.zoneLast = []; if (showDebug) vRenderZoneDebug([]); return [] }
+      if (!v) {
+        const noVideo = zones.map(({ z, method }) => ({ id: z.id, name: z.name, c: "相機影像不可用，需人工覆核", p: 0, k: "review", method: method || "ai" }));
+        V.zoneLast = noVideo; if (showDebug) vRenderZoneDebug(noVideo); return noVideo;
+      }
+      for (const item of zones) {
+        const { z, m, color, error } = item;
+        let preview = ""; try { preview = vZone(v, z, 224).toDataURL("image/jpeg", .68) } catch { }
+        if (color) {
+          if (error || !z.ref) { out.push({ id: z.id, name: z.name, c: "尚未設定正確顏色，需人工覆核", p: 0, k: "review", method: "color", preview }); continue }
+          let r = 0, g = 0, b = 0;
+          for (let i = 0; i < 3; i++) { const c = vAvg(v, z); r += c.r / 3; g += c.g / 3; b += c.b / 3; await new Promise(x => setTimeout(x, 40)) }
+          const c = { r, g, b }, good = cMatch(c, z.ref, z.tol || 30);
+          out.push({ id: z.id, name: z.name, c: good ? `顏色正確（${cName(c)}）` : `應為${cName(z.ref)}實為${cName(c)}`, p: 1, k: good ? "ok" : "ng", method: "color", expected: cName(z.ref), actual: cName(c), preview });
+          continue;
+        }
+        if (!m || error || !item.loaded) { out.push({ id: z.id, name: z.name, c: `模型未載入：${error || "請到訓練頁重新儲存區域模型"}`, p: 0, k: "review", method: "ai", labels: item.labels || [], preview }); continue }
+        const acc = {}; let n = 0;
+        for (let i = 0; i < 3; i++) { try { (await m.predict(vZone(v, z))).forEach(x => acc[x.className] = (acc[x.className] || 0) + x.probability); n++ } catch { } }
+        if (n) {
+          const scores = Object.entries(acc).map(([name, sum]) => ({ name, p: sum / n })).sort((a, b) => b.p - a.p);
+          const best = scores[0], confident = best.p >= (S.vth ?? .7), kind = vKind(best.name);
+          out.push({ id: z.id, name: z.name, c: best.name, p: best.p, k: !confident ? "review" : kind === "ok" ? "ok" : "ng", method: "ai", labels: item.labels || [], scores: scores.slice(0, 5), preview });
+        } else out.push({ id: z.id, name: z.name, c: "AI 辨識失敗，需人工覆核", p: 0, k: "review", method: "ai", labels: item.labels || [], preview });
+      }
+      V.zoneLast = out; if (showDebug) vRenderZoneDebug(out); return out;
+    }
+    function vRenderZoneDebug(results = V.zoneLast || []) {
+      const el = $("#vzoneDebug"); if (!el) return;
+      const zones = V.zones || [];
+      if (!V.zoneTotal && !zones.length) { el.innerHTML = '<div class="mut">尚未找到椅腳區域設定。請到「AI 訓練」選擇工站並確認黃色檢查框已儲存。</div>'; return }
+      if (!zones.length) { el.innerHTML = '<div class="mut">區域設定正在載入，或未取得照片／模型存取權限。</div>'; return }
+      const map = new Map((results || []).map(x => [String(x.id), x]));
+      el.innerHTML = zones.map(item => {
+        const z = item.z, r = map.get(String(z.id));
+        const status = item.method === "color" ? (item.loaded ? "傳統顏色模式" : "缺少正確顏色設定") : item.loaded ? "AI 模型已載入" : "AI 模型未載入";
+        const tag = r ? (r.k === "ok" ? '<span style="color:var(--ok)">通過</span>' : r.k === "ng" ? '<span style="color:var(--bad)">不符合</span>' : '<span style="color:var(--warn)">需覆核</span>') : `<span class="mut">尚未測試</span>`;
+        const scores = r?.scores?.length ? `<div class="mut" style="font-size:12px;margin-top:4px">類別分數：${r.scores.map(x => `${esc(x.name)} ${Math.round(x.p * 100)}%`).join("／")}</div>` : "";
+        const labels = item.labels?.length ? `<div class="mut" style="font-size:12px">模型類別：${item.labels.map(esc).join("、")}</div>` : "";
+        const error = item.error ? `<div style="color:var(--warn);font-size:12px">載入原因：${esc(item.error)}</div>` : "";
+        const preview = r?.preview ? `<img src="${r.preview}" alt="${esc(z.name)}實際辨識裁切圖" style="width:112px;height:112px;object-fit:contain;background:#111;border-radius:8px;border:1px solid var(--line)">` : "";
+        return `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)">${preview}<div style="min-width:0;flex:1"><b>${esc(z.name)}</b>　${tag}<div class="mut" style="font-size:12px">目前模式：${status}｜區域 ID：${esc(z.id)}</div>${r ? `<div style="font-size:13px">實際判斷：${esc(r.c)}${r.p > 0 ? `（${Math.round(r.p * 100)}%）` : ""}</div>` : ""}${labels}${scores}${error}</div></div>`;
+      }).join("");
+    }
+    async function vTestZones() {
+      const btn = $("#vTestZones"); if (btn) { btn.disabled = true; btn.textContent = "辨識中…" }
+      try {
+        if (!vSrc()) { toast("相機尚未啟動，請先開啟相機"); return }
+        if (!V.zones?.length) await vZLoad(V.gen);
+        if (!V.zones?.length) { toast("尚未載入任何椅腳區域，請檢查工站、帳號與 zones.json"); return }
+        const out = await vZJudge(true);
+        const ng = out.filter(x => x.k === "ng").length, review = out.filter(x => x.k === "review").length;
+        toast(`測試完成：${out.length - ng - review} 區通過、${ng} 區不符合、${review} 區需覆核`);
+      } catch (e) { toast("椅腳測試失敗：" + (e.message || e)) }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "測試目前相機畫面" } }
+    }
+    async function vReloadZones() {
+      const btn = $("#vReloadZones"); if (btn) { btn.disabled = true; btn.textContent = "重新載入中…" }
+      try { V.zones = []; V.zoneTotal = 0; await vZLoad(V.gen); toast(`已重新讀取 ${V.zones.length} 個區域`); }
+      catch (e) { toast("重新載入區域模型失敗：" + (e.message || e)) }
+      finally { if (btn) { btn.disabled = false; btn.textContent = "重新載入區域模型" } }
     }
     // ---- 相容模式的跨站交接：保留按鈕／QR 操作，同時接收前站交接的產品與開始時間 ----
     async function compatPollSession() {
@@ -4495,10 +5243,11 @@ loadPreset(7);bomLoad();
       try {
         const ai = V.m ? await vJudge() : null, zr = await vZJudge();
         const manualReason = $("#dualReason")?.value || "";
-        const bad = !!manualReason || !ai || (ai.k !== "ok" && ai.k !== "work") || ai.p < S.vth || zr.some(z => z.k === "ng" && z.p >= S.vth);
-        const why = manualReason || (!ai ? "未取得影像模型－需人工覆核" : (ai.k !== "ok" && ai.k !== "work") ? vWhy(ai.c) : ai.p < S.vth ? "AI信心不足－需人工覆核" : (zr.find(z => z.k === "ng" && z.p >= S.vth) || {}).name || "");
+        const failedZone = zr.find(z => z.k === "ng"), reviewZone = zr.find(z => z.k === "review");
+        const bad = !!manualReason || !ai || (ai.k !== "ok" && ai.k !== "work") || ai.p < S.vth || !!failedZone || !!reviewZone;
+        const why = manualReason || (!ai ? "未取得影像模型－需人工覆核" : (ai.k !== "ok" && ai.k !== "work") ? vWhy(ai.c) : ai.p < S.vth ? "AI信心不足－需人工覆核" : failedZone ? `${failedZone.name}-${vWhy(failedZone.c)}` : reviewZone ? `${reviewZone.name}-辨識信心不足需人工覆核` : "");
         const status = bad ? `SCRAP:AI-${String(why).slice(0, 30)}` : "COMPLETED";
-        const qc = { class_name: ai?.c || null, confidence: ai?.p ?? null, passed: !bad, reason: why || null, zones: zr.map(z => ({ name: z.name, result: z.c, confidence: z.p, passed: z.k === "ok" })) };
+        const qc = { class_name: ai?.c || null, confidence: ai?.p ?? null, passed: !bad, reason: why || null, zones: zr.map(z => ({ name: z.name, result: z.c, confidence: z.p, decision: z.k, method: z.method || null, alternatives: z.scores || [], passed: z.k === "ok" })) };
         const existing = await api(`event?station_session_id=eq.${encodeURIComponent(session.id)}&select=id`);
         if (!existing.length) {
           const startMs = new Date(session.started_at).getTime(), duration = Math.max(.1, +((finishMs - startMs) / 1000).toFixed(1));
@@ -4510,7 +5259,7 @@ loadPreset(7);bomLoad();
         let handoffError = "";
         try { await dualHandoff(T.succ[0] || "", session.product_id, finishMs) } catch (handoffErr) { handoffError = handoffErr.message || "下一站交接失敗" }
         const img = ai?.img || "";
-        const panel = $("#dualQC"); if (panel) panel.innerHTML = `<div class="vr ${bad ? "ng" : "ok"}">${img ? `<img src="${img}" alt="成品品檢照片">` : ""}<div><b>${bad ? "不良品" : "良品通過"}</b><div>${esc(session.product_id)}｜${esc(why || ai?.c || "AI OK")}</div><div class="mut">AI 信心度：${ai ? Math.round(ai.p * 100) + "%" : "未取得"}</div>${zr.map(z => `<div class="mut">${z.k === "ok" ? "✓" : "✕"} ${esc(z.name)}：${esc(z.c)}</div>`).join("")}</div></div>`;
+        const panel = $("#dualQC"); if (panel) panel.innerHTML = `<div class="vr ${bad ? "ng" : "ok"}">${img ? `<img src="${img}" alt="成品品檢照片">` : ""}<div><b>${bad ? (reviewZone ? "需人工覆核／品檢未通過" : "不良品") : "良品通過"}</b><div>${esc(session.product_id)}｜${esc(why || ai?.c || "AI OK")}</div><div class="mut">AI 信心度：${ai ? Math.round(ai.p * 100) + "%" : "未取得"}</div>${zr.map(z => `<div class="mut">${z.k === "ok" ? "✓" : z.k === "review" ? "?" : "✕"} ${esc(z.name)}：${esc(z.c)}${z.method === "ai" ? `（${Math.round(z.p * 100)}%）` : ""}</div>`).join("")}</div></div>`;
         T.dualSession = null; T.dualNeedClear = true;
         const manualFinishBtn = $("#dualManualFinish"); if (manualFinishBtn) manualFinishBtn.disabled = true;
         const manualStartBtn = $("#dualManualStart"); if (manualStartBtn) manualStartBtn.disabled = false;
@@ -4524,26 +5273,28 @@ loadPreset(7);bomLoad();
       if (T.dualRole === "entry") {
         if (k === "bg" && stable(3)) { T.dualSeenEmpty = 1; T.dualNeedClear = false; }
         if (k !== "work" && stable(3)) T.dualNeedClear = false;
-        if (!T.dualSession && !T.dualNeedClear && k !== "bg" && k !== "?" && stable(3)) await dualStartSession(V.s0 || now);
+        if (!T.dualSession && !T.dualNeedClear && k === "work" && stable(3)) await dualStartSession(V.s0 || now);
         if (T.dualSession) return `已同步開工：${T.dualSession.product_id}；本站開始時間由本站進站或前站交接決定。`;
         return (T.dualSeenEmpty || !V.bg) ? "已就緒：看到「啟動」就自動開工。" : "先讓鏡頭看到空桌約 1 秒，完成感測校正。";
       }
       if (k === "bg" && stable(3)) T.dualNeedClear = false;
       if (k !== "ok" && k !== "work" && k !== "ng" && stable(3)) T.dualNeedClear = false;
-      if (T.dualSession && !T.dualNeedClear && (k === "ok" || k === "ng" || k === "work") && a.p >= VMIN && stable(Math.max(3, Math.ceil((S.vend || 1.5) / .35)))) await dualFinishSession();
+      if (T.dualSession && !T.dualNeedClear && (k === "ok" || k === "ng") && a.p >= .9 && stable(Math.max(3, Math.ceil((S.vend || 1.5) / .35)))) await dualFinishSession();
       return T.dualSession ? `追蹤 ${T.dualSession.product_id}；鏡頭 B 看到「結束」就結束計時。` : `等待前站交接／進站鏡頭開工；目前沒有待完工產品。`;
     }
     async function dualCameraView(q) {
       if (!AU.s || (isGuest() && !AU.inv)) {
-        $("#app").innerHTML = `<div class="card"><h2>雙手機雙鏡頭需要共用帳號或同組邀請碼</h2><p>一般訪客登入會在每台手機建立不同 UUID，不能自動跨手機共用同一筆 Session。請讓兩支手機登入同一個一般帳號，或<b>輸入管理員提供的同一組邀請碼</b>；單機按鈕／QR 相容模式仍可直接使用。</p><button id="dualLogin">切換一般帳號／輸入邀請碼</button><a class="btn ghost" href="#/timer" style="margin-left:8px">返回</a></div>`;
+        $("#app").innerHTML = `<div class="card"><h2>鏡頭自動模式需要共用帳號或同組邀請碼</h2><p>一般訪客登入會在每台手機建立不同 UUID，不能自動跨手機共用同一筆 Session。請讓兩支手機登入同一個一般帳號，或<b>輸入管理員提供的同一組邀請碼</b>；單機按鈕／QR 相容模式仍可直接使用。</p><button id="dualLogin">切換一般帳號／輸入邀請碼</button><a class="btn ghost" href="#/timer" style="margin-left:8px">返回</a></div>`;
         $("#dualLogin").onclick = () => guestToLogin(); return;
       }
       T.dual = 1; T.dualRole = q.camera; T.dualFallback = q.fallback === "1"; T.dualSession = null; T.dualNeedClear = false; T.dualSeenEmpty = false; T.dualBusy = 0; S.tmode = "dual";
       const title = T.dualRole === "entry" ? "📥 鏡頭 A｜看到「啟動」＝開始計時" : "📤 鏡頭 B｜看到「結束」＝結束計時";
-      $("#app").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${title}</h2><div class="mut">${esc(T.g)}・${esc(T.st)}｜${T.r === "OFFICIAL" ? "正式實作" : "第 " + esc(T.r) + " 次測試"}</div></div><a class="btn ghost" href="#/timer">返回工站列表</a></div><p class="mut">此手機只負責本站的${T.dualRole === "entry" ? "進站感測與開工" : "出站感測、成品拍攝與 AI 品檢"}。另一支手機請選擇相反的鏡頭角色，並登入同一帳號。</p></div>
+      $("#app").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${title}</h2><div class="mut">${esc(T.g)}・${esc(T.st)}｜${T.r === "OFFICIAL" ? "正式實作" : "第 " + esc(T.r) + " 次測試"}</div></div><a class="btn ghost" href="#/timer">返回工站列表</a></div><p class="mut">${T.dualRole === "entry" ? "這支手機負責本站進站感測與開工（只有起始站需要進站手機）。" : `這支手機負責 ${esc(T.st)} 完工感測、成品拍攝與 AI 品檢${T.succ[0] ? `，完工同時幫 <b>${esc(T.succ[0])}</b> 開工，${esc(T.succ[0])} 不用再放進站手機` : ""}。`}所有手機請登入同一帳號（或同一組邀請碼）。</p></div>
       <div id="dualStatus" class="banner">尚未啟動鏡頭。按下方按鈕允許使用相機。</div>
       <div class="kpis"><div class="kpi"><b id="dualProduct">等待產品</b><span>目前產品編號</span></div><div class="kpi"><b id="dualStarted">--</b><span>本站開始時間</span></div><div class="kpi"><b>${T.dualRole === "entry" ? "START" : "END + QC"}</b><span>此手機角色</span></div></div>
       <div class="card"><div style="max-width:560px;margin:auto"><video id="vv" playsinline muted style="display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;background:#000"></video>${camBar()}<div class="row" style="justify-content:center;margin-top:12px"><button id="dualCamStart" class="act">啟動此手機鏡頭</button><button id="dualCamStop" class="ghost">停止鏡頭</button></div><p id="vl" class="vl" style="margin-top:12px">AI 模型載入中…</p></div></div>
+      ${T.dualRole === "exit" ? `<div class="card"><h2 style="margin:0 0 6px">正確率 <span class="mut" style="font-size:13px">出站即時檢查</span></h2><div id="dualAcc" class="mut">鏡頭啟動後開始計算…</div></div>` : ""}
+      <div class="card np" id="zoneDebugCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">椅腳顏色辨識診斷</h2><div class="row" style="gap:6px"><button class="ghost" id="vTestZones">測試目前相機畫面</button><button class="ghost" id="vReloadZones">重新載入區域模型</button></div></div><p class="mut" style="font-size:13px;margin:6px 0">顯示這支手機實際使用的椅腳模型、相機裁切圖與每個類別的預測分數。</p><div id="vzoneDebug" class="mut">正在載入椅腳區域設定…</div></div>
       ${T.dualFallback ? `<div class="card"><h2>手動備援操作 <span class="mode-tag hybrid">混合備援已啟用</span></h2><p class="mut">正常情況由鏡頭自動觸發。相機失效、遮擋或辨識不穩時，可使用下方按鈕接管；系統仍會保留同一個產品編號與前後站交接。</p><div class="fallback-actions">${T.dualRole === "entry" ? `<button id="dualManualStart" class="fallback-start">手動開始本站計時</button><div class="fallback-caption">按下後會建立本站 Session；鏡頭恢復後不會重複開工。</div>` : `<button id="dualManualFinish" class="fallback-end" disabled>手動完工＋AI 品檢</button><div class="fallback-caption">按下後以當下時間結束，仍會拍照並執行 AI 品檢；未取得模型時會標記需人工覆核。</div>`}</div></div>` : ""}
       ${T.dualRole === "exit" ? `<div class="card"><label>人工覆核（選填） <select id="dualReason"><option value="">依 AI 自動判定</option><option value="人工覆核-不良">人工判定不良品</option></select></label><div id="dualQC" style="margin-top:12px"></div></div>` : ""}
       <div class="card"><div class="row" style="justify-content:space-between"><b>模型設定與訓練</b><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/train?group=${encodeURIComponent(T.g)}&round=${encodeURIComponent(T.r)}&station=${encodeURIComponent(T.st)}&camera=${T.dualRole}">訓練這支鏡頭的模型</a></div><details id="vd"><summary>AI 模型與相機設定 <span id="vst" class="mut">載入中</span></summary><p class="mut">此角色可使用自己的模型網址。只需要「啟動」與「結束」兩類。A、B 兩支手機可共用同一個模型（在訓練頁選「共用」只訓練一次）。</p><div class="row"><input id="vmu" placeholder="留空使用此工站訓練頁模型；也可貼 Teachable Machine 網址" style="flex:1;min-width:220px"><button id="vml">載入</button><button id="vmc" class="ghost">清除網址</button></div><div class="row" style="margin-top:8px"><label class="mut">不良判定門檻 <select id="vth">${[.6, .7, .8, .9].map(v => `<option value="${v}" ${(S.vth || .7) == v ? "selected" : ""}>${v * 100}%</option>`).join("")}</select></label><label class="mut">完成穩定秒數 <select id="vend">${[1.5, 3, 5, 8].map(v => `<option value="${v}" ${(S.vend || 1.5) == v ? "selected" : ""}>${v} 秒</option>`).join("")}</select></label><input id="vau" type="checkbox" style="display:none"></div><p id="vsm" class="mut" style="margin:8px 0 0"></p></details></div>`;
@@ -4558,6 +5309,21 @@ loadPreset(7);bomLoad();
       if ($("#dualManualStart")) $("#dualManualStart").onclick = async () => { const b = $("#dualManualStart"); if (b.disabled) return; b.disabled = true; await dualStartSession(Date.now(), "BUTTON_START"); await dualPollSession(); if (!T.dualSession) b.disabled = false; };
       if ($("#dualManualFinish")) $("#dualManualFinish").onclick = () => { if (confirm("確定現在手動完工？系統會立即拍攝並執行 AI 品檢；若無法取得模型，會標記需人工覆核。")) dualFinishSession(true) };
       await dualPollSession(); rtListen(() => dualPollSession()); vInit(q);
+    }
+    // ---- 出站鏡頭即時正確率：椅腳顏色檢查（有設定檢查區域才算）＋ AI 辨識信心 ----
+    let dualAccLast = 0, dualAccBusy = 0;
+    async function dualAccUpdate(a) {
+      const el = $("#dualAcc"); if (!el) return;
+      const now = Date.now();
+      if (now - dualAccLast < 1000 || dualAccBusy) return;
+      dualAccBusy = 1; dualAccLast = now;
+      try {
+        const zr = await vZJudge();
+        if (!zr.length) { el.innerHTML = `<div style="font-size:15px">AI 辨識：${vTxt(a)}</div><div class="mut" style="margin-top:6px">尚未設定椅腳檢查區域。到「AI 訓練」新增每支椅腳的區域，選擇「AI 影像正誤比對」，分別拍攝正確區與錯誤區樣本。</div>`; return }
+        const good = zr.filter(z => z.k === "ok").length, review = zr.filter(z => z.k === "review").length, pct = Math.round(good / zr.length * 100);
+        el.innerHTML = `<div style="font-size:38px;font-weight:800;line-height:1.1;color:var(--${pct === 100 && !review ? "ok" : pct >= 50 ? "warn" : "bad"})">${pct}%</div><div style="font-size:15px">椅腳檢查：${zr.length} 區中 ${good} 區通過${review ? `，${review} 區需覆核` : ""}</div>${zr.map(z => `<div class="mut" style="font-size:14px">${z.k === "ok" ? "✓" : z.k === "review" ? "?" : "✕"} ${esc(z.name)}：${esc(z.c)}${z.method === "ai" ? `（${Math.round(z.p * 100)}%）` : ""}</div>`).join("")}<div class="mut" style="margin-top:6px;font-size:13px">AI 辨識：${vTxt(a)}</div>`;
+      } catch (e) { }
+      finally { dualAccBusy = 0 }
     }
     async function vLoop(g) {
       while (V.live && V.m && V.gen === g && $("#vl")) {
@@ -4581,7 +5347,7 @@ loadPreset(7);bomLoad();
                 msg = k === "bg" && stable(8) ? "鏡頭看不到產品，計時仍在進行（做完請按完工）" : auto && V.work ? (T.vWork ? "作業中：做好放著約 1.5 秒會自動完工" : "作業中") : "作業中"
               }
             }
-            const e = $("#vl"); e.className = "vl " + (a.k === "work" ? "" : a.k); e.innerHTML = `AI 即時：${vTxt(a)}${msg ? `<br><span class="mut">${esc(msg)}</span>` : ""}`
+            const e = $("#vl"); e.className = "vl " + (a.k === "work" ? "" : a.k); e.innerHTML = `AI 即時：${vTxt(a)}${msg ? `<br><span class="mut">${esc(msg)}</span>` : ""}`; if (T.dual && T.dualRole === "exit") dualAccUpdate(a);
           }
         } catch (e) { if (T.dual && $("#dualStatus")) dualStatus("鏡頭辨識錯誤：" + e.message, "bad") }
         await new Promise(r => setTimeout(r, 350))
@@ -4594,9 +5360,9 @@ loadPreset(7);bomLoad();
       if (!n) return null; const [c, s] = Object.entries(acc).sort((a, b) => b[1] - a[1])[0]; return { c, p: s / n, k: vKind(c), img: vSnap(v) }
     }
     function vShow(a, pid, stt, zr = []) {
-      const ng = /^(SCRAP|REWORK):AI/.test(stt), el = $("#vres"); if (!el) return; const cls = ng ? "ng" : a.k === "ok" ? "ok" : "bg";
-      el.innerHTML = `<div class="vr ${cls}">${a.img ? `<img src="${a.img}" alt="完工照片">` : ""}<div><div class="mut">${esc(pid)} 完工照片 AI 判定</div><b>${a.k === "none" ? "區域檢查結果" : vTxt(a)}</b>${zr.map(z => `<div style="font-size:14px">${z.k === "ok" ? "[OK]" : z.p >= S.vth ? "[NG]" : "[?]"} ${esc(z.name)}：${esc(z.c)}${z.p < 1 ? `（${Math.round(z.p * 100)}%）` : ""}</div>`).join("")}<div class="mut">${ng ? "已自動記為不良品" : a.k === "bg" ? "鏡頭沒拍到產品，未判定" : a.k === "work" ? "看起來還沒完成，暫記良品" : a.k === "ng" ? "信心不足門檻，暫記良品" : "記為良品"}</div>
-      <button class="ghost" id="vfx" style="margin-top:6px;padding:4px 10px;font-size:13px">${ng ? "AI 誤判，改為良品" : "其實是不良，改為不良品"}</button></div></div>`;
+      const ng = /^(SCRAP|REWORK):AI/.test(stt), review = zr.some(z => z.k === "review"), el = $("#vres"); if (!el) return; const cls = ng ? "ng" : a.k === "ok" ? "ok" : "bg";
+      el.innerHTML = `<div class="vr ${cls}">${a.img ? `<img src="${a.img}" alt="完工照片">` : ""}<div><div class="mut">${esc(pid)} 完工照片 AI 判定</div><b>${a.k === "none" ? "區域檢查結果" : vTxt(a)}</b>${zr.map(z => `<div style="font-size:14px">${z.k === "ok" ? "[OK]" : z.k === "review" ? "[需覆核]" : "[NG]"} ${esc(z.name)}：${esc(z.c)}${z.p < 1 ? `（${Math.round(z.p * 100)}%）` : ""}${z.scores?.length ? `<div class="mut" style="font-size:12px">模型比對：${z.scores.map(s => `${esc(s.name)} ${Math.round(s.p * 100)}%`).join("／")}</div>` : ""}</div>`).join("")}<div class="mut">${review ? "區域辨識信心不足，暫不判定良品；已標記需人工覆核" : ng ? "已自動記為不良品" : a.k === "bg" ? "鏡頭沒拍到產品，未判定" : a.k === "work" ? "看起來還沒完成，暫記良品" : a.k === "ng" ? "信心不足門檻，暫記良品" : "記為良品"}</div>
+      <button class="ghost" id="vfx" style="margin-top:6px;padding:4px 10px;font-size:13px">${ng ? (review ? "人工確認這件可放行" : "AI 誤判，改為良品") : "其實是不良，改為不良品"}</button></div></div>`;
       $("#vfx").onclick = async () => { const to = ng ? "COMPLETED" : "SCRAP:人工覆核"; try { await api(`event?group_id=eq.${encodeURIComponent(T.g)}&station_id=eq.${encodeURIComponent(T.st)}&product_id=eq.${encodeURIComponent(pid)}`, "PATCH", { status: to }); toast("✓ 已更正為 " + (ng ? "良品" : "不良品")); el.innerHTML = ""; refresh() } catch (e) { toast("更正失敗：" + e.message) } }
     }
     function vInit(q) {
@@ -4604,30 +5370,43 @@ loadPreset(7);bomLoad();
       $("#vth").value = S.vth; $("#vth").onchange = e => { S.vth = +e.target.value; save() }; $("#vend").value = S.vend || 1.5; $("#vend").onchange = e => { S.vend = +e.target.value; save() }; $("#vau").checked = !!S.vau; $("#vau").onchange = e => { S.vau = e.target.checked; save(); T.vArm = 0 };
       const def = async () => { let r = T.dual ? T.dualRole : ""; if (r) { try { const x = await fetch(modelBase(T.g, T.st, r) + "model.json?t=" + Date.now()); if (!x.ok) r = "" } catch { r = "" } } return vLoad(modelBase(T.g, T.st, r), 1) };
       $("#vml").onclick = () => { S.vm[key] = inp.value.trim(); save(); S.vm[key] ? vLoad(S.vm[key]) : def() }; $("#vmc").onclick = () => { inp.value = ""; delete S.vm[key]; save(); vCam(0); def() };
+      if ($("#vTestZones")) $("#vTestZones").onclick = vTestZones;
+      if ($("#vReloadZones")) $("#vReloadZones").onclick = vReloadZones;
       S.vm[key] ? vLoad(S.vm[key]) : def()
     }
     // ---- 訓練頁：選工站 → 開鏡頭 → 按住連拍 → 訓練 → 儲存 ----
-    const TDEF = [{ id: "start", name: "啟動" }, { id: "end", name: "結束" }];
-    const THINT = { bg: "工作台上沒有產品：空桌、只有手、工具、零件盒都要拍", work: "開始的樣子：產品剛放上桌、開始組裝的樣子（各階段、各角度都拍）", ok: "做好的成品（轉一轉、換位置多拍幾個角度）", ng: "做錯的樣子，真的做一個錯的來拍" };
+    const TDEF = [{ id: "start", name: "啟動" }, { id: "end", name: "結束" }, { id: "bg", name: "空桌・其他" }];
+    const THINT = { bg: "沒有產品的畫面：空桌、手、工具、地板、隨便掃到的畫面都要拍。沒拍這類，亂掃很容易被誤判成「結束」直接完工", work: "開始的樣子：產品剛放上桌、開始組裝的樣子（各階段、各角度都拍）", ok: "做好的成品（轉一轉、換位置多拍幾個角度）", ng: "做錯的樣子，真的做一個錯的來拍" };
     let TR = {};
-    const ZDEF = [{ id: "ok", name: "正確" }, { id: "ngwrong", name: "裝錯款式" }, { id: "ngmiss", name: "沒裝" }];
-    const ZHINT = { ok: "框框裡「裝對」的樣子（正確的椅腳款式、方向），轉一轉、換位置多拍幾個角度", ng: "框框裡「做錯」的樣子：真的裝一支錯的（或不裝）來拍" };
+    // 每個 AI 檢查區域都提供「正確區」與「錯誤區」兩類樣本，讓模型學習實際影像差異。
+    const ZDEF = [{ id: "ok", name: "正確區（顏色正確）" }, { id: "ngcolor", name: "錯誤區（顏色不符）" }];
+    const ZHINT = {
+      ok: "正確樣本區：椅腳顏色、位置和裝法都正確時，按住下方「正確區」連拍。建議換角度、稍微移動椅腳拍 30～50 張。",
+      colorNg: "錯誤樣本區：把這支椅腳換成錯誤顏色（或錯誤順序），按住下方「錯誤區」連拍 30～50 張。這些照片會成為 AI 的錯誤比對依據。",
+      ng: "錯誤樣本區：實際擺出不正確的狀態再拍攝，例如顏色錯誤、裝錯方向或缺件。不要只拍空白框。"
+    };
+    function tGuide() {
+      const d = $("#tsteps"), h = document.querySelector(".tholdh");
+      if (h) h.textContent = TR.z ? "目前訓練這支椅腳的區域模型：分別拍正確顏色與錯誤顏色；每類至少 10 張，建議 30～50 張。" : "選要拍哪一類，按住大按鈕連拍，放開停止｜同一支鏡頭拍三種狀態，不用切換前後鏡頭";
+      if (d) d.innerHTML = `<summary class="mut">操作步驟（點開看）</summary>${TR.z ? `<ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>先把鏡頭固定在正式檢查時的位置，黃色框要完整包住這支椅腳，盡量不要框到旁邊桌面或其他椅腳。</li><li>椅腳顏色正確時，按住「正確區」連拍；再把這支椅腳換成錯誤顏色，按住「錯誤區」連拍。錯誤區要真的拍到錯誤顏色的椅腳，不是拍空桌。</li><li>正確區、錯誤區各至少 10 張，建議各 30～50 張；可稍微改變椅腳角度、位置與光線，但保持相機和檢查框不變。</li><li>按「開始訓練」，查看即時預測是否能分清正確／錯誤，再按「儲存模型」。</li><li>每支椅腳都要各自建立檢查區域與模型，例如左前、右前、左後、右後分別設定預期顏色。</li></ol>` : `<ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>把手機架在比賽時的位置（之後不要再移動）</li><li>手機架好後不用再動、<b>不用切換前後鏡頭</b>：用同一支鏡頭拍三種狀態。「拍「啟動」」＝產品剛放上、組裝中；「拍「結束」」＝擺好成品；「拍「空桌・其他」」＝空桌、手、地板、隨便掃的畫面（沒拍這類，亂掃會被誤判成結束）。每類拍 50～100 張，邊拍邊稍微移動產品，三類背景要一樣，模型才學椅子不學背景</li><li>背景、空桌、零件籃這種各站都一樣的畫面，可以先拍進「共用照片庫」的模組（例如背景庫），每一站勾選要用哪幾個庫就好，不用每站重拍；原本在本站按住大按鈕拍照片的方式照常可用</li><li>按「開始訓練」，等 1～2 分鐘</li><li>在鏡頭前試試看準不準，不準就補拍再訓練</li><li>選擇「進站／出站鏡頭」後，兩種視角會各自保存模型；按「儲存模型」即可供對應手機使用</li></ol>`}`;
+    }
     async function trainView(q) {
       const g = q.group || S.group, role = (q.camera === "entry" || q.camera === "exit") ? q.camera : "", fl = await flows(g, S.round).catch(() => []); let sts = stOf(fl); if (!sts.length) sts = Array.from({ length: 7 }, (_, i) => "ST0" + (i + 1));
       let st = q.station || S.tst; if (!sts.includes(st)) st = sts[0]; S.tst = st; save(); const B = `${UP()}samples/${g}/${st}${role ? `/${role}` : ""}`;
-      TR = { g, st, role, B, P: B, z: null, zones: [], cls: [], up: 0, gen: (TR.gen || 0) + 1, m: null };
+      TR = { g, st, role, B, P: B, z: null, zones: [], cls: [], up: 0, gen: (TR.gen || 0) + 1, m: null, importMode: "cropped", importBusy: false };
       $("#app").innerHTML = `<div class="card"><h2>AI 訓練 <span class="mut">${esc(g)}・模型會給這站的計時頁與雙鏡頭使用</span></h2>
       <div class="row"><label class="mut">工站 <select id="tst">${sts.map(s => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select></label><label class="mut">鏡頭角色 <select id="tro"><option value="" ${!role ? "selected" : ""}>共用（A／B 都用，只訓練一次）</option><option value="entry" ${role === "entry" ? "selected" : ""}>鏡頭 A（進站）</option><option value="exit" ${role === "exit" ? "selected" : ""}>鏡頭 B（出站）</option></select></label><span id="tinfo" class="mut"></span></div>
-      <details style="margin-top:6px"><summary class="mut">操作步驟（點開看）</summary><ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>把手機架在比賽時的位置（之後不要再移動）</li><li>只有一顆按鈕：<b>前鏡頭＝啟動，後鏡頭＝結束</b>。切換鏡頭就換拍另一類，按住按鈕連拍，每類拍 50～100 張，邊拍邊稍微移動產品</li><li>按「開始訓練」，等 1～2 分鐘</li><li>在鏡頭前試試看準不準，不準就補拍再訓練</li><li>選擇「進站／出站鏡頭」後，兩種視角會各自保存模型；按「儲存模型」即可供對應手機使用</li></ol></details></div>
-      <div class="card"><div id="tzbar" class="row" style="margin-bottom:10px"></div><div class="tsw"><div class="tvw"><div class="tvbox"><video id="tv" playsinline muted></video><div id="tzl" class="tzl"></div><div id="tcnt" class="tcnt"></div></div>${camBar()}</div><div class="tside"><div id="tcolp"></div><div class="mut tholdh" style="margin-bottom:6px">前鏡頭＝啟動・後鏡頭＝結束｜按住不放＝連拍，放開＝停止</div><div id="tbtns" class="tbtns"></div><div id="ttot" class="ttot"></div></div></div><p id="tlive" class="vl"></p></div>
+      <details id="tsteps" style="margin-top:6px"><summary class="mut">操作步驟（點開看）</summary>${TR.z ? `<ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>先把鏡頭固定在正式檢查時的位置，黃色框要完整包住這支椅腳，盡量不要框到旁邊桌面或其他椅腳。</li><li>椅腳顏色正確時，按住「正確區」連拍；再把這支椅腳換成錯誤顏色，按住「錯誤區」連拍。錯誤區要真的拍到錯誤顏色的椅腳，不是拍空桌。</li><li>正確區、錯誤區各至少 10 張，建議各 30～50 張；可稍微改變椅腳角度、位置與光線，但保持相機和檢查框不變。</li><li>按「開始訓練」，查看即時預測是否能分清正確／錯誤，再按「儲存模型」。</li><li>每支椅腳都要各自建立檢查區域與模型，例如左前、右前、左後、右後分別設定預期顏色。</li></ol>` : `<ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>把手機架在比賽時的位置（之後不要再移動）</li><li>手機架好後不用再動、<b>不用切換前後鏡頭</b>：用同一支鏡頭拍三種狀態。「拍「啟動」」＝產品剛放上、組裝中；「拍「結束」」＝擺好成品；「拍「空桌・其他」」＝空桌、手、地板、隨便掃的畫面（沒拍這類，亂掃會被誤判成結束）。每類拍 50～100 張，邊拍邊稍微移動產品，三類背景要一樣，模型才學椅子不學背景</li><li>背景、空桌、零件籃這種各站都一樣的畫面，可以先拍進「共用照片庫」的模組（例如背景庫），每一站勾選要用哪幾個庫就好，不用每站重拍；原本在本站按住大按鈕拍照片的方式照常可用</li><li>按「開始訓練」，等 1～2 分鐘</li><li>在鏡頭前試試看準不準，不準就補拍再訓練</li><li>選擇「進站／出站鏡頭」後，兩種視角會各自保存模型；按「儲存模型」即可供對應手機使用</li></ol>`}</details></div>
+      <div class="card"><div id="tzbar" class="row" style="margin-bottom:10px"></div><div class="tsw"><div class="tvw"><div class="tvbox"><video id="tv" playsinline muted></video><div id="tzl" class="tzl"></div><div id="tcnt" class="tcnt"></div></div>${camBar()}</div><div class="tside"><div id="tcolp"></div><div class="mut tholdh" style="margin-bottom:6px">${TR.z ? "目前訓練這支椅腳的區域模型：分別拍正確顏色與錯誤顏色；每類至少 10 張，建議 30～50 張。" : "選要拍哪一類，按住大按鈕連拍，放開停止｜同一支鏡頭拍三種狀態，不用切換前後鏡頭"}</div><div id="tbtns" class="tbtns"></div><div id="ttot" class="ttot"></div></div></div><p id="tlive" class="vl"></p></div>
       <div id="tcls"><p class="mut">讀取照片中…</p></div>
+      <div class="card" id="tshr"></div>
       <div class="card" id="tnewc" style="display:none"><div class="row"><input id="tnew" placeholder="新增不良類別，例如：漏裝、裝反" style="flex:1;min-width:180px"><button id="tadd" class="ghost">＋ 新增不良類別</button></div></div>
       <div class="card" id="ttrc"><h2>訓練與儲存</h2><div class="row"><button id="ttrain">開始訓練</button><button id="tsave" disabled>儲存模型（給計時頁用）</button></div><div id="tprog" class="mut" style="margin-top:8px"></div></div>`;
       $("#tst").onchange = e => { location.hash = `#/train?group=${encodeURIComponent(g)}&station=${encodeURIComponent(e.target.value)}${role ? `&camera=${role}` : ""}` };
       $("#tro").onchange = e => { location.hash = `#/train?group=${encodeURIComponent(g)}&station=${encodeURIComponent(st)}${e.target.value ? `&camera=${e.target.value}` : ""}` };
-      const tCam = async () => { if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } try { TR.s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: S.cam, width: { ideal: 640 }, height: { ideal: 640 } }, audio: false }); $("#tv").srcObject = TR.s; await $("#tv").play() } catch { toast("相機無法啟動，請允許相機權限（網址要是 https）") } }; await tCam(); camBind(tCam);
-      document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => setTimeout(tOneBtn, 50)));
-      const zj = await stJSON(B + "/zones.json"); TR.zones = (zj && zj.zones) || []; await tScope(null);
+      const tCam = async () => { if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } try { TR.s = await camStream({ width: { ideal: 640 }, height: { ideal: 640 } }); $("#tv").srcObject = TR.s; await $("#tv").play() } catch { toast("相機無法啟動，請允許相機權限（網址要是 https）") } }; await tCam(); camBind(tCam);
+      document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => setTimeout(() => { TR.sel = tCamIdx(); tOneBtn() }, 50)));
+      const zj = await stJSON(B + "/zones.json"); TR.zones = (zj && zj.zones) || []; await tScope(null); tLibLoad();
       $("#tadd").onclick = async () => {
         const n = $("#tnew").value.trim(); if (!n) return toast("請輸入類別名稱"); if (["bg", "work", "ok"].includes(vKind(n))) return toast("不良類別名稱不要用「空、組裝、完成、正確、OK」開頭");
         TR.cls.push({ id: "ng" + Date.now().toString(36), name: n.slice(0, 12), files: [], local: [] }); $("#tnew").value = ""; tDraw(); tSaveCls()
@@ -4636,31 +5415,63 @@ loadPreset(7);bomLoad();
     }
     // 切換「整體／某個檢查區域」：每個區域有自己的照片、類別和模型
     async function tScope(zid) {
-      const z = TR.zones.find(x => x.id === zid) || null, g = TR.gen; TR.z = z; TR.P = z ? `${TR.B}/z_${z.id}` : TR.B; TR.m = null; TR.live = 0; TR.cls = [];
+      const z = TR.zones.find(x => x.id === zid) || null, g = TR.gen;
+      // 椅腳位置檢查一律走 AI；其他區域若已有已儲存 AI 模型，也自動改用該模型。
+      if (z) {
+        let hasSavedAI = false;
+        const modelBases = TR.role ? [`${UP()}models/${TR.g}/${TR.st}/${TR.role}/z_${z.id}/model.json`, `${UP()}models/${TR.g}/${TR.st}/z_${z.id}/model.json`] : [`${UP()}models/${TR.g}/${TR.st}/z_${z.id}/model.json`];
+        for (const path of modelBases) { if (await stJSON(path)) { hasSavedAI = true; break } }
+        if ((isFootZone(z) || hasSavedAI) && z.mode !== "ai") { z.mode = "ai"; await tSaveZones(); }
+      }
+      TR.z = z; TR.P = z ? `${TR.B}/z_${z.id}` : TR.B; TR.m = null; TR.live = 0; TR.cls = []; tGuide();
       $("#tsave").disabled = 1; $("#tprog").textContent = ""; $("#tlive").textContent = ""; tZones(); $("#tcls").innerHTML = '<p class="mut">讀取照片中…</p>';
-      const cj = await stJSON(TR.P + "/classes.json"); if (g !== TR.gen || TR.z !== z) return; let base = cj && cj.cls || (z ? ZDEF : TDEF);
-      if (!z && !(base.length === 2 && base[0].id === "start" && base[1].id === "end")) {
-        // 舊類別（空桌／組裝中／完成OK／非空桌）→ 啟動／結束：組裝中・非空桌→啟動，完成OK→結束；空桌照片不帶過來（新模型不需要空桌類，檔案仍留在雲端）
-        const oldLists = await Promise.all(base.map(c => stList(`${TR.P}/${c.id}`).catch(() => [])));
-        const filesFor = k => base.flatMap((c, i) => vKind(c.name) === k ? oldLists[i].map(x => `${TR.P}/${c.id}/${x.name}`) : []);
-        TR.cls = [{ id: "start", name: "啟動", files: filesFor("work"), local: [] }, { id: "end", name: "結束", files: filesFor("ok"), local: [] }];
+      const cj = await stJSON(TR.P + "/classes.json"); if (g !== TR.gen || TR.z !== z) return; let base = cj && Array.isArray(cj.cls) ? cj.cls : (z ? ZDEF : TDEF);
+      if (!z) {
+        // 整體模型固定三類：啟動／結束／空桌・其他。舊類別依種類併入，照片不丟。
+        const ids = [...new Set([...base.map(c => c.id), ...TDEF.map(c => c.id)])], lists = {};
+        await Promise.all(ids.map(async id => { lists[id] = (await stList(`${TR.P}/${id}`).catch(() => [])).map(x => `${TR.P}/${id}/${x.name}`) }));
+        if (g !== TR.gen || TR.z !== z) return;
+        const byKind = k => [...new Set(base.filter(c => vKind(c.name) === k).flatMap(c => lists[c.id] || []))];
+        TR.cls = TDEF.map(c => ({ ...c, files: [...new Set([...(lists[c.id] || []), ...byKind(vKind(c.name))])], local: [] }));
+        base.filter(c => vKind(c.name) === "ng" && !TDEF.some(d => d.id === c.id)).forEach(c => TR.cls.push({ ...c, files: lists[c.id] || [], local: [] }));
         tSaveCls();
       } else {
-        TR.cls = base.map(c => ({ ...c, files: [], local: [] }));
-        try { const all = await Promise.all(TR.cls.map(c => stList(`${TR.P}/${c.id}`))); TR.cls.forEach((c, i) => c.files = all[i].map(x => `${TR.P}/${c.id}/${x.name}`)) } catch (e) { $("#tinfo").textContent = "" + e.message }
+        // 舊版本的區域照片可能分在「正確／裝錯款式／沒裝」等資料夾。
+        // 將所有正確類別合併成 ok，所有舊錯誤類別合併成 ngcolor，只改索引、不刪除或搬動原始照片。
+        const sourceIds = c => [...new Set([c.id, ...(Array.isArray(c.sourceIds) ? c.sourceIds : [])].filter(Boolean))];
+        const goodClasses = base.filter(c => vKind(c.name) === "ok");
+        const badClasses = base.filter(c => vKind(c.name) !== "ok");
+        const goodIds = [...new Set(["ok", ...goodClasses.flatMap(sourceIds)])];
+        const badIds = [...new Set(["ngcolor", ...badClasses.flatMap(sourceIds)])].filter(id => !goodIds.includes(id));
+        const allIds = [...new Set([...goodIds, ...badIds])], lists = {};
+        await Promise.all(allIds.map(async id => { lists[id] = (await stList(`${TR.P}/${id}`).catch(() => [])).map(x => `${TR.P}/${id}/${x.name}`) }));
+        if (g !== TR.gen || TR.z !== z) return;
+        const filesFor = ids => [...new Set(ids.flatMap(id => lists[id] || []))];
+        TR.cls = [
+          { id: "ok", name: "正確區（顏色正確）", sourceIds: goodIds, files: filesFor(goodIds), local: [] },
+          { id: "ngcolor", name: "錯誤區（顏色不符）", sourceIds: badIds, files: filesFor(badIds), local: [] }
+        ];
+        await tSaveCls();
+        const goodCount = TR.cls[0].files.length, badCount = TR.cls[1].files.length;
+        const note = `舊照片已自動整合：正確 ${goodCount} 張；錯誤 ${badCount} 張（包含原本的裝錯款式／沒裝等類別）。`;
+        const ti = $("#tinfo"); if (ti) ti.textContent = note;
+        const tp = $("#tprog"); if (tp) tp.textContent = note;
       }
       if (g === TR.gen && TR.z === z) tDraw()
     }
     const tSaveZones = () => stPut(TR.B + "/zones.json", JSON.stringify({ zones: TR.zones }), "application/json").catch(e => toast("區域儲存失敗：" + e.message));
     function tZones() {
       const bar = $("#tzbar"), ov = $("#tzl"); if (!bar) return; const z = TR.z;
-      bar.innerHTML = `<span class="mut">檢查範圍：</span><button class="${z ? "ghost" : ""}" data-zs="">整張（啟動／結束）</button>${TR.zones.map(x => `<button class="${z && z.id === x.id ? "" : "ghost"}" data-zs="${x.id}">${esc(x.name)}</button>`).join("")}${z ? `<button class="ghost" id="tzre">重新框選</button><button class="ghost" id="tzdel">刪除這個區域</button><span class="mut" style="margin-left:6px">檢查方式：</span><button class="${z.mode === "color" ? "" : "ghost"}" data-zm="color">顏色比對</button><button class="${z.mode === "color" ? "ghost" : ""}" data-zm="ai">AI 照片</button>` : ""}
-      <div class="mut" style="width:100%;font-size:13px">${z ? `${z.mode === "color" ? `「${esc(z.name)}」用<b>顏色比對</b>：把裝對的椅腳放好，按「記住正確顏色」。完工時這個<b style="color:var(--warn)">黃色框</b>的顏色不對（例如應該紅、看到綠）就記重工。適合檢查顏色順序。` : `目前在拍「${esc(z.name)}」：只會拍下鏡頭上<b style="color:var(--warn)">黃色框</b>裡的畫面並放大，用來分辨椅腳款式、螺絲有沒有鎖上等細節。`}` : "只需要拍兩類：前鏡頭拍「啟動」（產品剛放上桌、開始組裝），後鏡頭拍「結束」（做好的成品）。按住那一顆大按鈕連拍，拍好按「開始訓練」，再按「儲存模型」。"}</div>`;
+      bar.innerHTML = `<span class="mut">檢查範圍：</span><button class="${z ? "ghost" : ""}" data-zs="">整張（啟動／結束）</button>${TR.zones.map(x => `<button class="${z && z.id === x.id ? "" : "ghost"}" data-zs="${x.id}">${esc(x.name)}</button>`).join("")}${z ? `<button class="ghost" id="tzre">重新框選</button><button class="ghost" id="tzdel">刪除這個區域</button><span class="mut" style="margin-left:6px">檢查方式：</span><button class="${z.mode === "color" ? "" : "ghost"}" data-zm="color" ${isFootZone(z) ? 'disabled title="椅腳區固定使用 AI 比對"' : ""}>傳統顏色比對</button><button class="${z.mode === "color" ? "ghost" : ""}" data-zm="ai">AI 影像正誤比對</button>` : ""}
+      <div class="mut" style="width:100%;font-size:13px">${z ? `${z.mode === "color" ? `「${esc(z.name)}」目前使用傳統色相比對，只記錄框內平均顏色；若有反光、陰影或背景干擾，建議切換成<b style="color:var(--pri)">AI 影像正誤比對</b>。` : `「${esc(z.name)}」使用<b style="color:var(--pri)">AI 影像正誤比對</b>：黃色框內的畫面會交給模型分析。下方會有「正確區」和「錯誤區」兩組樣本；請分別拍攝正確顏色與錯誤顏色，模型會在完工時比對，低於信心門檻則要求人工覆核。`}` : "拍三種狀態，同一支鏡頭就好，不用切換前後鏡頭：「啟動」＝產品剛放上桌、組裝中，「結束」＝做好的成品，「空桌・其他」＝沒有產品的畫面（空桌、手、地板、亂掃）。只負責出站（或進站）的手機也一樣，三種都要拍，模型才分得出來、不會亂掃就結束。選好要拍哪一類，按住大按鈕連拍，拍好按「開始訓練」，再按「儲存模型」。"}</div>`;
       ov.innerHTML = TR.zones.map(x => `<div class="zr${z && z.id === x.id ? " on" : ""}" style="left:${x.x * 100}%;top:${x.y * 100}%;width:${x.w * 100}%;height:${x.h * 100}%"><span>${esc(x.name)}</span></div>`).join("");
       bar.querySelectorAll("[data-zs]").forEach(b => b.onclick = () => tScope(b.dataset.zs || null));
 
       $("#app").classList.toggle("zc", !!(z && z.mode === "color")); tColor();
-      bar.querySelectorAll("[data-zm]").forEach(b => b.onclick = async () => { z.mode = b.dataset.zm; await tSaveZones(); tZones() });
+      bar.querySelectorAll("[data-zm]").forEach(b => b.onclick = async () => {
+        if (isFootZone(z) && b.dataset.zm === "color") return toast("椅腳顏色區固定使用 AI 影像比對，避免再退回平均色相判斷。");
+        z.mode = b.dataset.zm; await tSaveZones(); tZones()
+      });
       if (z) {
         $("#tzre").onclick = () => tDrawZone(z.name, z); $("#tzdel").onclick = async () => {
           if (!confirm(`刪除檢查區域「${z.name}」和它的照片、模型？`)) return;
@@ -4671,7 +5482,7 @@ loadPreset(7);bomLoad();
     }
     function tColor() {
       const el = $("#tcolp"), z = TR.z; if (!el) return; TR.cgen = (TR.cgen || 0) + 1; if (!z || z.mode !== "color") { el.innerHTML = ""; return } const g = TR.cgen;
-      el.innerHTML = `<h2>${esc(z.name)}：顏色比對</h2><div class="row" style="align-items:center"><span class="mut">鏡頭現在看到</span><span id="cnow" class="sw"></span><b id="cnowt">--</b>
+      el.innerHTML = `<h2>${esc(z.name)}：傳統顏色比對</h2><p class="mut" style="margin:0 0 8px">這個方式只比較框內平均色相，容易受燈光、反光與背景影響。椅腳顏色若常判錯，請在上方切換「AI 影像正誤比對」，建立正確區與錯誤區樣本。</p><div class="row" style="align-items:center"><span class="mut">鏡頭現在看到</span><span id="cnow" class="sw"></span><b id="cnowt">--</b>
       <span class="mut" style="margin-left:12px">正確顏色</span>${z.ref ? `<span class="sw" style="background:${cCss(z.ref)}"></span><b>${cName(z.ref)}</b>` : `<b class="mut">還沒設定</b>`}</div>
       <div class="row" style="margin-top:10px"><button id="cset">用現在的畫面記住正確顏色</button><label class="mut">容許誤差 <select id="ctol">${[20, 30, 45].map(t => `<option value="${t}" ${(z.tol || 30) == t ? "selected" : ""}>${t}°${t === 30 ? "（建議）" : t === 20 ? "（嚴格）" : "（寬鬆）"}</option>`).join("")}</select></label></div>
       <p id="cres" style="margin:10px 0 0;font-weight:700"></p><p class="mut" style="margin:6px 0 0;font-size:13px">每一支椅腳各框一個區域、各記一次正確顏色（例如左前紅、右前黃、右後藍、左後綠）。順序裝錯，那個位置的顏色就會對不上。</p>`;
@@ -4694,18 +5505,162 @@ loadPreset(7);bomLoad();
       ov.onpointerup = async e => {
         if (!s) return; const p = pt(e), r = { x: Math.min(s.x, p.x), y: Math.min(s.y, p.y), w: Math.abs(p.x - s.x), h: Math.abs(p.y - s.y) }; s = null; ov.onpointerdown = ov.onpointermove = ov.onpointerup = null; ov.classList.remove("draw");
         if (r.w < .08 || r.h < .08) { toast("框太小了，請再框大一點"); return tZones() }
-        if (old) { Object.assign(old, r); toast("✓ 已更新位置。位置變了，建議清除這個區域的舊照片重新拍") } else { const z = { id: Date.now().toString(36), name, mode: confirm(`「${name}」要用哪種方式檢查？\n\n按「確定」＝顏色比對（檢查椅腳顏色、順序，不用拍照訓練）\n按「取消」＝AI 照片（檢查款式、螺絲有沒有鎖等，要拍照訓練）`) ? "color" : "ai", ...r }; TR.zones.push(z); old = z; toast("✓ 已新增區域「" + name + "」") }
+        if (old) { Object.assign(old, r); toast("✓ 已更新位置。位置變了，建議清除這個區域的舊照片重新拍") } else { const useAI = confirm(`「${name}」要用哪種方式檢查？\n\n按「確定」＝AI 影像正誤比對（可拍「正確區／錯誤區」樣本，適合椅腳顏色辨識）\n按「取消」＝傳統顏色比對（只比較平均色相，容易受反光、陰影影響）`); const z = { id: Date.now().toString(36), name, mode: useAI ? "ai" : "color", ...r }; TR.zones.push(z); old = z; toast("✓ 已新增區域「" + name + "」") }
         await tSaveZones(); tScope(old.id)
       }
     }
-    const tSaveCls = () => stPut(TR.P + "/classes.json", JSON.stringify({ cls: TR.cls.map(({ id, name }) => ({ id, name })) }), "application/json").catch(e => toast("類別儲存失敗：" + e.message));
+    const tSaveCls = () => stPut(TR.P + "/classes.json", JSON.stringify({ cls: TR.cls.map(c => ({ id: c.id, name: c.name, ...(Array.isArray(c.sourceIds) ? { sourceIds: c.sourceIds } : {}) })) }), "application/json").catch(e => toast("類別儲存失敗：" + e.message));
+    // ---- 共用照片庫（模組化）：預先拍照存入各個庫，每站勾選要用哪幾個庫；本站原本的拍照方式照常 ----
+    const libBase = () => `${UP()}samples/${TR.g}/shared`;
+    const tLibCountFor = cid => (TR.libSel?.[cid] || []).reduce((s, lid) => s + (TR.libCounts?.[lid] || 0), 0);
+    const tLibSaveLibs = () => stPut(libBase() + "/libs.json", JSON.stringify({ libs: TR.libs }), "application/json").catch(e => toast("照片庫儲存失敗：" + e.message));
+    const tLibSaveSel = () => stPut(TR.B + "/shared_sel.json", JSON.stringify({ sel: TR.libSel }), "application/json").catch(e => toast("勾選儲存失敗：" + e.message));
+    async function tLibLoad() {
+      TR.libs = []; TR.libSel = {}; TR.libCounts = {}; TR.libFiles = {}; TR.libOpen = null; TR.libTarget = -1;
+      try {
+        let libs = (await stJSON(libBase() + "/libs.json"))?.libs;
+        if (!libs) { // 第一次：建預設「背景庫」，舊版散在共用區的照片搬進去
+          libs = [{ id: "bg", name: "背景庫" }];
+          const flat = await stList(libBase()).catch(() => []);
+          for (const x of flat) { if (x.name === "libs.json") continue; const p = `${libBase()}/${x.name}`; try { const r = await fetch(stURL(p)); if (r.ok) { await stPut(`${libBase()}/bg/${x.name}`, await r.blob(), "image/jpeg"); await stDel([p]) } } catch { } }
+          TR.libs = libs; await tLibSaveLibs();
+        }
+        TR.libs = libs;
+        TR.libSel = (await stJSON(TR.B + "/shared_sel.json"))?.sel || {};
+        await Promise.all(TR.libs.map(async l => { TR.libCounts[l.id] = (await stList(`${libBase()}/${l.id}`).catch(() => [])).length }));
+      } catch (e) { const el = $("#tshr"); if (el) el.innerHTML = `<h2>共用照片庫</h2><p class="mut">讀取失敗：${esc(e.message)}</p>`; return }
+      tLibRender(); tDraw();
+    }
+    function tLibRender() {
+      const el = $("#tshr"); if (!el || !TR.libs) return;
+      if (TR.libTarget < 0 || !TR.cls[TR.libTarget]) { const bi = TR.cls.findIndex(c => vKind(c.name) === "bg"); TR.libTarget = bi >= 0 ? bi : 0 }
+      const tc = TR.cls[TR.libTarget], used = new Set(tc ? TR.libSel[tc.id] || [] : []);
+      el.innerHTML = `<h2>共用照片庫 <span class="mut">模組化・每站勾選取用</span></h2>
+      <p class="mut" style="margin:0 0 8px">把照片預先拍進各個庫（例如背景庫、零件籃庫），每一站勾選要用哪幾個庫，訓練時就會一起算進去。原本在本站按住大按鈕拍照片的方式照常可用，兩邊會加在一起。</p>
+      <div class="row" style="align-items:center;margin:0 0 4px"><span class="mut">勾選的庫用在</span>${TR.cls.map((c, i) => `<button class="${i === TR.libTarget ? "" : "ghost"}" data-libtarget="${i}">${esc(c.name)}</button>`).join("")}</div>
+      ${TR.z ? '<p class="mut" style="color:var(--warn)">目前在檢查區域模式：區域照片要框內畫面，共用庫不能用在區域上。切回「整張」再勾選。</p>' : ""}
+      ${TR.libs.map(l => `<div class="row" style="align-items:center;margin:8px 0">
+        <label style="display:flex;align-items:center;gap:6px;font-size:16px;min-width:130px"><input type="checkbox" data-libuse="${l.id}" ${used.has(l.id) ? "checked" : ""} ${TR.z ? "disabled" : ""} style="width:22px;height:22px"> ${esc(l.name)}</label>
+        <span class="mut">${TR.libCounts[l.id] || 0} 張</span>
+        <button class="ghost" data-libprev="${l.id}">${TR.libOpen === l.id ? "收起" : "預覽"}</button>
+        <button data-libshot="${l.id}" style="min-height:44px">按住拍照加入此庫</button>
+        <button class="ghost" data-libdel="${l.id}">刪除庫</button>
+      </div><div id="libprev-${l.id}"></div>`).join("")}
+      <div class="row" style="margin-top:10px"><input id="libnew" placeholder="新照片庫名稱，例如：零件籃庫" style="flex:1;min-width:180px"><button class="ghost" id="libadd">＋ 新增照片庫</button></div>`;
+      el.querySelectorAll("[data-libtarget]").forEach(x => x.onclick = () => { TR.libTarget = +x.dataset.libtarget; tLibRender() });
+      el.querySelectorAll("[data-libuse]").forEach(x => x.onchange = () => {
+        const c = TR.cls[TR.libTarget]; if (!c) return;
+        const s = new Set(TR.libSel[c.id] || []); x.checked ? s.add(x.dataset.libuse) : s.delete(x.dataset.libuse);
+        TR.libSel[c.id] = [...s]; tLibSaveSel(); tDraw();
+        toast(x.checked ? `✓ 「${c.name}」會使用這個庫，記得重新訓練並儲存模型` : `已取消「${c.name}」使用這個庫，記得重新訓練並儲存模型`);
+      });
+      el.querySelectorAll("[data-libprev]").forEach(x => x.onclick = async () => { TR.libOpen = TR.libOpen === x.dataset.libprev ? null : x.dataset.libprev; tLibRender(); if (TR.libOpen) await tLibPreview(TR.libOpen) });
+      el.querySelectorAll("[data-libshot]").forEach(b => {
+        const lid = b.dataset.libshot, go = e => { e.preventDefault(); if (TR.libIv) return; try { b.setPointerCapture(e.pointerId) } catch { } b.classList.add("on"); TR.libSess = 0; TR.libIv = setInterval(() => tLibShot(lid), 125) },
+          end = () => { if (!TR.libIv) return; clearInterval(TR.libIv); TR.libIv = 0; b.classList.remove("on"); toast(`已存入 ${TR.libSess || 0} 張`); tDraw() };
+        b.onpointerdown = go; b.onpointerup = b.onpointercancel = b.onlostpointercapture = end; b.oncontextmenu = e => e.preventDefault();
+      });
+      el.querySelectorAll("[data-libdel]").forEach(x => x.onclick = async () => {
+        const l = TR.libs.find(y => y.id === x.dataset.libdel); if (!l || !confirm(`刪除「${l.name}」整個庫和裡面 ${TR.libCounts[l.id] || 0} 張照片？各站勾選也會一起取消。`)) return;
+        try { const a = await stList(`${libBase()}/${l.id}`).catch(() => []); if (a.length) await stDel(a.map(y => `${libBase()}/${l.id}/${y.name}`)) } catch (e) { return toast("刪除失敗：" + e.message) }
+        TR.libs = TR.libs.filter(y => y.id !== l.id); delete TR.libCounts[l.id];
+        Object.keys(TR.libSel).forEach(k => TR.libSel[k] = TR.libSel[k].filter(id => id !== l.id));
+        tLibSaveLibs(); tLibSaveSel(); tLibRender(); tDraw(); toast(`✓ 已刪除「${l.name}」`);
+      });
+      $("#libadd").onclick = () => {
+        const n = $("#libnew").value.trim(); if (!n) return toast("請輸入照片庫名稱");
+        const l = { id: "lib" + Date.now().toString(36), name: n.slice(0, 16) };
+        TR.libs.push(l); TR.libCounts[l.id] = 0; tLibSaveLibs(); tLibRender(); toast(`✓ 已新增「${l.name}」，按住拍照加入此庫就能預先拍照`);
+      };
+      if (TR.libOpen) tLibPreview(TR.libOpen);
+    }
+    async function tLibPreview(lid) {
+      const g = $("#libprev-" + lid); if (!g) return;
+      g.innerHTML = '<p class="mut">讀取中…</p>';
+      try { const a = await stList(`${libBase()}/${lid}`); TR.libFiles[lid] = a.map(x => `${libBase()}/${lid}/${x.name}`); TR.libCounts[lid] = a.length }
+      catch (e) { g.innerHTML = `<p class="mut">讀取失敗：${esc(e.message)}</p>`; return }
+      const files = TR.libFiles[lid];
+      g.innerHTML = files.length ? `<div class="shrgrid">${[...files].reverse().map(p => `<span class="sh"><img src="${stURL(p)}" loading="lazy" alt=""><i data-libphdel="${esc(p)}" title="刪除這張">✕</i></span>`).join("")}</div>` : '<p class="mut">這個庫還沒有照片，按住「拍照加入此庫」預先拍幾張。</p>';
+      g.querySelectorAll("[data-libphdel]").forEach(x => x.onclick = async () => {
+        if (!confirm("刪除這張照片？")) return;
+        try { await stDel([x.dataset.libphdel]); TR.libCounts[lid] = Math.max(0, (TR.libCounts[lid] || 1) - 1); await tLibPreview(lid); tDraw() } catch (e) { toast("刪除失敗：" + e.message) }
+      });
+    }
+    function tLibShot(lid) {
+      const v = $("#tv"); if (!v || v.readyState < 2) return;
+      vIn(v, 224).toBlob(b => {
+        if (!b) return; const p = `${libBase()}/${lid}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;
+        TR.libSess = (TR.libSess || 0) + 1; TR.libCounts[lid] = (TR.libCounts[lid] || 0) + 1;
+        stPut(p, b, "image/jpeg").catch(e => { if (!TR.libWarn) { TR.libWarn = 1; toast("照片庫上傳失敗：" + e.message) } });
+      }, "image/jpeg", .85);
+    }
+    // 匯入既有照片：直接匯入已裁切的椅腳特寫，或依目前黃色框從整張照片裁切。
+    async function tImportImageBlob(file, importZone, importMode) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(Error(`無法讀取圖片：${file.name}`)); im.src = url;
+        });
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) throw Error(`圖片尺寸無效：${file.name}`);
+        const side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2;
+        const square = document.createElement("canvas"); square.width = square.height = 512;
+        const sc = square.getContext("2d", { alpha: false });
+        if (S.flip) { sc.translate(512, 0); sc.scale(-1, 1) }
+        sc.drawImage(img, sx, sy, side, side, 0, 0, 512, 512);
+        const out = document.createElement("canvas"); out.width = out.height = 224;
+        const oc = out.getContext("2d", { alpha: false });
+        if (importZone && importMode === "full") {
+          const z = importZone;
+          const zx = Math.max(0, Math.min(1, Number(z.x) || 0)) * 512;
+          const zy = Math.max(0, Math.min(1, Number(z.y) || 0)) * 512;
+          const zw = Math.max(1, Math.min(1 - (Number(z.x) || 0), Number(z.w) || 0) * 512);
+          const zh = Math.max(1, Math.min(1 - (Number(z.y) || 0), Number(z.h) || 0) * 512);
+          oc.drawImage(square, zx, zy, zw, zh, 0, 0, 224, 224);
+        } else {
+          oc.drawImage(square, 0, 0, 512, 512, 0, 0, 224, 224);
+        }
+        return await new Promise((resolve, reject) => out.toBlob(b => b ? resolve(b) : reject(Error(`圖片轉換失敗：${file.name}`)), "image/jpeg", .88));
+      } finally { URL.revokeObjectURL(url) }
+    }
+    async function tImportFiles(index, fileList) {
+      const target = TR.cls[index], files = [...(fileList || [])].filter(f => f && /^image\//i.test(f.type));
+      if (!target || !files.length) return toast("請選擇 JPG、PNG 或 WEBP 圖片");
+      if (TR.importBusy) return toast("目前正在匯入照片，請等這批完成");
+      const gen = TR.gen, samplePath = TR.P, importZone = TR.z ? { ...TR.z } : null, importMode = TR.importMode, status = $("#tImportStatus"); TR.importBusy = true;
+      let done = 0, failed = [];
+      try {
+        for (const file of files) {
+          if (TR.gen !== gen || TR.cls[index] !== target) break;
+          if (file.size > 20 * 1024 * 1024) { failed.push(`${file.name}（超過 20 MB）`); continue }
+          try {
+            const blob = await tImportImageBlob(file, importZone, importMode);
+            if (TR.gen !== gen || TR.cls[index] !== target || TR.P !== samplePath) break;
+            const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-48).replace(/\.[^.]+$/, "") || "photo";
+            const path = `${samplePath}/${target.id}/import-${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safe}.jpg`;
+            await stPut(path, blob, "image/jpeg"); target.files.push(path); done++;
+          } catch (e) { failed.push(`${file.name}（${e.message || "匯入失敗"}）`) }
+          if (status) status.textContent = `正在匯入「${target.name}」：${done + failed.length}/${files.length}，成功 ${done} 張`;
+        }
+        if (TR.gen === gen) {
+          tDraw();
+          const msg = `「${target.name}」成功匯入 ${done} 張${failed.length ? `，${failed.length} 張失敗` : ""}。照片已保存到雲端；要讓模型使用新照片，請重新訓練並儲存模型。`;
+          const st = $("#tImportStatus"); if (st) st.textContent = msg;
+          toast(msg);
+          if (failed.length) console.warn("照片匯入失敗", failed);
+        }
+      } finally { TR.importBusy = false }
+    }
     function tDraw() {
       const el = $("#tcls"); if (!el) return;
-      el.innerHTML = TR.cls.map((c, i) => {
-        const k = vKind(c.name), n = c.files.length + c.local.length, th = [...c.files.map(p => ({ p, u: stURL(p) })), ...c.local].reverse().slice(0, 12);
-        return `<div class="card"><h2><span>${""} ${esc(c.name)}</span><span class="mut" id="tn${i}">${n} 張${n && n < 30 ? "（建議至少 50）" : ""}</span></h2>
-        <p class="mut" style="margin:0 0 8px">${TR.z ? ZHINT[k === "ok" ? "ok" : "ng"] : THINT[k]}</p><div class="thumbs" id="tth${i}">${th.map(tTh).join("")}</div>${n > 12 ? `<div class="mut" style="font-size:12px;margin-top:4px">顯示最新 12 張，共 ${n} 張。點照片上的 ✕ 可以刪除那一張。</div>` : n ? `<div class="mut" style="font-size:12px;margin-top:4px">點照片上的 ✕ 可以刪除那一張。</div>` : ""}
-        <div class="row" style="margin-top:8px"><button class="ghost" data-x="${i}">清除這類全部照片</button>${c.id.startsWith("ng") ? `<button class="ghost" data-rm="${i}">刪除類別</button>` : ""}</div></div>`
+      const importPanel = TR.z ? `<div class="card" style="border:1px solid var(--pri)"><h2>匯入既有椅腳照片</h2><p class="mut" style="margin:0 0 8px">先選擇照片格式，再到下方「正確區」或「錯誤區」按「匯入照片」。可一次多選，不必重新用相機拍攝。</p><label class="mut" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">照片格式 <select id="tImportMode"><option value="cropped" ${TR.importMode !== "full" ? "selected" : ""}>已裁切好的椅腳特寫（直接匯入）</option><option value="full" ${TR.importMode === "full" ? "selected" : ""}>整張相機畫面（依目前黃色框自動裁切）</option></select></label><p class="mut" style="font-size:12px;margin:6px 0 0">匯入後會自動轉成模型使用的 224×224 JPG，存入目前工站／椅腳區域的雲端照片資料夾。每張限制 20 MB。若選整張畫面，原照片的視角與黃色框設定應一致。</p><p id="tImportStatus" class="mut" style="margin:8px 0 0">目前區域：${esc(TR.z.name)}；選擇照片後會存入對應類別。</p></div>` : `<div class="card"><h2>匯入既有訓練照片</h2><p class="mut" style="margin:0">可在每個類別下方匯入多張 JPG、PNG 或 WEBP，照片會同步到雲端；匯入後請重新訓練並儲存模型。</p><p id="tImportStatus" class="mut" style="margin:8px 0 0"></p></div>`;
+      el.innerHTML = importPanel + TR.cls.map((c, i) => {
+        const k = vKind(c.name), own = c.files.length + c.local.length, lib = TR.z ? 0 : tLibCountFor(c.id), n = own + lib, th = [...c.files.map(p => ({ p, u: stURL(p) })), ...c.local].reverse().slice(0, 12);
+        const sampleHint = TR.z ? (c.id === "ngcolor" ? ZHINT.colorNg : k === "ok" ? ZHINT.ok : ZHINT.ng) : THINT[k];
+        const sampleBadge = TR.z ? `<span class="fs-badge" style="background:${k === "ok" ? "var(--ok2)" : "var(--bad2)"};color:${k === "ok" ? "var(--ok)" : "var(--bad)"}">${k === "ok" ? "正確樣本區" : "錯誤樣本區"}</span>` : "";
+        return `<div class="card"><h2><span>${esc(c.name)} ${sampleBadge}</span><span class="mut" id="tn${i}">${n} 張${lib ? `（本站 ${own}＋共用庫 ${lib}）` : ""}${n && n < 30 ? "（建議至少 30～50 張）" : ""}</span></h2>
+        <p class="mut" style="margin:0 0 8px">${sampleHint}</p><div class="thumbs" id="tth${i}">${th.map(tTh).join("")}</div>${n > 12 ? `<div class="mut" style="font-size:12px;margin-top:4px">顯示最新 12 張，共 ${n} 張。點照片上的 ✕ 可以刪除那一張。</div>` : n ? `<div class="mut" style="font-size:12px;margin-top:4px">點照片上的 ✕ 可以刪除那一張。</div>` : ""}
+        <div class="row" style="margin-top:8px"><label class="btn ghost" style="display:inline-flex;align-items:center;gap:6px">匯入照片<input type="file" accept="image/*" multiple data-import="${i}" hidden></label><button class="ghost" data-x="${i}">清除這類全部照片</button>${!TR.z && c.id.startsWith("ng") ? `<button class="ghost" data-rm="${i}">刪除類別</button>` : ""}</div></div>`
       }).join("");
       const bx = $("#tbtns"); if (bx) {
         if (TR.z) {
@@ -4717,13 +5672,16 @@ loadPreset(7);bomLoad();
           })
         }
         else {
-          bx.innerHTML = `<button class="hold" id="tone"></button>`;
-          const b = $("#tone"), go = e => { e.preventDefault(); if (TR.iv) return; const i = tCamIdx(); try { b.setPointerCapture(e.pointerId) } catch { } b.classList.add("on"); TR.sess = 0; TR.cur = i; tCnt(); TR.iv = setInterval(() => tShot(i), 125) },
+          bx.innerHTML = `<div class="tselrow">${TR.cls.map((c, i) => `<button class="ghost" data-sel="${i}">拍「${esc(c.name)}」</button>`).join("")}</div><button class="hold" id="tone"></button>`;
+          bx.querySelectorAll("[data-sel]").forEach(x => x.onclick = () => { TR.sel = +x.dataset.sel; tOneBtn() });
+          const b = $("#tone"), go = e => { e.preventDefault(); if (TR.iv) return; const i = tSelIdx(); try { b.setPointerCapture(e.pointerId) } catch { } b.classList.add("on"); TR.sess = 0; TR.cur = i; tCnt(); TR.iv = setInterval(() => tShot(i), 125) },
             end = () => { if (!TR.iv) return; clearInterval(TR.iv); TR.iv = 0; b.classList.remove("on"); setTimeout(() => { if (!TR.iv) $("#tcnt")?.classList.remove("on") }, 1200) };
           b.onpointerdown = go; b.onpointerup = b.onpointercancel = b.onlostpointercapture = end; b.oncontextmenu = e => e.preventDefault(); tOneBtn()
         }
       }
-      tTot();
+      const importMode = $("#tImportMode"); if (importMode) importMode.onchange = e => { TR.importMode = e.target.value === "full" ? "full" : "cropped" };
+      el.querySelectorAll("[data-import]").forEach(inp => inp.onchange = async () => { const fs = inp.files; await tImportFiles(+inp.dataset.import, fs); inp.value = "" });
+      tTot(); tLibRender();
       el.onclick = e => { const t = e.target.closest(".th"); if (t) tDelOne(t.dataset.p) };
       el.querySelectorAll("[data-x]").forEach(b => b.onclick = async () => {
         const c = TR.cls[+b.dataset.x]; if (!c.files.length && !c.local.length) return toast("這類還沒有照片"); if (!confirm(`刪除「${c.name}」的 ${c.files.length + c.local.length} 張照片？`)) return;
@@ -4735,7 +5693,8 @@ loadPreset(7);bomLoad();
       })
     }
     function tCamIdx() { return S.cam === "user" ? 0 : 1 }
-    function tOneBtn() { const b = $("#tone"); if (!b || TR.z || !TR.cls.length) return; const i = tCamIdx(), c = TR.cls[i]; if (!c) return; const n = c.files.length + c.local.length; b.className = "hold k-" + vKind(c.name); b.innerHTML = `<span>${S.cam === "user" ? "前鏡頭・拍「啟動」" : "後鏡頭・拍「結束」"}</span><b>${n}</b>` }
+    function tSelIdx() { return TR.sel != null && TR.cls[TR.sel] ? TR.sel : tCamIdx() }
+    function tOneBtn() { const b = $("#tone"); if (!b || TR.z || !TR.cls.length) return; const i = tSelIdx(), c = TR.cls[i]; if (!c) return; const n = c.files.length + c.local.length; b.className = "hold k-" + vKind(c.name); b.innerHTML = `<span>按住拍「${esc(c.name)}」</span><b>${n}</b>`; document.querySelectorAll("[data-sel]").forEach(x => x.classList.toggle("on", +x.dataset.sel === i)) }
     function tShot(i) {
       const v = $("#tv"), c = TR.cls[i]; if (!v || v.readyState < 2 || !c) return; const cv = vZone(v, TR.z, 224); const p = `${TR.P}/${c.id}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;
       cv.toBlob(b => {
@@ -4752,23 +5711,29 @@ loadPreset(7);bomLoad();
       }
     }
     const tCnt = () => { const e = $("#tcnt"), c = TR.cls[TR.cur]; if (!e || !c) return; e.classList.add("on"); e.innerHTML = `${esc(c.name)}<br><span class="big2">+${TR.sess || 0}</span><br><small>這類共 ${c.files.length + c.local.length} 張</small>` };
-    const tTot = () => { const e = $("#ttot"); if (!e) return; const n = i => TR.cls[i] ? TR.cls[i].files.length + TR.cls[i].local.length : 0, tot = TR.cls.reduce((s, c) => s + c.files.length + c.local.length, 0); e.innerHTML = !TR.z && TR.cls.length === 2 ? `全部 <b>${tot}</b> 張（啟動 ${n(0)}・結束 ${n(1)}）${TR.up ? `　上傳中 ${TR.up}` : ""}` : `全部 <b>${tot}</b> 張${TR.up ? `　上傳中 ${TR.up}` : ""}` };
+    const tTot = () => { const e = $("#ttot"); if (!e) return; const cn = c => c.files.length + c.local.length + (TR.z ? 0 : tLibCountFor(c.id)), tot = TR.cls.reduce((s, c) => s + cn(c), 0); e.innerHTML = `全部 <b>${tot}</b> 張${!TR.z ? `（${TR.cls.map(c => `${esc(c.name)} ${cn(c)}`).join("・")}）` : ""}${TR.up ? `　上傳中 ${TR.up}` : ""}` };
     const tInfo = () => { tTot(); const e = $("#tinfo"); if (e) e.textContent = TR.up ? `上傳中 ${TR.up} 張…` : "照片已同步到雲端，其他手機也能接著拍" };
     const tImg = u => new Promise((ok, no) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => no(Error("照片讀取失敗")); im.src = u });
     async function tTrain() {
-      const use = TR.cls.filter(c => c.files.length + c.local.length > 0), pg = $("#tprog"), btn = $("#ttrain");
-      if (use.length < 2) return toast("至少要有 2 個類別有照片"); const few = use.filter(c => c.files.length + c.local.length < 10); if (few.length) return toast(`「${few[0].name}」照片太少（至少 10 張）`);
+      const pg = $("#tprog"), btn = $("#ttrain"), libFiles = {};
+      if (!TR.z) for (const c of TR.cls) { libFiles[c.id] = []; for (const lid of (TR.libSel?.[c.id] || [])) { try { const a = await stList(`${libBase()}/${lid}`); libFiles[c.id].push(...a.map(x => `${libBase()}/${lid}/${x.name}`)) } catch { } } }
+      const cnt = c => c.files.length + c.local.length + (libFiles[c.id]?.length || 0);
+      const use = TR.cls.filter(c => cnt(c) > 0);
+      if (TR.z) { const required = ZDEF.map(d => TR.cls.find(c => c.id === d.id)); const missing = required.find(c => !c || cnt(c) < 10); if (missing) return toast(`椅腳區「${TR.z.name}」的「${missing ? missing.name : "正確／錯誤區"}」目前少於 10 張；舊照片已先沿用，不足的那一類才需要補拍。`) }
+      if (use.length < 2) return toast(TR.z ? "椅腳區要同時有「正確區」和「錯誤區」照片，模型才分得出顏色差異" : "啟動、結束、空桌・其他都要有照片，模型才分得出來（同一支鏡頭拍就好，不用切換前後鏡頭）"); const few = use.filter(c => cnt(c) < 10); if (few.length) return toast(`「${few[0].name}」照片太少（至少 10 張）`);
+      const bgCls = TR.cls.find(c => vKind(c.name) === "bg");
+      if (!TR.z && (!bgCls || cnt(bgCls) < 10) && !confirm("還沒拍「空桌・其他」（或太少）：鏡頭亂掃到地板、空桌時很容易被誤判成「結束」直接完工。\n\n按「確定」先訓練，按「取消」回去補拍空桌・其他。")) return;
       btn.disabled = 1; $("#tsave").disabled = 1; TR.live = 0; try {
         pg.textContent = "下載 AI 程式庫…"; await tfLibs();
         pg.textContent = "準備基礎模型（第一次要下載約 2 MB）…"; const m = await tmImage.createTeachable({ tfjsVersion: tf.version.tfjs, tmVersion: "2.4.7", packageVersion: tmImage.version, packageName: "@teachablemachine/image", modelName: `${TR.g}-${TR.st}${TR.role ? "-" + TR.role : ""}${TR.z ? "-" + TR.z.name : ""}`, imageSize: 224, labels: [] }, { version: 2, alpha: .35 });
-        m.setLabels(use.map(c => c.name)); const tot = use.reduce((s, c) => s + c.files.length + c.local.length, 0); let d = 0, bad = 0;
+        m.setLabels(use.map(c => c.name)); const tot = use.reduce((s, c) => s + cnt(c), 0); let d = 0, bad = 0;
         for (let i = 0; i < use.length; i++) {
-          const us = [...use[i].files.map(stURL), ...use[i].local.map(x => x.u)];
+          const us = [...use[i].files.map(stURL), ...(libFiles[use[i].id] || []).map(stURL), ...use[i].local.map(x => x.u)];
           for (let j = 0; j < us.length; j += 8) { await Promise.all(us.slice(j, j + 8).map(async u => { try { await m.addExample(i, await tImg(u)) } catch { bad++ } d++ })); pg.textContent = `讀取照片 ${d}/${tot}${bad ? `（${bad} 張失敗略過）` : ""}` }
         }
         pg.textContent = "訓練中…"; let last = {}; await m.train({ denseUnits: 100, epochs: 50, learningRate: .001, batchSize: 16 }, { onEpochEnd: (e, l) => { last = l; pg.textContent = `訓練中… ${e + 1}/50　準確率 ${Math.round((l.acc ?? l.accuracy ?? 0) * 100)}%` } });
         const va = last.val_acc ?? last.val_accuracy; TR.m = m; TR.labels = use.map(c => c.name);
-        pg.innerHTML = `✓ 訓練完成，驗證準確率 <b>${va == null ? "--" : Math.round(va * 100) + "%"}</b>。${TR.z ? `請在黃色框裡換裝對的、裝錯的椅腳試試看` : "請在鏡頭前擺擺看（啟動、結束兩種樣子）"}，確認準了再按「儲存模型」。`;
+        pg.innerHTML = `✓ 訓練完成，驗證準確率 <b>${va == null ? "--" : Math.round(va * 100) + "%"}</b>。${TR.z ? `請在黃色框裡實際測試正確顏色與錯誤顏色；確認兩者都判斷正確，再按「儲存模型」。若錯誤區照片不足，請補拍後重新訓練。` : "請在鏡頭前擺擺看（啟動、結束兩種樣子）"}，確認準了再按「儲存模型」。`;
         $("#tsave").disabled = 0; TR.live = 1; tLive(TR.gen)
       } catch (e) { pg.textContent = "訓練失敗：" + (e.message || e) } btn.disabled = 0
     }
@@ -4777,7 +5742,7 @@ loadPreset(7);bomLoad();
         try {
           const v = $("#tv"); if (v.readyState >= 2) {
             const p = await TR.m.predict(vZone(v, TR.z)), t = p.reduce((a, b) => b.probability > a.probability ? b : a), a = { c: t.className, p: t.probability, k: vKind(t.className) };
-            $("#tlive").className = "vl " + (a.k === "work" ? "" : a.k); $("#tlive").innerHTML = "試看看：" + vTxt(a)
+            $("#tlive").className = "vl " + (a.k === "work" ? "" : a.k); $("#tlive").innerHTML = "試看看：" + [...p].sort((x, y) => y.probability - x.probability).map(x => `${esc(x.className)} <b>${Math.round(x.probability * 100)}%</b>`).join("・")
           }
         } catch { } await new Promise(r => setTimeout(r, 300))
       }
@@ -4788,7 +5753,7 @@ loadPreset(7);bomLoad();
         await TR.m.save(tf.io.withSaveHandler(async a => {
           await stPut(base + "weights.bin", new Blob([a.weightData]), "application/octet-stream");
           await stPut(base + "model.json", JSON.stringify({ modelTopology: a.modelTopology, format: a.format, generatedBy: a.generatedBy, convertedBy: a.convertedBy, weightsManifest: [{ paths: ["weights.bin"], weights: a.weightSpecs }] }), "application/json");
-          await stPut(base + "metadata.json", JSON.stringify({ ...TR.m.getMetadata(), labels: TR.labels, timeStamp: new Date().toISOString() }), "application/json");
+          await stPut(base + "metadata.json", JSON.stringify({ ...TR.m.getMetadata(), labels: TR.labels, sampleCounts: TR.cls.map(c => ({ id: c.id, name: c.name, count: c.files.length + c.local.length, sourceIds: c.sourceIds || [c.id] })), timeStamp: new Date().toISOString() }), "application/json");
           return { modelArtifactsInfo: { dateSaved: new Date(), modelTopologyType: "JSON" } }
         }));
         pg.innerHTML = TR.z ? `✓ 已儲存「${esc(TR.z.name)}」的模型！計時頁品檢時會檢查這個區域。` : `✓ 已儲存！${TR.role ? `<a href="#/timer?group=${TR.g}&station=${TR.st}&camera=${TR.role}">${TR.role === "entry" ? "進站" : "出站"}鏡頭</a>` : `<a href="#/timer?group=${TR.g}&station=${TR.st}">${TR.st} 計時頁</a>`}會自動載入這個模型。`; toast("✓ 模型已儲存")
@@ -4796,7 +5761,7 @@ loadPreset(7);bomLoad();
     }
     // ---- 登入頁 ----
     function loginView() {
-      document.querySelectorAll("nav a").forEach(a => { a.classList.remove("on"); a.style.display = "" }); $("#ctl").style.display = "flex"; $("#lk").textContent = "登入"; if ($("#invTopBtn")) $("#invTopBtn").style.display = "none";
+      document.querySelectorAll("nav a").forEach(a => { a.classList.remove("on"); a.style.display = "" }); $("#ctl").style.display = "flex"; $("#lk").textContent = "登入"; if ($("#invTopBtn")) $("#invTopBtn").style.display = "none"; if ($("#noticeTopBtn")) $("#noticeTopBtn").style.display = "none";
       $("#app").innerHTML = `<div class="card" style="max-width:420px;margin:30px auto"><h2>登入智椅工坊</h2>
   <p class="mut" style="margin-top:0">登入後，計時紀錄、桌牌設定、AI 照片和模型都會存在你的帳號裡，換一台手機或電腦登入就看得到。<b>同一組的手機請用同一個帳號登入</b>，登入一次之後會記住。</p>
   <label class="mut">Email<input id="le" type="email" autocomplete="username" style="width:100%;margin:4px 0 10px" placeholder="例如 g01@gmail.com"></label>
@@ -4830,6 +5795,7 @@ loadPreset(7);bomLoad();
     }
     // ---- 模擬（整合 sim.html，與其他分頁共用同一套頁首與組別／場次）----
     function simView() {
+      $("#app").classList.add("sim-wide");
       $("#app").innerHTML = `<iframe id="simFrame" title="數位孿生模擬工廠" style="width:100%;border:0;min-height:82vh;display:block;background:var(--bg)"></iframe>`;
       const f = $("#simFrame"), tpl = $("#simHtmlBundle");
       if (f && tpl) {
@@ -4839,7 +5805,7 @@ loadPreset(7);bomLoad();
     }
     addEventListener("message", e => { if (e.data && e.data.type === "sim-height" && e.data.h) { const f = $("#simFrame"); if (f) f.style.height = Math.max(600, +e.data.h + 24) + "px" } });
     // ---- 路由 ----
-    function stop() { closeFS(); closeInviteModal(); hideEmergencyOverlay(); clearInterval(tm); clearInterval(OP.tick); clearInterval(RT.fb); RT.fb = null; RT.cb = null; TR.cgen = (TR.cgen || 0) + 1; clearInterval(T.tick); clearInterval(T.dualPoll); clearInterval(T.compatPoll); if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } TR.live = 0; clearInterval(TR.iv); TR.iv = 0; vCam(0); V.live = 0; V.gen = (V.gen || 0) + 1; if (T.cam) { T.cam.stop().catch(() => { }); T.cam = null } }
+    function stop() { $("#app")?.classList.remove("sim-wide"); closeFS(); closeInviteModal(); hideEmergencyOverlay(); clearInterval(tm); clearInterval(OP.tick); clearInterval(RT.fb); RT.fb = null; RT.cb = null; TR.cgen = (TR.cgen || 0) + 1; clearInterval(T.tick); clearInterval(T.dualPoll); clearInterval(T.compatPoll); if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } TR.live = 0; clearInterval(TR.iv); TR.iv = 0; vCam(0); V.live = 0; V.gen = (V.gen || 0) + 1; if (T.cam) { T.cam.stop().catch(() => { }); T.cam = null } }
     function route() {
       stop(); const [p0, qs] = (location.hash || "#/dashboard").slice(2).split("?"), q = Object.fromEntries(new URLSearchParams(qs || ""));
       const urlInv = (q.invite || new URLSearchParams(location.search).get("invite") || "").trim();
@@ -4879,6 +5845,7 @@ loadPreset(7);bomLoad();
       }); $("#ctl").style.display = timing ? "none" : "flex";
       $("#lk").textContent = isGuest() ? (AU.inv ? `訪客・${AU.inv.code}` : "訪客模式") : AU.s ? (AU.s.email || "帳號").split("@")[0] : "管理者登入"; $("#g").value = S.group; $("#r").value = S.round;
       if ($("#invTopBtn")) $("#invTopBtn").style.display = adm() ? "" : "none";
+      if ($("#noticeTopBtn")) $("#noticeTopBtn").style.display = adm() ? "" : "none";
       v === "dashboard" ? dashView() : v === "operator" ? operatorView(q) : v === "train" ? trainView(q) : v === "sim" ? simView() : timerView(q)
     }
     const dcLink = $("#dcLink"); dcLink.href = DATA_CENTER_URL; dcLink.target = "_self"; dcLink.removeAttribute("onclick"); dcLink.onclick = null;
@@ -4886,6 +5853,7 @@ loadPreset(7);bomLoad();
     $("#r").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">第 ${i + 1} 次測試</option>`).join("") + '<option value="OFFICIAL">正式實作</option>';
     $("#g").onchange = e => { S.group = e.target.value; save(); const f = $("#simFrame"); if (f && f.contentWindow) { f.contentWindow.postMessage({ type: "sim-sync", group: S.group, round: S.round }, "*"); return } route() };
     $("#r").onchange = e => { S.round = e.target.value; save(); const f = $("#simFrame"); if (f && f.contentWindow) { f.contentWindow.postMessage({ type: "sim-sync", group: S.group, round: S.round }, "*"); return } route() };
+    if ($("#noticeTopBtn")) $("#noticeTopBtn").onclick = () => openNoticeManager();
     if ($("#invTopBtn")) $("#invTopBtn").onclick = () => openInviteModal();
     $("#lk").onclick = async () => { if (isGuest()) { if (!confirm(AU.inv ? `目前為受邀訪客模式（邀請碼 ${AU.inv.code}，數據寫入 ${inviteLabel()}）。\n要離開訪客並切換一般帳號登入嗎？` : "目前是訪客模式。要離開訪客並切換一般帳號登入嗎？\n訪客資料仍保留在原訪客 UUID，不會自動合併到 Gmail 帳號。")) return; await guestToLogin(); return } if (!AU.s) return loginView(); if (!confirm(`目前登入：${AU.s.email || "一般帳號"}\n要登出嗎？`)) return; const t = AU.s.at; auSave(null); setGuest(false); setInvite(null); AU.ready = 0; SYNC.forEach(k => delete S[k]); Object.assign(S, { cfg: {}, arch: {}, mat: {}, vm: {}, target: {}, thr: 1.5, vth: .7, vau: false }); localStorage.ie2 = JSON.stringify(S); auPost("logout", {}, t).catch(() => { }); toast("已登出"); location.hash = "#/login" };
     addEventListener("hashchange", route); (async () => { if (AU.s) { await tok(); if (AU.s) { if (isAnonSession(AU.s)) await syncGuestInvite(); await pullSet() } } route() })();
