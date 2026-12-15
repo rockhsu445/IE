@@ -2274,7 +2274,7 @@
 <body>
   <header>
     <div class="bar">
-      <div class="logo">智椅工坊<small>QR Code 智慧監控 × 組裝流程改良</small></div>
+      <div class="logo">智椅工坊</div>
       <nav id="nav"><a href="#/dashboard" data-v="dashboard">看板</a><a href="#/timer" data-v="timer">桌牌／計時</a><a
           href="#/train" data-v="train">訓練</a><a href="#/sim" data-v="sim">模擬</a><a
           href="https://brian0985991686-source.github.io/new-chair-database-/" id="dcLink">資料中心</a></nav>
@@ -2288,7 +2288,7 @@
     </div>
   </header>
   <main id="app"></main>
-  <footer>資料僅用於流程改善，作業員不具名、不做個人績效評比。<br>版本 v2026-12-11（單檔整合版：看板＋精簡桌牌＋一鍵AI訓練＋雙鏡頭即時計時＋訪客6碼邀請碼）</footer>
+  <footer>版本 v2026-12-15</footer>
   <div id="toast"></div>
   <div id="fsBoard" role="dialog" aria-label="看板橫向放大檢視"></div>
   <div id="invModal" class="inv-modal" role="dialog" aria-label="訪客邀請碼管理"></div>
@@ -2373,7 +2373,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
 </head>
 <body>
 <header><div class="bar">
-  <div class="logo">🪑 智椅工坊 · 數位孿生<small>用實測數據跑虛擬產線：半成品要放多少、AI 影像辨識能減多少碳</small></div>
+  <div class="logo">🪑 智椅工坊 · 數位孿生</div>
   <a class="btn ghost" href="#/dashboard" onclick="if(window.parent&&window.parent!==window){event.preventDefault();window.parent.location.hash='#/dashboard'}" style="text-decoration:none;color:var(--pri);border:1px solid var(--pri);background:transparent">← 回看板</a>
 </div></header>
 <main>
@@ -2388,7 +2388,14 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
 </div>
 
 <div class="card sim-pane on" data-pane="imp">
-  <h2>匯入實測檔案</h2>
+  <h2>匯入實測資料</h2>
+  <div class="row" style="gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:14px">
+    <b style="margin-right:4px">從看板直接匯入</b>
+    <select id="dbG" aria-label="選擇組別"></select>
+    <select id="dbR" aria-label="選擇測試場次"></select>
+    <button id="impDashRun">直接匯入並模擬</button>
+    <button id="impDashLoad" class="ghost">載入檢視</button>
+  </div>
   <div id="impDrop" class="drop" role="button" tabindex="0" aria-label="選擇或拖放 CSV 檔案">
     <div style="font-size:28px;line-height:1;color:var(--pri)">⇪</div>
     <div><b>拖放 CSV 到這裡</b>，或點選檔案</div>
@@ -2516,7 +2523,6 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
   <details><summary>查看 JSON</summary><pre id="js"></pre></details>
 </div>
 </main>
-<footer>資料僅用於流程改善，作業員不具名、不做個人績效評比。</footer>
 <div id="toast"></div>
 <script>
 // 智椅工坊 數位孿生：離散事件模擬引擎（DES）
@@ -2708,7 +2714,7 @@ $("#dfChain").onclick=()=>{rw.forEach((x,i)=>{x.n=i<rw.length-1?(rw[i+1].s||""):
 $("#dfs").onclick=()=>{applyFlowToSim();toast("✓ 已套用工作站設定到模擬")};
 function render(){
   $("#srcInfo").textContent="目前："+src;
-  $("#stT").innerHTML=`<tr><th>工站<th>CT（秒）<th>CV（無單位）<th>人數<th>錯誤率（%）${M.stations.some(s=>s.n)?"<th>樣本數":""}</tr>`+M.stations.map((s,i)=>`<tr>
+  $("#stT").innerHTML=`<tr><th>工站<th>CT（秒）<th>CV<th>人數<th>錯誤率（%）${M.stations.some(s=>s.n)?"<th>樣本數":""}</tr>`+M.stations.map((s,i)=>`<tr>
    <td><input class="nm" data-s="${i}" data-k="name" value="${esc(s.name)}" aria-label="工站名稱"><td><input type="number" step="0.1" min="0.1" data-s="${i}" data-k="ct" value="${s.ct}"><td><input type="number" step="0.05" min="0" max="2" data-s="${i}" data-k="cv" value="${s.cv}">
    <td><input type="number" min="1" max="9" data-s="${i}" data-k="servers" value="${s.servers}"><td><input type="number" step="0.5" min="0" max="100" data-s="${i}" data-k="p" data-x="100" value="${+(s.p*100).toFixed(2)}">${s.n?`<td>${s.n}`:M.stations.some(s=>s.n)?"<td>":""}</tr>`).join("");
   $("#edT").innerHTML=`<tr><th>緩衝<th>預置</tr>`+M.edges.map((e,i)=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td><input type="number" min="0" data-e="${i}" data-k="init" value="${e.init}"></tr>`).join("");
@@ -2844,6 +2850,30 @@ function startAnim(){layout();tl.value=0;if(rm){tl.value=1000;drawAt(last.T);set
 
 // ---------- 匯入實測檔案 ----------
 let impRows=[],impFiles=[],impHashes=[];
+const dbG=$("#dbG"),dbR=$("#dbR");
+if(dbG){dbG.innerHTML=Array.from({length:25},(_,i)=>{const v="G"+String(i+1).padStart(2,"0");return`<option value="${v}">${v}</option>`}).join("");dbG.value=$("#g").value||"G01"}
+if(dbR){dbR.innerHTML=`<option value="">全部場次</option>`+Array.from({length:10},(_,i)=>`<option value="${i+1}">第 ${i+1} 次測試</option>`).join("")+`<option value="OFFICIAL">正式實作</option>`;dbR.value=$("#r").value||"1"}
+async function impFromDashboard(autoApply){
+  const g=dbG?dbG.value:($("#g").value||"G01"),r=dbR?dbR.value:"";
+  const rLab=r===""?"全部場次":r==="OFFICIAL"?"正式實作":`第 ${r} 次測試`;
+  const b1=$("#impDashRun"),b2=$("#impDashLoad");
+  if(b1)b1.disabled=true;if(b2)b2.disabled=true;
+  try{
+    const evs=await api(`event?group_id=eq.${encodeURIComponent(g)}&select=group_id,product_id,station_id,start_time,finish_time,duration_sec,status&order=start_time.asc`);
+    const parsed=(evs||[]).filter(e=>!/^(ALERT|SCRAP):/.test(e.status||"")&&e.station_id&&+e.duration_sec>0).map(e=>{
+      const m=/^TEST(\d+)-/i.exec(e.product_id||""),rr=m?m[1]:"OFFICIAL";
+      return{g:e.group_id||g,rr,round:`${g}-${rr==="OFFICIAL"?"OFFICIAL":"T"+rr}`,st:String(e.station_id).trim().toUpperCase(),d:+e.duration_sec,start:Date.parse(e.start_time),finish:Date.parse(e.finish_time)};
+    }).filter(x=>!r||x.rr===r);
+    if(!parsed.length){toast(`看板【${g}・${rLab}】尚無可匯入的完工紀錄`);return}
+    impRows=parsed;impFiles=[`看板即時資料（${g}・${rLab}）`];impHashes=[];
+    impRender();
+    toast(`✓ 已從看板匯入 ${parsed.length} 筆（${g}・${rLab}）`);
+    if(autoApply){const ap=$("#impApply");if(ap)ap.click()}
+  }catch(e){toast("匯入看板資料失敗："+e.message)}
+  finally{if(b1)b1.disabled=false;if(b2)b2.disabled=false}
+}
+if($("#impDashRun"))$("#impDashRun").onclick=()=>impFromDashboard(true);
+if($("#impDashLoad"))$("#impDashLoad").onclick=()=>impFromDashboard(false);
 const impDrop=$("#impDrop"),impFile=$("#impFile");
 impDrop.onclick=()=>impFile.click();
 impDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();impFile.click()}};
@@ -2930,7 +2960,7 @@ function impRender(){
      <label class="mut" style="display:inline-flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="impExcl" ${excl?"checked":""}> 排除異常值（&lt;5 秒）</label>
    </div>
    <p class="mut">${esc(impFiles.join("、"))}・共 ${impRows.length} 筆，目前選取 ${esc(g||"全部")} ${rows.length} 筆${dropped?`，已排除 ${dropped} 筆異常`:""}${round&&isFinite(span)?`・實際總時間 ${mmss(span)}`:""}</p>
-   <div class="tw"><table><tr><th>工站<th>筆數<th>平均（秒）<th>標準差（秒）<th>CV（無單位）<th>最快（秒）<th>最慢（秒）</tr>
+   <div class="tw"><table><tr><th>工站<th>筆數<th>平均（秒）<th>標準差（秒）<th>CV<th>最快（秒）<th>最慢（秒）</tr>
    ${out.map(x=>`<tr><td><b>${esc(x.st)}</b><td>${x.n}<td>${f1(x.m,1)}<td>${f1(x.sd,1)}<td>${f1(x.cv,2)}<td>${f1(x.min,0)}<td>${f1(x.max,0)}</tr>`).join("")}</table></div>
    <div class="row" style="margin-top:16px">
      <button id="impApply">套用到模擬並執行</button>
@@ -3174,15 +3204,16 @@ $("#pdAll").onclick=()=>{
   $("#pdApply").disabled=true;$("#pdApplyLo").disabled=true;$("#pdApplyHi").disabled=true;$("#pdCsv").disabled=true;
   render();
   $("#pdOut").innerHTML=`<p class="mut">已用目前勾選的組別／場次，逐站${mode==="auto"?"自動配適選線":"經驗重抽"}並套用中情境（CT＝產生平均、CV 照配適結果），共套用 ${applied} 站，模擬已重跑。低／高情境要逐站切換工站、按產生後再套。</p>
-   <div class="tw"><table><tr><th>工站<th>實測筆數<th>選用方式<th>實測平均（秒）<th>平均不確定區間<th>CV（無單位）<th>KS（像不像）</tr>${rows.join("")}</table></div>
+   <div class="tw"><table><tr><th>工站<th>實測筆數<th>選用方式<th>實測平均（秒）<th>平均不確定區間<th>CV<th>KS（像不像）</tr>${rows.join("")}</table></div>
    <p class="mut">看表就看三件事：筆數夠不夠、區間寬不寬、CV 大不大。KS 超過 0.2 的站形狀不太像，考慮改經驗重抽或多量幾筆。</p>`;
   toast(`✓ 全部工站配適完成，已套用 ${applied} 站`);
   $("#pdOut").scrollIntoView({behavior:"smooth",block:"nearest"});
 };
 $("#pdCsv").onclick=()=>{if(!pdData)return;
+  const gVal=$("#g")?.value||"G01",rVal=$("#r")?.value||"1",rLab=rVal==="OFFICIAL"?"正式實作":`第${rVal}次測試`;
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\ufeff秒數\n"+pdData.data.map(x=>x.toFixed(2)).join("\n")],{type:"text/csv"}));
-  a.download="預測資料_"+M.stations[pdData.st].name+".csv";a.click();URL.revokeObjectURL(a.href)};
+  a.download=`預測資料_${gVal}_${rLab}_${M.stations[pdData.st].name}.csv`;a.click();URL.revokeObjectURL(a.href)};
 
 // ---------- 緩衝分析 ----------
 $("#sw").onclick=()=>{const ei=+$("#swE").value,mode="init",e=M.edges[ei],up=M.stations[e.from],dn=M.stations[e.to];
@@ -3289,31 +3320,38 @@ function out(){$("#js").textContent=JSON.stringify(payload(),(k,v)=>typeof v==="
 $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#js").textContent);toast("已複製")}catch{toast("無法複製，請展開後手動選取")}};
 $("#sv").onclick=async()=>{const p=JSON.parse($("#js").textContent);$("#sv").disabled=true;try{await api("sim_result","POST",p);toast("✓ 已存到 sim_result，看板會顯示這筆建議")}catch(e){toast("儲存失敗："+e.message+"（預覽頁無法連線；或尚未建立 sim_result 表）")}$("#sv").disabled=false};
 loadPreset(7);bomLoad();
+let _lastSentH=0;
+function simSendHeight(){
+  if(!(window.parent&&window.parent!==window))return;
+  const mainEl=document.querySelector("main"),ftEl=document.querySelector("footer");
+  const h=Math.ceil((mainEl?mainEl.offsetHeight:document.body.offsetHeight)+(ftEl?ftEl.offsetHeight:0)+16);
+  if(Math.abs(h-_lastSentH)>2){_lastSentH=h;try{window.parent.postMessage({type:"sim-height",h},"*")}catch{}}
+}
 function simSwitchTab(tab){
   document.querySelectorAll("#simTabs button").forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
   document.querySelectorAll(".sim-pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===tab));
   if(tab==="fac"&&last){layout();drawAt(last.T*tl.value/1000)}
-  if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:"sim-height",h:document.documentElement.scrollHeight},"*")}catch{}}
+  requestAnimationFrame(simSendHeight);
 }
 document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchTab(b.dataset.tab));
-// Embedded mode helper (auto-hide duplicate header, sync group/round, auto-height)
+// Embedded mode helper (auto-hide duplicate header, sync group/round, auto-height without feedback loop)
 (function(){
   if(window.parent && window.parent !== window){
     const hd = document.querySelector("header");
     if(hd) hd.style.display = "none";
-    const sendH = () => {
-      try { window.parent.postMessage({ type: "sim-height", h: document.documentElement.scrollHeight }, "*"); } catch {}
-    };
-    window.addEventListener("load", sendH);
-    if(typeof ResizeObserver !== "undefined"){
-      new ResizeObserver(sendH).observe(document.body);
+    window.addEventListener("load", simSendHeight);
+    const mainEl = document.querySelector("main");
+    if(typeof ResizeObserver !== "undefined" && mainEl){
+      new ResizeObserver(simSendHeight).observe(mainEl);
     }
-    setInterval(sendH, 1000);
+    simSendHeight();
     window.addEventListener("message", e => {
       if(e.data && e.data.type === "sim-sync"){
         const gEl = document.querySelector("#g"), rEl = document.querySelector("#r");
         if(gEl && e.data.group) gEl.value = e.data.group;
         if(rEl && e.data.round) rEl.value = e.data.round;
+        if(dbG && e.data.group) dbG.value = e.data.group;
+        if(dbR && e.data.round) dbR.value = e.data.round;
       }
     });
   }
@@ -3367,12 +3405,27 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     const save = () => { localStorage.ie2 = JSON.stringify(S); if (AU.s && AU.ready) { clearTimeout(save.t); save.t = setTimeout(pushSet, 1500) } };
     const pushSet = () => AU.s && !(isGuest() && AU.inv) && api("user_settings?on_conflict=owner", "POST", { owner: AU.s.uid, data: Object.fromEntries(SYNC.map(k => [k, S[k]])), updated_at: new Date().toISOString() }, "resolution=merge-duplicates,return=minimal").catch(() => { });
     async function pullSet() { AU.ready = 0; try { const x = await api("user_settings?select=data"); if (x.length && x[0].data) { Object.assign(S, x[0].data); delete S.watts; delete S.coef; localStorage.ie2 = JSON.stringify(S) } else if (!(isGuest() && AU.inv)) { AU.ready = 1; pushSet() } } catch (e) { if (isGuest()) console.warn("訪客設定同步尚未完成：", e.message) } AU.ready = 1 }
+    const applyInviteScope = info => {
+      if (!info) return;
+      let chg = false;
+      if (info.group_id && /^G\d+$/i.test(info.group_id)) { S.group = info.group_id.toUpperCase(); chg = true }
+      if (info.round_id) { S.round = String(info.round_id).toUpperCase(); chg = true }
+      if (chg) localStorage.ie2 = JSON.stringify(S);
+    };
+    const inviteScopeLabel = inv => {
+      if (!inv) return "";
+      const parts = [];
+      if (inv.group_id) parts.push(inv.group_id);
+      if (inv.round_id) parts.push(lab(inv.round_id));
+      return parts.join("・");
+    };
     async function syncGuestInvite() {
       if (!AU.s || !isAnonSession(AU.s)) return;
       try {
         const cur = await rpc("get_my_guest_invite");
         if (cur && cur.owner) {
           setInvite(cur);
+          applyInviteScope(cur);
         } else {
           const old = AU.s;
           if (old && old.at) auPost("logout", {}, old.at).catch(() => { });
@@ -3405,9 +3458,10 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
             if (cleanCode.length !== 6) throw Error("請輸入 6 位數字邀請碼");
             const info = await rpc("redeem_guest_invite", { p_code: cleanCode });
             setInvite(info);
-            if (info.group_id && /^G\d+$/i.test(info.group_id)) { S.group = info.group_id.toUpperCase(); localStorage.ie2 = JSON.stringify(S) }
+            applyInviteScope(info);
             await pullSet();
-            toast(`✓ 已綁定邀請碼 ${info.code}，數據將紀錄至 ${info.owner_email || "指定帳號"}`);
+            const sc = inviteScopeLabel(info);
+            toast(`✓ 已綁定邀請碼 ${info.code}${sc ? `（${sc}）` : ""}，數據將紀錄至 ${info.owner_email || "指定帳號"}`);
           } else {
             await syncGuestInvite();
             if (!AU.inv || !AU.inv.owner) throw Error("邀請碼已失效或未綁定，請輸入 6 位數字邀請碼");
@@ -3444,9 +3498,10 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       await ensureAnonSession();
       const info = await rpc("redeem_guest_invite", { p_code: clean });
       setInvite(info);
-      if (info.group_id && /^G\d+$/i.test(info.group_id)) { S.group = info.group_id.toUpperCase(); localStorage.ie2 = JSON.stringify(S) }
+      applyInviteScope(info);
       await pullSet();
-      toast(`✓ 已綁定邀請碼 ${info.code}，數據將紀錄至 ${info.owner_email || "指定帳號"}`);
+      const sc = inviteScopeLabel(info);
+      toast(`✓ 已綁定邀請碼 ${info.code}${sc ? `（${sc}）` : ""}，數據將紀錄至 ${info.owner_email || "指定帳號"}`);
       return info;
     }
     async function leaveGuestInvite() {
@@ -3524,6 +3579,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     // ---- 看板 & 目標組數 & 作業員分站模式 ----
     const TARGET_KEY = "TARGET_SETS";
     let EV_ALL = false;
+    let VIEW_GEN = 0, DASH_SEQ = 0, OP_SEQ = 0, HUB_SEQ = 0, MM_SEQ = 0;
     async function delEvent(evItem, g, r) {
       if (!evItem || evItem.id == null) return false;
       const label = `${evItem.station_id}・${evItem.product_id}（${f1(+evItem.duration_sec, "s")}）`;
@@ -3669,7 +3725,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     function bindNoticeDismiss(root, cb) {
       root.querySelectorAll("[data-dismiss-notice]").forEach(b => b.onclick = () => { NOTICE.dismissedId = b.dataset.dismissNotice; cb() });
     }
-    function buildStationsInfo(ev, fl, wipRows, c) {
+    function buildStationsInfo(ev, fl, wipRows, c, target = 0) {
       const norm = v => (v || "").trim().toUpperCase();
       const flN = (fl || []).map(f => ({ s: norm(f.station_id), n: norm(f.next_station_id), nm: f.station_name || "" })).filter(f => f.s);
       const sts = stOf(fl).length ? stOf(fl) : c.ks.map(norm);
@@ -3686,9 +3742,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         const preds = hasLinks ? [...new Set(flN.filter(f => f.n === s).map(f => f.s))] : (idx > 0 ? [sts[idx - 1]] : []);
         const succ = hasLinks ? [...new Set(flN.filter(f => f.s === s && f.n).map(f => f.n))] : (idx < sts.length - 1 ? [sts[idx + 1]] : []);
         const root = !preds.length, done = doneOf(s);
-        const wipIn = root ? null : Math.max(0, Math.min(...preds.map(doneOf)) + (wipInInit[s] || 0) - done);
+        const targetDone = target > 0 && done >= target;
+        const rootRem = root && target > 0 ? Math.max(0, target - done) : null;
+        const wipIn = root ? null : (targetDone ? 0 : Math.max(0, Math.min(...preds.map(doneOf)) + (wipInInit[s] || 0) - done));
         const blk = succ.find(nx => wipLim[nx] > 0 && done - doneOf(nx) >= wipLim[nx]);
-        const starved = !root && wipIn <= 0, lim = wipLim[s] || 0, shortage = !!shortMap[s];
+        const starved = targetDone || (!root && wipIn <= 0), lim = wipLim[s] || 0, shortage = !!shortMap[s];
         const activeSec = activeAt[s] ? Math.max(0, nowSec - activeAt[s]) : null;
         const stEvs = (ev || []).filter(e => norm(e.station_id) === s);
         const scrapCnt = stEvs.filter(e => (e.status || "").startsWith("SCRAP")).length;
@@ -3698,12 +3756,13 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         let cls = "", badge = "待命中";
         if (blk) { cls = "blk"; badge = "下游阻塞" }
         else if (shortage) { cls = "lo"; badge = "缺料鎖定" }
+        else if (targetDone) { cls = "ok"; badge = "已達目標" }
         else if (activeSec != null) { cls = "ok"; badge = `作業中 ${activeSec}s` }
         else if (s === norm(c.bn)) { cls = "bn"; badge = "瓶頸站" }
         else if (starved) { cls = "lo"; badge = "等料中" }
         else if (x && x.util < 50) { cls = "lo"; badge = "稼動偏低" }
         else if (done > 0) { cls = "ok"; badge = "順暢作業" }
-        return { s, nm: nameMap[s] || "", preds, succ, root, done, wipIn, wipInInit: wipInInit[s] || 0, wipOut: done, lim, blk, starved, shortage, activeSec, cls, badge, x, stEvs, lastEv, ago, badCnt, scrapCnt, pctDone: Math.min(100, done / maxDone * 100) };
+        return { s, nm: nameMap[s] || "", preds, succ, root, rootRem, targetDone, done, wipIn, wipInInit: wipInInit[s] || 0, wipOut: done, lim, blk, starved, shortage, activeSec, cls, badge, x, stEvs, lastEv, ago, badCnt, scrapCnt, pctDone: Math.min(100, done / maxDone * 100) };
       });
     }
     function renderOpBody(d, selSt) {
@@ -3716,7 +3775,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       const rawPct = target > 0 ? Math.round(c.outN / target * 100) : 0;
       const remSets = target > 0 ? Math.max(0, target - c.outN) : 0;
       const barCls = p => p >= 100 ? "done" : p < 50 ? "low" : "";
-      const sTag = st => st.blk ? "阻塞" : st.shortage ? "缺料鎖定" : st.activeSec != null ? `作業中 ${st.activeSec}s` : st.s === c.bn ? "瓶頸" : st.starved ? "等料" : st.x && st.x.util < 50 ? "偏低" : st.done > 0 ? "順暢" : "待命";
+      const sTag = st => st.blk ? "阻塞" : st.shortage ? "缺料鎖定" : st.targetDone ? "已達目標" : st.activeSec != null ? `作業中 ${st.activeSec}s` : st.s === c.bn ? "瓶頸" : st.starved ? "等料" : st.x && st.x.util < 50 ? "偏低" : st.done > 0 ? "順暢" : "待命";
       const noticeBar = renderNoticeBar(d.ev, d.fl, sel);
       const stBar = `<div class="op-stbar" role="tablist" aria-label="選擇工作站">
     <button class="op-stbtn ${sel === "ALL" ? "on" : ""}" data-opst="ALL">全線</button>
@@ -3759,7 +3818,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       const curPct = target > 0 ? Math.min(100, Math.round(cur.done / target * 100)) : Math.round(cur.pctDone);
       const curRawPct = target > 0 ? Math.round(cur.done / target * 100) : 0;
       const curRem = target > 0 ? Math.max(0, target - cur.done) : 0;
-      const curEvents = cur.stEvs && cur.stEvs.length ? cur.stEvs.slice(-5).reverse() : [];
+      const curEvents = cur.stEvs && cur.stEvs.length ? [...cur.stEvs].reverse() : [];
       const miniStrip = `<div class="op-mini">${stInfo.map(st => {
         const isCur = st.s === cur.s;
         const sp = target > 0 ? Math.min(100, Math.round(st.done / target * 100)) : Math.round(st.pctDone);
@@ -3773,18 +3832,19 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       const isRunHere = !!(OP.t && OP.t.t0 && OP.t.st === cur.s);
       const runSec = isRunHere ? (Date.now() - OP.t.t0) / 1000 : 0;
       const clkStr = isRunHere ? `${String(Math.floor(runSec / 60)).padStart(2, "0")}:${(runSec % 60).toFixed(1).padStart(4, "0")}` : "00:00.0";
-      const cantStart = !isRunHere && (cur.starved || cur.blk || cur.shortage);
-      const btnLbl = isRunHere ? `■ 完工（${esc(cur.s)}）` : cur.blk ? "阻塞（下游已滿）" : cur.shortage ? "⛔ 缺料中（無法開始計時）" : cur.starved ? "⛔ 缺料／等料中（無法開始計時）" : `▶ 開始計時（${esc(cur.s)}）`;
+      const cantStart = !isRunHere && (cur.starved || cur.blk || cur.shortage || cur.targetDone);
+      const btnLbl = isRunHere ? `■ 完工（${esc(cur.s)}）` : cur.blk ? "阻塞（下游已滿）" : cur.shortage ? "⛔ 缺料中（無法開始計時）" : cur.targetDone ? "✓ 已達目標（無法再開工）" : cur.starved ? "⛔ 缺料／等料中（無法開始計時）" : `▶ 開始計時（${esc(cur.s)}）`;
       return `${noticeBar}${stBar}${goalCard}
     <div class="op-col cur ${cur.cls}" style="flex:1;min-height:0">
       <div class="op-col-hd"><span style="font-size:clamp(22px,3vh,36px)">${esc(cur.s)}${cur.nm ? ` <span style="font-size:.55em;font-weight:600;opacity:.75">${esc(cur.nm)}</span>` : ""}</span><span class="fs-badge" style="font-size:15px;padding:5px 14px">${sTag(cur)}</span></div>
       <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px">
         <div><div class="mut" style="font-size:14px;font-weight:700">完工</div><div class="op-bignum">${cur.done}<small>${target ? `/${target}` : ""}</small></div></div>
         <div style="text-align:center"><div class="mut" style="font-size:13px;font-weight:700">本站計時</div><div id="opClk" style="font:900 clamp(28px,4.2vh,46px)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;color:${isRunHere ? "var(--pri)" : "var(--ink)"}">${clkStr}</div></div>
-        <div style="text-align:right"><div class="mut" style="font-size:14px;font-weight:700">${cur.root ? "供料" : "在製品"}</div><div class="op-bigwip" style="color:${cur.root ? "var(--ok)" : cur.starved ? "var(--warn)" : "var(--ok)"}">${cur.root ? "充足" : cur.wipIn}</div></div>
+        <div style="text-align:right"><div class="mut" style="font-size:14px;font-weight:700">${cur.root ? (target > 0 ? "剩餘原料" : "供料") : "在製品"}</div><div class="op-bigwip" style="color:${cur.targetDone ? "var(--ok)" : cur.starved ? "var(--warn)" : "var(--ok)"}">${cur.targetDone ? "已達標" : cur.root ? (target > 0 ? cur.rootRem : "充足") : cur.wipIn}</div></div>
       </div>
       <div class="row" style="gap:8px;align-items:stretch">
         <button id="opGo" class="act${isRunHere ? " fin" : ""}" style="flex:1;padding:12px 16px;font-size:17px" ${cantStart || OP.t.busy ? "disabled" : ""}>${btnLbl}</button>
+        ${isRunHere ? `<button id="opRestart" class="ghost" style="padding:8px 14px;font-size:14px;border-color:var(--warn);color:var(--warn);white-space:nowrap" title="清除目前秒數，從 00:00.0 重新開始計時">↺ 重新計時</button>` : ""}
         <button id="opAlertBtn" class="ghost" style="padding:8px 14px;font-size:14px;border-color:var(--bad);color:var(--bad);white-space:nowrap" title="回報不良品、缺料或異常">不良／異常</button>
         ${cur.shortage ? `<button id="opReplenish" style="padding:8px 12px;font-size:13px;background:var(--ok);color:#03211d;white-space:nowrap" title="已補料，解除缺料鎖定">✓ 已補料</button>` : ""}
       </div>
@@ -3801,8 +3861,8 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         <div class="op-mbox"><span>不良品</span><b style="color:${cur.scrapCnt ? "var(--bad)" : "var(--ok)"}">${cur.scrapCnt || 0}</b></div>
       </div>
       <div style="margin-top:auto">
-        <div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="mut" style="font-size:13px;font-weight:700">近期完工／通報</span><a class="btn ghost" href="${timerHref}" style="padding:4px 12px;font-size:12px">掃碼／AI 鏡頭頁</a></div>
-        <div class="op-revs">${curEvents.map((e, i) => { const ek = evKind(e.status), pid = String(e.product_id || "").replace(/^TEST\d*-/i, ""), detail = /^(SCRAP|ALERT|REWORK):/.test(e.status || "") ? String(e.status).split(":").slice(1).join(":") : "", slow = !ek.ng && cur.x && +e.duration_sec > cur.x.ct * 1.3; return `<div class="op-rev ${ek.ng ? "ng" : "ok"}${i === 0 ? " new" : ""}" style="${(e.status || "").startsWith("ALERT") ? "border-left-color:var(--warn)" : ""}"><div class="op-rev-top"><span>${esc(detail || pid)}</span><span class="fs-badge" style="background:${ek.col};color:${ek.fg}">${ek.txt}</span></div><div class="op-rev-sec" style="color:${ek.ng ? "var(--bad)" : slow ? "var(--warn)" : "var(--ink)"}">${+e.duration_sec > 0 ? f1(+e.duration_sec, "s") : ek.txt}</div><div class="op-rev-tm">${new Date(e.finish_time).toLocaleTimeString("zh-TW", { hour12: false })}</div></div>` }).join("") || '<div class="mut" style="font-size:13px">尚無紀錄</div>'}</div>
+        <div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="mut" style="font-size:13px;font-weight:700">全部完工／通報（${curEvents.length} 筆）</span><a class="btn ghost" href="${timerHref}" style="padding:4px 12px;font-size:12px">掃碼／AI 鏡頭頁</a></div>
+        <div class="op-revs" style="max-height:190px;overflow-y:auto">${curEvents.map((e, i) => { const ek = evKind(e.status), pid = String(e.product_id || "").replace(/^TEST\d*-/i, ""), detail = /^(SCRAP|ALERT|REWORK):/.test(e.status || "") ? String(e.status).split(":").slice(1).join(":") : "", slow = !ek.ng && cur.x && +e.duration_sec > cur.x.ct * 1.3; return `<div class="op-rev ${ek.ng ? "ng" : "ok"}${i === 0 ? " new" : ""}" style="${(e.status || "").startsWith("ALERT") ? "border-left-color:var(--warn)" : ""}"><div class="op-rev-top"><span>${esc(detail || pid)}</span><span class="fs-badge" style="background:${ek.col};color:${ek.fg}">${ek.txt}</span></div><div class="op-rev-sec" style="color:${ek.ng ? "var(--bad)" : slow ? "var(--warn)" : "var(--ink)"}">${+e.duration_sec > 0 ? f1(+e.duration_sec, "s") : ek.txt}</div><div class="op-rev-tm">${new Date(e.finish_time).toLocaleTimeString("zh-TW", { hour12: false })}</div></div>` }).join("") || '<div class="mut" style="font-size:13px">尚無紀錄</div>'}</div>
       </div>
     </div>
     ${miniStrip}
@@ -3812,6 +3872,8 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       rootEl.querySelectorAll("[data-opst]").forEach(el => el.onclick = () => { onPick(el.dataset.opst) });
       const goBtn = rootEl.querySelector("#opGo");
       if (goBtn && d) goBtn.onclick = () => opToggleTimer(d);
+      const rsBtn = rootEl.querySelector("#opRestart");
+      if (rsBtn && d) rsBtn.onclick = () => opRestartTimer(d);
       const alBtn = rootEl.querySelector("#opAlertBtn");
       if (alBtn && d) alBtn.onclick = () => opQuickAlert(d);
       const rpBtn = rootEl.querySelector("#opReplenish");
@@ -3846,9 +3908,14 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         const goalPct = target > 0 ? Math.min(100, Math.round(c.outN / target * 100)) : 0;
         const rawPct = target > 0 ? Math.round(c.outN / target * 100) : 0;
         const remSets = target > 0 ? Math.max(0, target - c.outN) : 0;
-        const etaStr = remSets > 0 && (c.pred || c.actCT) ? fmtEta(remSets * (c.pred || c.actCT)) : "";
+        const unitCt = c.pred || c.actCT || c.maxCT;
+        const etaSec = target > 0 && remSets > 0 && unitCt ? remSets * unitCt : 0;
+        const etaStr = etaSec > 0 ? fmtEta(etaSec) : "";
+        const etaClock = etaSec > 0 ? new Date(Date.now() + etaSec * 1000).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+        const etaDisp = target <= 0 ? "未設目標" : remSets <= 0 ? "已達標" : (etaStr || "--");
+        const etaSub = target <= 0 ? "預估完工還需時間" : remSets <= 0 ? "預估完工還需時間（已完成）" : `預估完工還需時間（剩 ${remSets} 組${etaClock ? `・約 ${etaClock}` : ""}）`;
         const barCls = p => p >= 100 ? "done" : p < 50 ? "low" : "";
-        const sTag = st => st.blk ? "阻塞" : st.shortage ? "缺料鎖定" : st.activeSec != null ? `作業中 ${st.activeSec}s` : st.s === c.bn ? "瓶頸" : st.starved ? "等料" : st.x && st.x.util < 50 ? "偏低" : st.done > 0 ? "順暢" : "待命";
+        const sTag = st => st.blk ? "阻塞" : st.shortage ? "缺料鎖定" : st.targetDone ? "已達目標" : st.activeSec != null ? `作業中 ${st.activeSec}s` : st.s === c.bn ? "瓶頸" : st.starved ? "等料" : st.x && st.x.util < 50 ? "偏低" : st.done > 0 ? "順暢" : "待命";
         const noticeBar = renderNoticeBar(d.ev, d.fl, "ADMIN");
         const ctPct = c.actCT != null ? Math.min(100, Math.round(c.actCT / 133 * 100)) : 0;
         body = `<div class="fs-body">
@@ -3872,23 +3939,24 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         </div>
       </div>
       <div class="fs-kpis">
-        <div class="fs-kpi ${c.lb == null ? "" : c.lb >= 85 ? "good" : "bad"}"><b>${f1(c.lb, "%")}</b><span>線平衡（≥85%）</span><div class="op-gbar"><i class="${c.lb != null && c.lb >= 85 ? "done" : "low"}" style="width:${Math.min(100, c.lb || 0)}%"></i></div></div>
-        <div class="fs-kpi ${c.util == null ? "" : c.util >= 65 ? "good" : "bad"}"><b>${f1(c.util, "%")}</b><span>全線稼動（≥65%）</span><div class="op-gbar"><i class="${c.util != null && c.util >= 65 ? "done" : "low"}" style="width:${Math.min(100, c.util || 0)}%"></i></div></div>
-        <div class="fs-kpi ${c.actCT == null ? "" : c.actCT <= 133 ? "good" : "bad"}"><b>${f1(c.actCT, "s")}</b><span>活動 CT（≤133s）</span><div class="op-gbar"><i style="width:${ctPct}%;background:${c.actCT != null && c.actCT <= 133 ? "var(--ok)" : "var(--bad)"}"></i></div></div>
-        <div class="fs-kpi warn"><b>${totalWip} 套</b><span>全線在製品 WIP</span></div>
-        <div class="fs-kpi ${c.scrap ? "bad" : "good"}"><b>${c.scrap} 件</b><span>不良品${aiN ? `（AI ${aiN}）` : ""}</span></div>
+        <div class="fs-kpi"><b>${f1(c.lb, "%")}</b><span>線平衡率（%）</span><div class="op-gbar"><i style="width:${Math.min(100, c.lb || 0)}%"></i></div></div>
+        <div class="fs-kpi"><b>${f1(c.util, "%")}</b><span>全線稼動率（%）</span><div class="op-gbar"><i style="width:${Math.min(100, c.util || 0)}%"></i></div></div>
+        <div class="fs-kpi"><b>${f1(c.actCT, " 秒")}</b><span>平均 CT（秒/組）</span><div class="op-gbar"><i style="width:${ctPct}%;background:var(--pri)"></i></div></div>
+        <div class="fs-kpi ${target > 0 && remSets === 0 ? "good" : ""}"><b>${etaDisp}</b><span>${etaSub}</span></div>
+        <div class="fs-kpi warn"><b>${totalWip} 套</b><span>全線在製品 WIP（套）</span></div>
+        <div class="fs-kpi ${c.scrap ? "bad" : "good"}"><b>${c.scrap} 件</b><span>不良品數（件）${aiN ? `・AI ${aiN} 件` : ""}</span></div>
       </div>
       <div class="fs-mgr">
         <div class="fs-panel" style="overflow:hidden">
-          <h3>各工站進度 <span class="mut" style="font-size:12px;font-weight:500">下組預測 ${f1(c.pred, "s")}｜總等待 ${f1(c.wait, "s")}</span></h3>
+          <h3>各工站進度 <span class="mut" style="font-size:12px;font-weight:500">下組預測 ${f1(c.pred, " 秒")}｜總等待 ${f1(c.wait, " 秒")}</span></h3>
           <div class="mgr-stlist">${stInfo.map(st => {
           const sp = target > 0 ? Math.min(100, Math.round(st.done / target * 100)) : Math.round(st.pctDone), srem = target > 0 ? Math.max(0, target - st.done) : 0;
           const fillCol = st.cls === "bn" || st.cls === "blk" ? "background:var(--bad)" : "";
           return `<div class="mgr-strow ${st.cls}">
               <div class="row" style="gap:6px;flex-wrap:nowrap;white-space:nowrap"><b>${esc(st.s)}</b><span class="fs-badge" style="background:${st.cls === "bn" || st.cls === "blk" ? "var(--bad)" : st.cls === "lo" ? "var(--warn)" : st.cls === "ok" ? "var(--ok)" : "var(--line)"};color:${st.cls === "bn" || st.cls === "blk" ? "#fff" : st.cls ? "#03211d" : "var(--ink)"}">${sTag(st)}</span></div>
               <div class="op-gbar" style="height:14px;min-width:44px"><i class="${barCls(sp)}" style="width:${sp}%;${fillCol}"></i></div>
-              <div style="text-align:right;font-weight:800;white-space:nowrap">${st.done}${target ? `/${target}` : ""} ${target ? `<span style="color:${srem ? "var(--warn)" : "var(--ok)"};font-size:12px">${srem ? `差${srem}` : "達標"}</span>` : ""}</div>
-              <div class="mut" style="text-align:right;font-size:12px;white-space:nowrap">${st.root ? "起始" : `WIP ${st.wipIn}`} · ${st.x ? f1(st.x.ct, "s") : "--"} · ${st.x ? Math.round(st.x.util) + "%" : "--"}${st.scrapCnt ? ` <b style="color:var(--bad)">不良${st.scrapCnt}</b>` : ""}</div>
+              <div style="text-align:right;font-weight:800;white-space:nowrap">${st.done}${target ? `/${target}` : ""} 組 ${target ? `<span style="color:${srem ? "var(--warn)" : "var(--ok)"};font-size:12px">${srem ? `差${srem}` : "達標"}</span>` : ""}</div>
+              <div class="mut" style="text-align:right;font-size:12px;white-space:nowrap">${st.root ? "起始站" : `WIP ${st.wipIn} 套`} · CT ${st.x ? f1(st.x.ct, " 秒") : "--"} · 稼動 ${st.x ? Math.round(st.x.util) + "%" : "--"}${st.scrapCnt ? ` <b style="color:var(--bad)">不良 ${st.scrapCnt} 件</b>` : ""}</div>
               <div style="text-align:right;white-space:nowrap">${adm() && st.activeSec != null ? `<button class="ghost" data-fscancel="${esc(st.s)}" title="遠端取消此站進行中的計時" style="padding:2px 8px;font-size:11px;border-color:var(--bad);color:var(--bad);white-space:nowrap">取消</button>` : ""}</div>
             </div>`;
         }).join("") || '<div class="mut">尚無工站資料</div>'}</div>
@@ -3903,8 +3971,8 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
             </div>`).join("") || '<p class="mut" style="margin:0">尚無中繼工站</p>'}
           </div>
           <div class="fs-panel" style="flex:1;min-height:0">
-            <h3>近期完工 <span class="mut" style="font-size:12px">穩態 ${f1(c.steady, "s")}</span></h3>
-            <div class="mgr-evs">${ev.slice(-6).reverse().map(e => {
+            <h3><span>全部完工紀錄（${ev.length} 筆） <span class="mut" style="font-size:12px">穩態 ${f1(c.steady, " 秒")}</span></span>${adm() && ev.length ? `<button id="fsDelAllEv" class="ghost" style="padding:2px 8px;font-size:11px;border-color:var(--bad);color:var(--bad)">一鍵刪除全部</button>` : ""}</h3>
+            <div class="mgr-evs">${[...ev].reverse().map(e => {
           const ek = evKind(e.status), pid = String(e.product_id || "").replace(/^TEST\d*-/i, ""), detail = /^(SCRAP|ALERT|REWORK):/.test(e.status || "") ? String(e.status).split(":").slice(1).join(":") : ""; return `<div class="mgr-ev ${ek.ng ? "ng" : "ok"}" style="${(e.status || "").startsWith("ALERT") ? "border-left-color:var(--warn)" : ""}">
               <span class="row" style="gap:6px"><span class="stpill">${esc(e.station_id)}</span><b>${esc(detail || pid)}</b><span class="mut" style="font-size:11px">${new Date(e.finish_time).toLocaleTimeString("zh-TW", { hour12: false })}</span></span>
               <span class="row" style="gap:6px">${+e.duration_sec > 0 ? `<span class="dur" style="color:${ek.ng ? "var(--bad)" : "var(--ink)"}">${f1(+e.duration_sec, "s")}</span>` : ""}<span class="fs-badge" style="background:${ek.col};color:${ek.fg}">${ek.txt}</span>${adm() && e.id != null ? `<button class="ghost" data-fsdel="${esc(e.id)}" title="刪除此筆紀錄" style="padding:1px 6px;font-size:11px;border-color:var(--bad);color:var(--bad)">✕</button>` : ""}</span>
@@ -3929,6 +3997,15 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         if ($("#fsTargetInp")) $("#fsTargetInp").onkeydown = e => { if (e.key === "Enter") applyT($("#fsTargetInp").value) };
         el.querySelectorAll("[data-qt]").forEach(b => b.onclick = () => applyT(b.dataset.qt));
         el.querySelectorAll("[data-fsdel]").forEach(b => b.onclick = async () => { const item = ev.find(x => String(x.id) === b.dataset.fsdel); try { if (await delEvent(item, g, r)) { if ($("#dv")) dash(); else opSync() } } catch (err) { toast("刪除失敗：" + err.message) } });
+        if ($("#fsDelAllEv")) $("#fsDelAllEv").onclick = async () => {
+          if (!confirm(`確定要永久刪除【${g}・${lab(r)}】全部 ${ev.length} 筆完工紀錄嗎？（此操作無法復原，建議先下載 CSV）`)) return;
+          try {
+            await api(r === "OFFICIAL" ? `event?group_id=eq.${g}&product_id=not.ilike.TEST*` : `event?group_id=eq.${g}&product_id=ilike.TEST${r}-*`, "DELETE");
+            await api(`station_wip?group_id=eq.${fk(g, r)}`, "DELETE").catch(() => { });
+            toast("✓ 已刪除全部完工紀錄");
+            if ($("#dv")) dash(); else opSync();
+          } catch (err) { toast("刪除失敗：" + err.message) }
+        };
         el.querySelectorAll("[data-fscancel]").forEach(b => b.onclick = async () => { if (await adminCancelActiveTimer(g, r, b.dataset.fscancel)) { if ($("#dv")) dash(); else opSync() } });
       }
       if ($("#fsNoticeBtn")) $("#fsNoticeBtn").onclick = () => openNoticeManager();
@@ -3953,12 +4030,15 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     }
     let DASH_EDIT = false;
     async function dash() {
+      const vg = VIEW_GEN, seq = ++DASH_SEQ;
       const g = S.group, r = S.round, pk = fk(g, r);
       try {
-        const [ev0, fl, gm, wipRows] = await Promise.all([api(`event?group_id=eq.${g}&select=*&order=start_time.asc`), flows(g, r), api(`station_wip?group_id=eq.${g}&station_id=eq.GROUP_MODE&select=input_wip`).catch(() => []), api(`station_wip?group_id=eq.${pk}&select=station_id,input_wip,output_wip`).catch(() => [])]); const live = gm.length ? dec(gm[0].input_wip) : null;
+        const [ev0, fl, gm, wipRows] = await Promise.all([api(`event?group_id=eq.${g}&select=*&order=start_time.asc`), flows(g, r), api(`station_wip?group_id=eq.${g}&station_id=eq.GROUP_MODE&select=input_wip`).catch(() => []), api(`station_wip?group_id=eq.${pk}&select=station_id,input_wip,output_wip`).catch(() => [])]);
+        if (vg !== VIEW_GEN || seq !== DASH_SEQ || S.group !== g || S.round !== r || !$("#dv")) return;
+        const live = gm.length ? dec(gm[0].input_wip) : null;
         const ev = ev0.filter(e => inRound(e, r)), c = calc(ev, fl), aiN = ev.filter(e => /^(SCRAP|REWORK):AI/.test(e.status || "")).length;
         const target = parseTarget(wipRows, g, r);
-        const stInfo = buildStationsInfo(ev, fl, wipRows, c);
+        const stInfo = buildStationsInfo(ev, fl, wipRows, c, target);
         if (OP.t.t0 && !OP.t.busy && Date.now() - OP.t.t0 > 4000) {
           const runSt = stInfo.find(x => x.s === OP.t.st);
           if (runSt && runSt.activeSec == null) {
@@ -4018,14 +4098,20 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     </div>
   </div>`: "";
         const noticeBar = renderNoticeBar(ev, fl, "ADMIN");
-        $("#dv").innerHTML = (noticeBar ? `<div style="margin-bottom:12px">${noticeBar}</div>` : "") + `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">橫向放大檢視模式 <span class="mut" style="font-weight:500">適合平板／電視橫向即時監控進度、各站狀況與在製品</span></span><span class="row" style="gap:8px"><button id="fsOp">作業員模式</button><button id="fsMgr" class="ghost">管理者模式</button>${adm() ? `<button id="dashNoticeBtn" class="ghost">通知管理</button><button id="dashInvBtn" class="ghost">訪客邀請碼</button>` : ""}</span></div></div>` + (c.bn ? `<div class="banner">目前瓶頸：${c.bn}（平均 CT ${f1(c.maxCT, "s")}），限制整條線產出</div>` : "") +
-          `<div class="kpis">${k(c.outN + (target ? ` / ${target}` : "") + " 組", "終點站 " + (c.term || "-") + " 產出" + (target ? `（達成 ${goalPct}%）` : ""), target > 0 ? c.outN >= target : null)}${k(f1(c.actCT, "s"), "本次生產活動 CT /組", c.actCT == null ? null : c.actCT <= 133, "≤133s")}${k(f1(c.steady, "s"), "穩態產出間隔 /組")}
-  ${k(f1(c.lb, "%"), "線平衡率", c.lb == null ? null : c.lb >= 85, "≥85%")}${k(f1(c.util, "%"), "全線稼動率", c.util == null ? null : c.util >= 65, "≥65%")}${k(f1(c.wait, "s"), "總等待時間")}${k(f1(c.pred, "s"), "下一組預測（3 期移動平均）")}${k(c.scrap + " 件", "不良品筆數" + (aiN ? `（AI 攔截 ${aiN}）` : ""), c.scrap ? false : null)}</div>
+        const remSetsD = target > 0 ? Math.max(0, target - c.outN) : 0;
+        const unitCtD = c.pred || c.actCT || c.maxCT;
+        const etaSecD = target > 0 && remSetsD > 0 && unitCtD ? remSetsD * unitCtD : 0;
+        const etaClockD = etaSecD > 0 ? new Date(Date.now() + etaSecD * 1000).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+        const etaDispD = target <= 0 ? "未設目標" : remSetsD <= 0 ? "已達標" : (fmtEta(etaSecD) || "--");
+        const etaSubD = target <= 0 ? "預估完工還需時間" : remSetsD <= 0 ? "預估完工還需時間（已完成）" : `預估完工還需時間（剩 ${remSetsD} 組${etaClockD ? `・約 ${etaClockD} 完工` : ""}）`;
+        $("#dv").innerHTML = (noticeBar ? `<div style="margin-bottom:12px">${noticeBar}</div>` : "") + `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span style="font-weight:700">橫向放大檢視模式</span><span class="row" style="gap:8px"><button id="fsOp">作業員模式</button><button id="fsMgr" class="ghost">管理者模式</button></span></div></div>` + (c.bn ? `<div class="banner">目前瓶頸：${c.bn}（平均 CT ${f1(c.maxCT, "s")}），限制整條線產出</div>` : "") +
+          `<div class="kpis">${k(c.outN + (target ? ` / ${target}` : "") + " 組", "終點站 " + (c.term || "-") + " 產出（組）" + (target ? `・達成 ${goalPct}%` : ""), target > 0 ? c.outN >= target : null)}${k(etaDispD, etaSubD, target > 0 && remSetsD === 0 ? true : null)}${k(f1(c.actCT, " 秒"), "平均 CT（秒/組）")}${k(f1(c.steady, " 秒"), "穩態產出間隔（秒/組）")}
+  ${k(f1(c.lb, "%"), "線平衡率（%）")}${k(f1(c.util, "%"), "全線稼動率（%）")}${k(f1(c.wait, " 秒"), "總等待時間（秒）")}${k(f1(c.pred, " 秒"), "下一組預測（秒，3 期移動平均）")}${k(c.scrap + " 件", "不良品筆數（件）" + (aiN ? `・AI 攔截 ${aiN} 件` : ""), c.scrap ? false : null)}</div>
   <div class="card"><h2><span>工作站即時狀況、順序與 WIP <span class="mut">${esc(pk)}｜${stInfo.length} 站｜站間 WIP ${totalWip} 套</span></span>${adm() ? `<button id="dEditBtn" class="${DASH_EDIT ? "" : "ghost"} np" style="padding:5px 12px;font-size:13px">${DASH_EDIT ? "✓ 完成調整" : "調整順序與在製品"}</button>` : ""}</h2>
   <div id="mm" style="overflow-x:auto"></div>
   ${stLiveHtml}${dashEditHtml}
   <p class="mut" style="margin:8px 0 0">紅：瓶頸／阻塞　黃：等料／稼動偏低　綠：順暢</p></div>
-  <div class="card"><h2><span>統計摘要與 CT 分析</span><label class="mut np" style="font-size:13px;font-weight:500">異常門檻 <input id="th" type="number" step=".1" min="1" value="${S.thr}" style="width:64px"> × 平均 CT</label></h2><div class="tw"><table><tr><th>工站<th>件數<th>平均 CT<th>作業總時<th>平均等待<th>等待總時<th>稼動率<th>異常 (>${S.thr}×)</tr>
+  <div class="card"><h2><span>統計摘要與 CT 分析</span><label class="mut np" style="font-size:13px;font-weight:500">異常門檻 <input id="th" type="number" step=".1" min="1" value="${S.thr}" style="width:64px"> × 平均 CT</label></h2><div class="tw"><table><tr><th>工站<th>件數（件）<th>平均 CT（秒）<th>作業總時（秒）<th>平均等待（秒）<th>等待總時（秒）<th>稼動率（%）<th>異常 (>${S.thr}×)</tr>
   ${c.ks.map(s => { const x = c.st[s]; return `<tr class="${s === c.bn ? "bn" : ""}"><td>${s}${s === c.bn ? '<span class="tag">瓶頸</span>' : ""}<td>${x.n}<td>${f1(x.ct)}<td>${f1(x.run)}<td>${f1(x.wait / x.n)}<td>${f1(x.wait)}<td><span class="u"><i style="width:${x.util}%"></i></span>${f1(x.util, "%")}<td>${x.alerts || "-"}</tr>` }).join("") || '<tr><td colspan=8 class="mut">尚無完工紀錄</tr>'}
   ${c.ks.length ? `<tr><td><b>全線</b><td>${c.ks.reduce((s, k) => s + c.st[k].n, 0)}<td>Σ ${f1(c.sumCT)}<td>${f1(c.run)}<td><td>${f1(c.wait)}<td>${f1(c.util, "%")}<td></tr>` : ""}</table></div></div>
   <div class="card"><h2><span>事件紀錄（${EV_ALL ? `全部 ${ev.length} 筆` : `最近 ${Math.min(15, ev.length)} / ${ev.length} 筆`}）</span><span class="row np" style="gap:6px">${ev.length > 15 ? `<button id="evTog" class="ghost" style="padding:5px 10px;font-size:13px">${EV_ALL ? "只看最近 15 筆" : `顯示全部 (${ev.length})`}</button>` : ""}<button id="csv" class="ghost" ${ev0.length ? "" : "disabled"}>下載 CSV</button>${adm() && ev.length ? `<button id="evClr" class="ghost" style="border-color:var(--bad);color:var(--bad)">清除本場次</button>` : ""}</span></h2><div class="tw"><table><tr><th>產品<th>工站<th>開始<th>秒數<th>WIP 前→後<th>狀態${adm() ? "<th class=np>刪除" : ""}</tr>
@@ -4037,34 +4123,16 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     ${target > 0 ? `<button class="ghost" data-dtg="0" style="padding:6px 10px;font-size:13px">清除</button>` : ""}
     <span class="mut" style="font-size:12px">設定後會即時同步至所有作業員工作站畫面</span>
   </div>
-  <div class="row" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
-    <label class="mut" style="font-weight:700;color:var(--ink)">發送全線通知</label>
-    <input id="bcInp" placeholder="輸入通知內容（將即時推播到所有工站與作業員看板）" style="flex:1;min-width:200px">
-    <button id="bcSend" style="background:var(--warn);color:#231800">發送通知</button>
-  </div>
-  <div class="row"><select id="lm">${rop(live || r)}</select><button id="sw">切換全組場次</button><button id="ar" class="ghost">封存「${lab(r)}」成績</button><button id="cl" class="ghost">清除本場次事件</button>${AU.s ? '<button id="lg" class="ghost">匯入登入前的舊資料</button>' : ""}</div></div>` : ""}
-  <div class="card"><h2>歷史場次與成績 <span class="mut">${g}</span></h2><div class="tw"><table><tr><th>場次<th>封存日<th>產出<th>活動 CT<th>線平衡<th>稼動率<th>等待<th></tr>
+  <div class="row"><select id="lm">${rop(live || r)}</select><button id="sw">切換全組場次</button><button id="ar" class="ghost">封存「${lab(r)}」成績</button>${AU.s ? '<button id="lg" class="ghost">匯入登入前的舊資料</button>' : ""}</div></div>` : ""}
+  <div class="card"><h2>歷史場次與成績 <span class="mut">${g}</span></h2><div class="tw"><table><tr><th>場次<th>封存日<th>產出（組）<th>平均 CT（秒/組）<th>線平衡（%）<th>稼動率（%）<th>等待（秒）<th></tr>
   ${Object.entries(S.arch).filter(([k]) => k.startsWith(g + "-")).map(([k, a]) => `<tr><td>${k}<td>${new Date(a.t).toLocaleDateString()}<td>${a.n}<td>${f1(a.ct, "s")}<td>${f1(a.lb, "%")}<td>${f1(a.u, "%")}<td>${f1(a.w, "s")}<td>${adm() ? `<button class="ghost" data-d="${k}">✕</button>` : ""}</tr>`).join("") || '<tr><td colspan=8 class="mut">尚無封存（管理員可封存目前場次成績，改良前後可並排比較）</tr>'}</table></div></div>`;
-        $("#dv").insertAdjacentHTML("beforeend", '<div id="simc"></div>');
-        api(`sim_result?group_id=eq.${g}&select=created_at,scenario,rec_edge,rec_buffer,th_per_hr,wip,ft_sec,co2_saved_per_chair_kg&order=created_at.desc&limit=1`).then(x => {
-          const el = $("#simc"); if (!x.length || !el) return; const s = x[0];
-          el.innerHTML = `<div class="card"><h2>數位孿生建議 <span class="mut">${new Date(s.created_at).toLocaleString()}｜${esc(s.scenario)}</span></h2><div class="kpis">
-  <div class="kpi"><b>${s.rec_buffer ?? "--"} 個</b><span>建議半成品 ${esc(s.rec_edge || "")}</span></div>
-  <div class="kpi"><b>${(+s.th_per_hr).toFixed(1)}</b><span>模擬產出 套/小時</span></div>
-  <div class="kpi"><b>${(+s.wip).toFixed(2)} 套</b><span>模擬平均 WIP</span></div>
-  <div class="kpi"><b>${(+s.ft_sec).toFixed(0)} s</b><span>模擬流程時間 FT</span></div>
-  ${s.co2_saved_per_chair_kg != null ? `<div class="kpi good"><b>${(s.co2_saved_per_chair_kg * 1000).toFixed(0)} g</b><span>AI 影像辨識每套減碳</span></div>` : ""}</div>
-  <a class="btn" href="#/sim">開啟模擬工廠</a></div>`}).catch(() => { });
         (() => {
           const ss = stOf(fl); if (!ss.length) return; let m = "graph LR\n"; ss.forEach(s => { const x = c.st[s]; m += `${s}["${s}<br/>${x ? x.n + " 件 " + f1(x.ct, "s") : "—"}"]\nclass ${s} ${s === c.bn ? "cb" : x && x.util < 50 ? "cw" : "cg"}\n` });
           fl.forEach(f => { const n = (f.next_station_id || "").trim(); if (n) m += `${f.station_id.trim()} --> ${n}\n` }); m += "classDef cb fill:#2a1214,stroke:#f87171,color:#f87171\nclassDef cw fill:#2b2108,stroke:#fbbf24,color:#fbbf24\nclassDef cg fill:#0f2a1a,stroke:#4ade80,color:#4ade80\n";
-          mmd().then(() => mermaid.render("mm" + Date.now(), m)).then(o => { const e = $("#mm"); if (e) e.innerHTML = o.svg }).catch(() => { })
+          mmd().then(() => mermaid.render("mm" + (++MM_SEQ), m)).then(o => { if (vg !== VIEW_GEN || seq !== DASH_SEQ || S.group !== g || S.round !== r) return; const e = $("#mm"); if (e) e.innerHTML = o.svg }).catch(() => { })
         })();
         $("#fsOp").onclick = () => openFS("op"); $("#fsMgr").onclick = () => openFS("mgr");
-        if ($("#dashNoticeBtn")) $("#dashNoticeBtn").onclick = () => openNoticeManager();
-        if ($("#dashInvBtn")) $("#dashInvBtn").onclick = () => openInviteModal();
         const rd = () => dash();
-        bindNoticeDismiss($("#dv"), rd);
         bindNoticeDismiss($("#dv"), rd);
         if ($("#dEditBtn")) $("#dEditBtn").onclick = () => { DASH_EDIT = !DASH_EDIT; rd() };
         if ($("#dfr")) {
@@ -4107,20 +4175,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           const applyDT = async v => { await setTargetSets(g, r, v); rd() };
           if ($("#tgSet")) $("#tgSet").onclick = () => applyDT($("#tgInp").value);
           if ($("#tgInp")) $("#tgInp").onkeydown = e => { if (e.key === "Enter") applyDT($("#tgInp").value) };
-          const sendBc = async () => {
-            const txt = ($("#bcInp")?.value || "").trim(); if (!txt) return toast("請輸入通知內容");
-            const now = Date.now(), pid = `${pre(r)}ALT-${String(now).slice(-4)}`;
-            try {
-              await api("event", "POST", { group_id: g, station_id: "全線", product_id: pid, start_time: new Date(now).toISOString(), finish_time: new Date(now).toISOString(), duration_sec: 0, status: `ALERT:ALL:${txt}`, wip_before_start: 0, wip_after_finish: 0 });
-              NOTICE.dismissedId = null; if ($("#bcInp")) $("#bcInp").value = ""; toast("✓ 已發送全線通知"); rd();
-            } catch (e) { toast("發送失敗：" + e.message) }
-          };
-          if ($("#bcSend")) $("#bcSend").onclick = sendBc;
-          if ($("#bcInp")) $("#bcInp").onkeydown = e => { if (e.key === "Enter") sendBc() };
           document.querySelectorAll("[data-dtg]").forEach(b => b.onclick = () => applyDT(b.dataset.dtg));
           $("#ar").onclick = () => { S.arch[fk(g, r)] = { t: Date.now(), n: c.outN, ct: c.actCT, lb: c.lb, u: c.util, w: c.wait, b: c.bad }; save(); toast("✓ 已封存"); rd() };
-          $("#cl").onclick = async () => { if (!confirm(`永久刪除【${g}・${lab(r)}】所有事件紀錄？（建議先下載 CSV）`)) return; try { await api(r === "OFFICIAL" ? `event?group_id=eq.${g}&product_id=not.ilike.TEST*` : `event?group_id=eq.${g}&product_id=ilike.TEST${r}-*`, "DELETE"); await api(`station_wip?group_id=eq.${fk(g, r)}`, "DELETE"); toast("✓ 已清除"); rd() } catch { toast("清除失敗") } };
-          if ($("#evClr")) $("#evClr").onclick = () => $("#cl").click();
+          if ($("#evClr")) $("#evClr").onclick = async () => { if (!confirm(`永久刪除【${g}・${lab(r)}】所有事件紀錄？（建議先下載 CSV）`)) return; try { await api(r === "OFFICIAL" ? `event?group_id=eq.${g}&product_id=not.ilike.TEST*` : `event?group_id=eq.${g}&product_id=ilike.TEST${r}-*`, "DELETE"); await api(`station_wip?group_id=eq.${fk(g, r)}`, "DELETE"); toast("✓ 已清除"); rd() } catch { toast("清除失敗") } };
           if ($("#lg")) $("#lg").onclick = async () => { if (!confirm("把還沒有主人的舊紀錄（加入帳號功能之前上傳的）全部搬到你的帳號？\n只要做一次，搬過去之後別的帳號就看不到。")) return; try { const x = await rpc("claim_legacy_data"); toast(`✓ 已搬入：計時 ${x.event} 筆、流程 ${x.flow} 筆、在製品 ${x.wip} 筆、模擬 ${x.sim} 筆`); rd() } catch (e) { toast("匯入失敗：" + e.message) } }
         }
         if ($("#evTog")) $("#evTog").onclick = () => { EV_ALL = !EV_ALL; rd() };
@@ -4128,17 +4185,26 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         document.querySelectorAll("[data-cancel-st]").forEach(b => b.onclick = async () => { if (await adminCancelActiveTimer(g, r, b.dataset.cancelSt)) rd() });
         document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { if (confirm("刪除此封存成績？")) { delete S.arch[b.dataset.d]; save(); rd() } }); $("#th").onchange = e => { S.thr = +e.target.value || 1.5; save(); rd() };
         $("#csv").onclick = () => {
-          const h = ["id", "group_id", "product_id", "station_id", "start_time", "finish_time", "duration_sec", "wip_before_start", "wip_after_finish", "status"],
-            b = new Blob(["\uFEFF" + [h.join(","), ...ev0.map(e => h.map(k => `"${e[k] ?? ""}"`).join(","))].join("\n")], { type: "text/csv" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `ie_chair_${g}.csv`; a.click()
+          const roundOf = e => { const m = /^TEST(\d+)-/i.exec(e.product_id || ""); return m ? m[1] : "OFFICIAL" };
+          const h = ["id", "group_id", "round_flow_id", "測試場次", "product_id", "station_id", "start_time", "finish_time", "duration_sec", "wip_before_start", "wip_after_finish", "status"];
+          const rows = ev0.map(e => {
+            const rr = roundOf(e);
+            const row = { ...e, round_flow_id: fk(e.group_id || g, rr), 測試場次: lab(rr) };
+            return h.map(k => `"${String(row[k] ?? "").replace(/"/g, '""')}"`).join(",");
+          });
+          const rTag = lab(r).replace(/\s+/g, "");
+          const b = new Blob(["\uFEFF" + [h.join(","), ...rows].join("\n")], { type: "text/csv" }), a = document.createElement("a");
+          a.href = URL.createObjectURL(b); a.download = `ie_chair_${g}_${rTag}.csv`; a.click(); URL.revokeObjectURL(a.href);
         };
-      } catch (e) { $("#dv").innerHTML = `<div class="banner">同步失敗：${esc(e.message)}，稍後自動重試</div>` }
+      } catch (e) { if (vg === VIEW_GEN && seq === DASH_SEQ && $("#dv")) $("#dv").innerHTML = `<div class="banner">同步失敗：${esc(e.message)}，稍後自動重試</div>` }
     }
-    function dashView() { DASH_EDIT = false; $("#app").innerHTML = '<div id="dv"><p class="mut">載入中…</p></div><div id="invCard"></div>'; dash(); if (adm()) renderInviteManager("#invCard"); rtListen(() => { if (!DASH_EDIT && (!document.activeElement || !/INPUT|SELECT/.test(document.activeElement.tagName))) dash() }) }
+    function dashView() { DASH_EDIT = false; $("#app").innerHTML = '<div id="dv"><p class="mut">載入中…</p></div>'; dash(); rtListen(() => { if (!DASH_EDIT && (!document.activeElement || !/INPUT|SELECT/.test(document.activeElement.tagName))) dash() }) }
     // ---- 管理員：訪客邀請碼管理（生成邀請碼讓訪客紀錄數據至指定帳號）----
-    function inviteShareUrl(code, groupId) {
+    function inviteShareUrl(code, groupId, roundId) {
       const base = location.href.split("#")[0].split("?")[0];
       const p = new URLSearchParams({ invite: code });
       if (groupId && /^G\d+$/i.test(groupId)) p.set("group", groupId.toUpperCase());
+      if (roundId) p.set("round", String(roundId).toUpperCase());
       return `${base}#/operator?${p.toString()}`;
     }
     // ---- 管理員：通知管理系統（檢視所有歷史通知、篩選、發送與刪除）----
@@ -4282,18 +4348,20 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         const isDc = !!(data && data.is_dc_admin);
         const accounts = Array.isArray(data && data.accounts) ? data.accounts : [];
         const selfEmail = (AU.s && AU.s.email) || "";
-        const groupOpts = `<option value="">不指定組別</option>` + Array.from({ length: 25 }, (_, i) => { const gv = "G" + String(i + 1).padStart(2, "0"); return `<option value="${gv}" ${gv === S.group ? "selected" : ""}>${gv}</option>` }).join("");
+        const groupOpts = Array.from({ length: 25 }, (_, i) => { const gv = "G" + String(i + 1).padStart(2, "0"); return `<option value="${gv}" ${gv === S.group ? "selected" : ""}>${gv}</option>` }).join("");
+        const roundOpts = Array.from({ length: 10 }, (_, i) => { const rv = String(i + 1); return `<option value="${rv}" ${rv === String(S.round) ? "selected" : ""}>第 ${rv} 次測試</option>` }).join("") + `<option value="OFFICIAL" ${String(S.round) === "OFFICIAL" ? "selected" : ""}>正式實作</option>`;
         const targetCtrl = isDc && accounts.length
           ? `<label class="mut" style="font-size:13px">目標帳號 <select id="invTarget" style="max-width:240px">${accounts.map(a => `<option value="${esc(a.email)}" ${String(a.email || "").toLowerCase() === selfEmail.toLowerCase() ? "selected" : ""}>${esc(a.email)}</option>`).join("")}</select></label>`
           : `<span class="mut" style="font-size:13px">目標帳號：<b style="color:var(--ink)">${esc(selfEmail || "目前登入帳號")}</b></span>`;
         const activeCount = invites.filter(x => x.active && !x.expired).length;
         host.innerHTML = `<div class="card np" style="${inModal ? "margin:0" : ""}">
-      <h2><span>訪客邀請碼管理 <span class="mut">讓訪客免登入即可紀錄數據到指定帳號（有效 ${activeCount} 組）</span></span><button class="ghost" data-inv-refresh style="padding:5px 10px;font-size:13px">重新整理</button></h2>
-      <p class="mut" style="margin:0 0 10px;font-size:13px">訪客在登入頁輸入邀請碼，或掃描下方專屬連結／QR 碼後，所有計時、WIP 與 AI 品檢數據都會直接寫入目標帳號，且訪客無法刪除紀錄或修改流程設定。</p>
+      <h2><span>訪客邀請碼管理 <span class="mut">綁定至指定組別與測試場次（有效 ${activeCount} 組）</span></span><button class="ghost" data-inv-refresh style="padding:5px 10px;font-size:13px">重新整理</button></h2>
+      <p class="mut" style="margin:0 0 10px;font-size:13px">每組邀請碼會鎖定該組別與該次測試；訪客輸入邀請碼或掃描 QR 碼後，所有計時、WIP 與 AI 品檢數據都會直接寫入對應組別與場次，且無法切換到其他組別或測試。</p>
       <div class="row" style="gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:12px">
         ${targetCtrl}
-        <input id="invLabel" placeholder="備註（例如：第 1 組平板）" maxlength="80" style="min-width:160px;flex:1">
-        <select id="invGroup" aria-label="預設組別">${groupOpts}</select>
+        <input id="invLabel" placeholder="備註（例如：第 1 組平板）" maxlength="80" style="min-width:140px;flex:1">
+        <select id="invGroup" aria-label="綁定組別">${groupOpts}</select>
+        <select id="invRound" aria-label="綁定測試場次">${roundOpts}</select>
         <select id="invExp" aria-label="有效期限">
           <option value="24">24 小時有效</option>
           <option value="72">3 天有效</option>
@@ -4312,7 +4380,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       </div>
       <div id="invQrSlot"></div>
       <div class="tw"><table>
-        <tr><th>邀請碼<th>目標帳號<th>備註／組別<th>狀態<th>使用狀況<th>期限<th>操作</tr>
+        <tr><th>邀請碼<th>目標帳號<th>綁定組別／測試／備註<th>狀態<th>使用狀況<th>期限<th>操作</tr>
         ${invites.map(it => {
           const ok = it.active && !it.expired;
           const stTxt = !it.active ? "已停用" : it.expired ? "已過期" : "啟用中";
@@ -4322,14 +4390,14 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           return `<tr>
             <td><span class="inv-code">${esc(it.code)}</span>
             <td>${esc(it.owner_email || "目前帳號")}
-            <td>${esc(it.label || "—")}${it.group_id ? ` <span class="fs-badge" style="background:var(--pri2);color:var(--pri)">${esc(it.group_id)}</span>` : ""}
+            <td>${it.group_id ? `<span class="fs-badge" style="background:var(--pri2);color:var(--pri)">${esc(it.group_id)}</span> ` : ""}${it.round_id ? `<span class="fs-badge" style="background:var(--ok2);color:var(--ok)">${esc(lab(it.round_id))}</span> ` : ""}${esc(it.label || (!it.group_id && !it.round_id ? "—" : ""))}
             <td><span class="fs-badge" style="background:${stCol};color:${stFg}">${stTxt}</span>
             <td>${it.use_count || 0}${it.max_uses ? ` / ${it.max_uses}` : ""} 次（連線 ${it.active_guests || 0}）
             <td style="font-size:12px">${expStr}
             <td class="row" style="gap:5px;flex-wrap:nowrap">
               ${ok ? `<button class="ghost" data-inv-copy="${esc(it.code)}" style="padding:3px 8px;font-size:12px">複製碼</button>
-              <button class="ghost" data-inv-link="${esc(it.code)}" data-inv-g="${esc(it.group_id || "")}" style="padding:3px 8px;font-size:12px">複製連結</button>
-              <button class="ghost" data-inv-qr="${esc(it.code)}" data-inv-g="${esc(it.group_id || "")}" data-inv-em="${esc(it.owner_email || "")}" style="padding:3px 8px;font-size:12px">QR</button>
+              <button class="ghost" data-inv-link="${esc(it.code)}" data-inv-g="${esc(it.group_id || "")}" data-inv-r="${esc(it.round_id || "")}" style="padding:3px 8px;font-size:12px">複製連結</button>
+              <button class="ghost" data-inv-qr="${esc(it.code)}" data-inv-g="${esc(it.group_id || "")}" data-inv-r="${esc(it.round_id || "")}" data-inv-em="${esc(it.owner_email || "")}" style="padding:3px 8px;font-size:12px">QR</button>
               <button class="ghost" data-inv-rev="${esc(it.code)}" style="padding:3px 8px;font-size:12px;border-color:var(--warn);color:var(--warn)">停用</button>` : ""}
               <button class="ghost" data-inv-del="${esc(it.code)}" style="padding:3px 8px;font-size:12px;border-color:var(--bad);color:var(--bad)">刪除</button>
           </tr>`;
@@ -4343,12 +4411,13 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           crBtn.disabled = 1;
           try {
             const label = (host.querySelector("#invLabel")?.value || "").trim();
-            const groupId = host.querySelector("#invGroup")?.value || null;
+            const groupId = host.querySelector("#invGroup")?.value || S.group;
+            const roundId = host.querySelector("#invRound")?.value || S.round;
             const expH = +(host.querySelector("#invExp")?.value || 0) || null;
             const maxU = +(host.querySelector("#invMax")?.value || 0) || null;
             const targetEmail = host.querySelector("#invTarget")?.value || null;
-            const created = await rpc("create_guest_invite", { p_label: label, p_group_id: groupId, p_expires_hours: expH, p_max_uses: maxU, p_target_email: targetEmail });
-            toast(`✓ 已生成邀請碼 ${created.code}`);
+            const created = await rpc("create_guest_invite", { p_label: label, p_group_id: groupId, p_round_id: roundId, p_expires_hours: expH, p_max_uses: maxU, p_target_email: targetEmail });
+            toast(`✓ 已生成邀請碼 ${created.code}（${groupId}・${lab(roundId)}）`);
             if (navigator.clipboard) navigator.clipboard.writeText(created.code).catch(() => { });
             await reload();
             const qrBtn = host.querySelector(`[data-inv-qr="${created.code}"]`);
@@ -4360,13 +4429,14 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           navigator.clipboard?.writeText(c).then(() => toast(`✓ 已複製邀請碼 ${c}`)).catch(() => prompt("請複製邀請碼：", c));
         });
         host.querySelectorAll("[data-inv-link]").forEach(b => b.onclick = () => {
-          const u = inviteShareUrl(b.dataset.invLink, b.dataset.invG);
+          const u = inviteShareUrl(b.dataset.invLink, b.dataset.invG, b.dataset.invR);
           navigator.clipboard?.writeText(u).then(() => toast("✓ 已複製訪客專屬連結")).catch(() => prompt("請複製連結：", u));
         });
         host.querySelectorAll("[data-inv-qr]").forEach(b => b.onclick = async () => {
-          const code = b.dataset.invQr, u = inviteShareUrl(code, b.dataset.invG), em = b.dataset.invEm || selfEmail;
+          const code = b.dataset.invQr, gB = b.dataset.invG, rB = b.dataset.invR, u = inviteShareUrl(code, gB, rB), em = b.dataset.invEm || selfEmail;
+          const scopeStr = [gB, rB ? lab(rB) : ""].filter(Boolean).join("・");
           const slot = host.querySelector("#invQrSlot"); if (!slot) return;
-          slot.innerHTML = `<div class="inv-qr-box"><div class="inv-qr-canvas" id="invQrDraw"></div><div style="flex:1;min-width:200px"><div style="margin-bottom:6px">邀請碼：<span class="inv-code">${esc(code)}</span></div><div class="mut" style="font-size:13px;margin-bottom:6px">訪客掃描此 QR 碼或於登入頁輸入邀請碼，數據將紀錄至 <b style="color:var(--ink)">${esc(em)}</b></div><div class="mut" style="font-size:12px;word-break:break-all;margin-bottom:8px">${esc(u)}</div><div class="row" style="gap:6px"><button class="ghost" id="invQrCopy" style="padding:4px 10px;font-size:12px">複製連結</button><button class="ghost" id="invQrHide" style="padding:4px 10px;font-size:12px">收合</button></div></div></div>`;
+          slot.innerHTML = `<div class="inv-qr-box"><div class="inv-qr-canvas" id="invQrDraw"></div><div style="flex:1;min-width:200px"><div style="margin-bottom:6px">邀請碼：<span class="inv-code">${esc(code)}</span>${scopeStr ? ` <span class="fs-badge" style="background:var(--pri2);color:var(--pri);margin-left:6px">${esc(scopeStr)}</span>` : ""}</div><div class="mut" style="font-size:13px;margin-bottom:6px">訪客掃描此 QR 碼或於登入頁輸入邀請碼，數據將鎖定紀錄至 <b style="color:var(--ink)">${esc(em)}${scopeStr ? `（${esc(scopeStr)}）` : ""}</b></div><div class="mut" style="font-size:12px;word-break:break-all;margin-bottom:8px">${esc(u)}</div><div class="row" style="gap:6px"><button class="ghost" id="invQrCopy" style="padding:4px 10px;font-size:12px">複製連結</button><button class="ghost" id="invQrHide" style="padding:4px 10px;font-size:12px">收合</button></div></div></div>`;
           slot.querySelector("#invQrCopy").onclick = () => navigator.clipboard?.writeText(u).then(() => toast("✓ 已複製訪客專屬連結")).catch(() => prompt("請複製連結：", u));
           slot.querySelector("#invQrHide").onclick = () => { slot.innerHTML = "" };
           try { await need("QRCode"); new QRCode(slot.querySelector("#invQrDraw"), { text: u, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }) } catch { slot.querySelector("#invQrDraw").textContent = "QR 載入失敗，請直接複製連結" }
@@ -4389,8 +4459,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       if (!isGuest()) return "";
       const hasInv = !!(AU.inv && AU.inv.owner);
       const bg = hasInv ? "var(--ok2)" : "var(--warn2)", col = hasInv ? "var(--ok)" : "var(--warn)";
+      const sc = inviteScopeLabel(AU.inv);
       const msg = hasInv
-        ? `受邀訪客模式｜邀請碼 <b>${esc(AU.inv.code)}</b> → 數據將紀錄至 <b>${esc(inviteLabel())}</b>`
+        ? `受邀訪客模式｜邀請碼 <b>${esc(AU.inv.code)}</b>${sc ? `（已鎖定 <b>${esc(sc)}</b>）` : ""} → 數據將紀錄至 <b>${esc(inviteLabel())}</b>`
         : `訪客模式：目前為獨立訪客身分（輸入管理員邀請碼即可將數據紀錄至指定帳號）`;
       const navBtns = ctx === "op"
         ? ""
@@ -4411,7 +4482,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       if (invBtn) invBtn.onclick = async () => {
         const raw = prompt("請輸入管理員提供的 6 位數字邀請碼（輸入後數據將紀錄到指定帳號）：", AU.inv ? AU.inv.code : "");
         if (raw == null || !raw.trim()) return;
-        try { await applyGuestInvite(raw); $("#lk").textContent = `訪客・${AU.inv.code}`; $("#g").value = S.group; if (onUpdated) onUpdated(); else route() } catch (e) { toast("邀請碼套用失敗：" + e.message) }
+        try { await applyGuestInvite(raw); $("#lk").textContent = `訪客・${AU.inv.code}`; $("#g").value = S.group; $("#r").value = S.round; if (onUpdated) onUpdated(); else route() } catch (e) { toast("邀請碼套用失敗：" + e.message) }
       };
       const lvBtn = root.querySelector("[data-gb-leave]");
       if (lvBtn) lvBtn.onclick = async () => {
@@ -4437,6 +4508,17 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}`;
       }, 100);
     }
+    async function opRestartTimer(d) {
+      if (!d || OP.t.busy || !OP.t.t0) return;
+      const { g, r } = d, st = OP.t.st;
+      if (!confirm(`確定要清除【${st}】目前秒數，從 00:00.0 重新開始計時嗎？`)) return;
+      OP.t.t0 = Date.now();
+      const clk = $("#opClk"); if (clk) clk.textContent = "00:00.0";
+      beep(660, .1);
+      upW(fk(g, r), st + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(OP.t.t0 / 1000) }).catch(() => { });
+      toast(`↺ ${st} 已重新開始計時`);
+      if ($("#opv")) opSync(); else if (FS.open && FS.data) renderFS(FS.data);
+    }
     async function opToggleTimer(d) {
       if (!d || OP.t.busy) return;
       const { g, r, stInfo } = d;
@@ -4447,6 +4529,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       if (!isRunHere) {
         if (OP.t.t0 && OP.t.st !== cur.s && !confirm(`目前 ${OP.t.st} 正在計時中，要改為開始 ${cur.s} 計時嗎？`)) return;
         if (cur.shortage) { beep(200, .25); return toast("缺料鎖定中，無法開始計時（補料後請按「✓ 已補料」解除）") }
+        if (cur.targetDone) { beep(200, .25); return toast("已達目標組數，無法再開工") }
         if (cur.starved) { beep(200, .25); return toast("站前無在製品（缺料中），無法開始計時") }
         if (cur.blk) { beep(200, .25); return toast("下游已達 WIP 上限，請稍候") }
         OP.t = { st: cur.s, t0: Date.now(), snap: cur.root ? 0 : Math.max(0, cur.wipIn), busy: 0, df: "" };
@@ -4456,6 +4539,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         toast(`▶ ${cur.s} 開始計時`);
         if ($("#opv")) opSync(); else if (FS.open && FS.data) renderFS(FS.data);
         return;
+      }
+      const elapsedSec = (Date.now() - OP.t.t0) / 1000;
+      if (elapsedSec < 3) {
+        beep(200, .2);
+        return toast(`製作時間未滿 3 秒（目前 ${Math.max(0, elapsedSec).toFixed(1)} 秒），無法結束`);
       }
       OP.t.busy = 1;
       const btn = $("#opGo"); if (btn) { btn.disabled = true; btn.textContent = "寫入中…" }
@@ -4580,6 +4668,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       } catch (e) { toast("解除缺料失敗：" + e.message) }
     }
     async function opSync() {
+      const vg = VIEW_GEN, seq = ++OP_SEQ;
       const g = S.group, r = S.round, box = $("#opv"); if (!box) return;
       try {
         const [ev0, fl, gm, wipRows] = await Promise.all([
@@ -4588,10 +4677,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           api(`station_wip?group_id=eq.${g}&station_id=eq.GROUP_MODE&select=input_wip`).catch(() => []),
           api(`station_wip?group_id=eq.${fk(g, r)}&select=station_id,input_wip,output_wip`).catch(() => [])
         ]);
+        if (vg !== VIEW_GEN || seq !== OP_SEQ || S.group !== g || S.round !== r || !$("#opv")) return;
         const live = gm.length ? dec(gm[0].input_wip) : null;
         const ev = ev0.filter(e => inRound(e, r)), c = calc(ev, fl), aiN = ev.filter(e => /^(SCRAP|REWORK):AI/.test(e.status || "")).length;
         const target = parseTarget(wipRows, g, r);
-        const stInfo = buildStationsInfo(ev, fl, wipRows, c);
+        const stInfo = buildStationsInfo(ev, fl, wipRows, c, target);
         if (OP.t.t0 && !OP.t.busy && Date.now() - OP.t.t0 > 4000) {
           const runSt = stInfo.find(x => x.s === OP.t.st);
           if (runSt && runSt.activeSec == null) {
@@ -4602,10 +4692,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
             toast(`⚠ 管理員已遠端取消 ${cSt} 的計時`);
           }
         }
-        if (!OP.st) OP.st = S.opSt || (stInfo[0] ? stInfo[0].s : "ALL");
+        if (!OP.st || (OP.st !== "ALL" && !stInfo.some(x => x.s === OP.st))) OP.st = (S.opSt && (S.opSt === "ALL" || stInfo.some(x => x.s === S.opSt))) ? S.opSt : (stInfo[0] ? stInfo[0].s : "ALL");
         const d = { g, r, c, ev, fl, mkg: 0, aiN, stInfo, target, live };
         FS.data = d; if (FS.open) renderFS(d);
-        const liveHint = live && live !== r ? `<div class="banner" style="background:var(--warn2);color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>管理者目前開啟的全組場次為「${lab(live)}」（你目前看的是「${lab(r)}」）</span><button id="opSyncLive" style="padding:5px 12px;font-size:13px">同步切換至 ${lab(live)}</button></div>` : "";
+        const invLockedRound = !!(isGuest() && AU.inv && AU.inv.round_id);
+        const liveHint = !invLockedRound && live && live !== r ? `<div class="banner" style="background:var(--warn2);color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>管理者目前開啟的全組場次為「${lab(live)}」（你目前看的是「${lab(r)}」）</span><button id="opSyncLive" style="padding:5px 12px;font-size:13px">同步切換至 ${lab(live)}</button></div>` : "";
         const topBar = `<div class="card np" style="padding:12px 16px"><div class="row" style="justify-content:space-between">
       <span style="font-weight:800">作業員看板與計時${isGuest() ? (AU.inv ? ` <span class="fs-badge" style="background:var(--ok2);color:var(--ok);margin-left:6px">邀請碼 ${esc(AU.inv.code)}</span>` : ' <span class="fs-badge" style="background:var(--warn2);color:var(--warn);margin-left:6px">訪客模式</span>') : ""}</span>
       <span class="row" style="gap:8px">
@@ -4633,7 +4724,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     }
     // ---- QR 桌牌與計時整合入口（未指定工站時顯示：掃碼／快速計時＋桌牌與流程設定）----
     async function qrTimerHub() {
+      const vg = VIEW_GEN, seq = ++HUB_SEQ;
       const g = S.group, r = S.round, pk = fk(g, r), fl = await flows(g, r).catch(() => []);
+      if (vg !== VIEW_GEN || seq !== HUB_SEQ || S.group !== g || S.round !== r) return;
       let sts = stOf(fl); if (!sts.length) sts = Array.from({ length: 7 }, (_, i) => "ST0" + (i + 1));
       const cf = (S.cfg[pk] ??= {}), base = location.href.split("#")[0].split("?")[0];
       function u(s, pd) { const c = cf[s] ?? {}, p = new URLSearchParams({ group: g, station: s, round: r }); if (c.part) p.set("part", c.part); if (c.vm && tmURL(c.vm)) p.set("vm", tmID(c.vm)); if (!pd) p.set("root", "1"); else { if (+c.sub > 0) p.set("sub", c.sub); if (+c.lim > 0) p.set("lim", c.lim); if (c.rn) { p.set("rn", c.rn); p.set("ri", c.ri || 0) } } return p }
@@ -4760,8 +4853,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     }
     // ---- 計時器（QR 掃碼開工／完工）----
     async function timerView(q) {
-      const g = q.group || S.group, st = (q.station || "").trim().toUpperCase(); if (!st) return qrTimerHub();
-      let r = q.round || S.round; try { const gm = await api(`station_wip?group_id=eq.${g}&station_id=eq.GROUP_MODE&select=input_wip`); if (gm.length && dec(gm[0].input_wip)) r = dec(gm[0].input_wip) } catch { }
+      const lockedG = isGuest() && AU.inv && AU.inv.group_id ? AU.inv.group_id.toUpperCase() : "";
+      const lockedR = isGuest() && AU.inv && AU.inv.round_id ? String(AU.inv.round_id).toUpperCase() : "";
+      const g = lockedG || q.group || S.group, st = (q.station || "").trim().toUpperCase(); if (!st) return qrTimerHub();
+      let r = lockedR || q.round || S.round;
+      if (!lockedR) { try { const gm = await api(`station_wip?group_id=eq.${g}&station_id=eq.GROUP_MODE&select=input_wip`); if (gm.length && dec(gm[0].input_wip)) r = dec(gm[0].input_wip) } catch { } }
       const fl = await flows(g, r).catch(() => []), norm = v => (v || "").trim().toUpperCase();
       const flN = fl.map(f => ({ s: norm(f.station_id), n: norm(f.next_station_id) })).filter(f => f.s);
       const preds = [...new Set(flN.filter(f => f.n === st).map(f => f.s))];
@@ -4776,6 +4872,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
   <div class="station-status-line"><span class="mode-tag compat">${stationMode === "compat" ? "按鈕／QR 相容模式" : "相容備援入口"}</span><span class="mut">${stationMode === "compat" ? "保留原本按鈕／QR 計時與單機鏡頭品檢。" : stationMode === "hybrid" ? "本站已設定鏡頭自動＋手動備援；此頁保留舊式按鈕／QR 操作作為備援。" : "本站已設定鏡頭自動模式；此頁仍保留舊式按鈕／QR 相容操作。"}</span><a class="mut" href="#/timer" style="margin-left:auto">切換本站模式</a></div>${stationMode !== "compat" ? `<div class="row" style="margin-top:8px;gap:6px;align-items:center">${root ? `<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "entry", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📥 進站手機（看到「啟動」開工）</a>` : `<span class="mut">本站開始由前站（${esc(preds.join("、"))}）出站手機自動交接，不用另外放進站手機</span>`}<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "exit", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📤 出站手機（${esc(st)} 完工${nx ? `＋${esc(nx)} 開始` : ""}）</a></div>` : ""}</div>
   <div class="kpis"><div class="kpi" id="avCard"><b id="av">-</b><span id="avLbl">站前在製品（套）</span></div><div class="kpi"><b id="dn">0</b><span>本站累計完工</span></div><div class="kpi" id="scCard"><b id="sc">0</b><span>本站累計廢品</span></div>${T.rn ? `<div class="kpi"><b id="rw">-</b><span>${esc(T.rn)} 剩餘（顆）</span></div>` : ""}</div>
   <div class="card"><div class="row" style="justify-content:center;margin-bottom:6px"><button class="ghost" data-m="scan">掃碼切換</button><button class="ghost" data-m="btn">按鈕切換</button></div><div class="big" id="clk">00:00.0</div><button class="act" id="go" disabled>載入在製品狀態…</button>
+  <div class="row" style="justify-content:center;margin-top:8px"><button id="tRestart" class="ghost" style="display:none;border-color:var(--warn);color:var(--warn);padding:6px 14px;font-size:14px">↺ 重新開始計時</button></div>
   <div id="cam"></div><div id="vbox"><video id="vv" playsinline muted></video></div>${camBar()}<p id="vl" class="vl"></p><div id="vres"></div><p id="sts" style="text-align:center;margin:0;color:var(--warn);font-weight:700"></p><p id="hint" class="mut" style="text-align:center;margin:0"></p></div>
   <div class="card np"><h2>通報廢品／異常狀況</h2>
   <div class="row" style="gap:8px;margin-bottom:8px">
@@ -4803,7 +4900,21 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
   <div class="card np" id="zoneDebugCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">椅腳顏色辨識診斷</h2><div class="row" style="gap:6px"><button class="ghost" id="vTestZones">測試目前相機畫面</button><button class="ghost" id="vReloadZones">重新載入區域模型</button></div></div><p class="mut" style="font-size:13px;margin:6px 0">這裡會顯示實際裁切的黃色框影像、使用的辨識模式、模型類別及信心度。椅腳區會優先使用 AI 模型，不會靜默退回平均色相。</p><div id="vzoneDebug" class="mut">正在載入椅腳區域設定…</div></div>
   <div class="card"><h2>本站最近紀錄</h2><div id="hs" class="mut">載入中…</div></div>`;
       bindGuestBanner($("#app"), () => timerView(q), `#/operator?group=${encodeURIComponent(g)}&round=${encodeURIComponent(r)}&station=${encodeURIComponent(st)}`);
-      $("#go").onclick = () => toggle({ btn: 1 }); T.tick = setInterval(() => { if (T.t0) { const s = (Date.now() - T.t0) / 1000; $("#clk").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}` } }, 100);
+      $("#go").onclick = () => toggle({ btn: 1 });
+      if ($("#tRestart")) $("#tRestart").onclick = async () => {
+        if (!T.t0 || T.busy) return;
+        if (!confirm(`確定要清除【${T.st}】目前秒數，從 00:00.0 重新開始計時嗎？`)) return;
+        T.t0 = Date.now(); T.vWork = 0; $("#clk").textContent = "00:00.0";
+        beep(660, .1);
+        upW(fk(T.g, T.r), T.st + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(T.t0 / 1000) }).catch(() => { });
+        if (T.compatSession && T.compatSession.id) {
+          const iso = new Date(T.t0).toISOString();
+          T.compatSession.started_at = iso;
+          api(`station_sessions?id=eq.${encodeURIComponent(T.compatSession.id)}`, "PATCH", { started_at: iso, updated_at: iso }).catch(() => { });
+        }
+        toast(`↺ ${T.st} 已重新開始計時`);
+      };
+      T.tick = setInterval(() => { const rb = $("#tRestart"); if (rb) rb.style.display = T.t0 ? "inline-flex" : "none"; if (T.t0) { const s = (Date.now() - T.t0) / 1000; $("#clk").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}` } }, 100);
       const sendReport = async (type, reason) => {
         const isScrap = type === "SCRAP", msg = `${isScrap ? "廢品報廢" : "異常通報"}：${reason}`;
         if (!confirm(`確定通報【${T.st}】${msg}？${isScrap && T.t0 ? "\n（將中止目前計時並記為廢品，不計入良品產出）" : ""}`)) return;
@@ -4852,14 +4963,15 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         if ($("#tGoalBar")) $("#tGoalBar").innerHTML = `${tg > 0 ? `目標 <b>${tg}</b> 組　` : ""}全線廢品 <b style="color:${totalScrap ? "var(--bad)" : "var(--ok)"}">${totalScrap}</b>`;
         T.dbIn = inMap[st] !== undefined ? inMap[st] : T.sub;
         T.n = m[st] !== undefined ? m[st] : prodEv.length;
-        T.avail = T.root ? Infinity : Math.max(0, Math.min(...T.preds.map(p => m[p] ?? 0)) + T.dbIn - T.n);
+        T.targetDone = tg > 0 && T.n >= tg;
+        T.avail = T.targetDone ? 0 : (T.root ? (tg > 0 ? Math.max(0, tg - T.n) : Infinity) : Math.max(0, Math.min(...T.preds.map(p => m[p] ?? 0)) + T.dbIn - T.n));
         T.blk = T.succ.find(s => lm[s] > 0 && T.n - (m[s] ?? 0) >= lm[s]); T.rawE = !!T.rn && T.ri - T.n <= 0; T.ready = 1;
         if (T.rn) $("#rw").textContent = Math.max(0, T.ri - T.n); const ls = $("#lm2"); if (ls) { if (T.lim > 0 && lm[T.st] === undefined && !T.lw) { T.lw = 1; ls.value = T.lim; ls.onchange() } else if (document.activeElement !== ls) ls.value = lm[T.st] ?? 0 }
-        $("#av").textContent = T.root ? "∞" : Math.max(0, T.avail); $("#dn").textContent = tg > 0 ? `${T.n} / ${tg}` : T.n;
+        $("#av").textContent = T.targetDone ? 0 : (T.root ? (tg > 0 ? Math.max(0, tg - T.n) : "∞") : Math.max(0, T.avail)); $("#dn").textContent = tg > 0 ? `${T.n} / ${tg}` : T.n;
         if ($("#sc")) { $("#sc").textContent = scCnt; $("#scCard").className = "kpi" + (scCnt ? " bad" : "") }
         const avCard = $("#avCard"), avLbl = $("#avLbl");
-        if (avCard) { avCard.className = "kpi " + (T.root || T.avail > 0 ? "good" : "bad") }
-        if (avLbl) { avLbl.textContent = T.root ? "原料充足（起始站）" : T.avail > 0 ? `站前在製品（有料可開工）` : "站前在製品（等料中）" }
+        if (avCard) { avCard.className = "kpi " + (T.targetDone || T.root || T.avail > 0 ? "good" : "bad") }
+        if (avLbl) { avLbl.textContent = T.targetDone ? "已達目標（已完成全部組數）" : T.root ? (tg > 0 ? "剩餘目標原料（套）" : "原料充足（起始站）") : T.avail > 0 ? `站前在製品（有料可開工）` : "站前在製品（等料中）" }
         $("#hs").innerHTML = ev.slice(-6).reverse().map(x => { const ek = evKind(x.status); return `<div class="fs-ev" style="padding:5px 0"><span class="row" style="gap:6px"><span class="fs-badge" style="background:${ek.col};color:${ek.fg}">${ek.txt}</span><b>${esc(String(x.product_id || "").replace(/^TEST\d*-/i, ""))}</b>${+x.duration_sec > 0 ? ` ${f1(+x.duration_sec, "s")}` : ""} <span class="mut">${esc(x.status)}</span></span>${x.id != null ? `<button class="ghost" data-tdel="${esc(x.id)}" title="刪除此筆紀錄" style="padding:2px 8px;font-size:12px;border-color:var(--bad);color:var(--bad)">✕</button>` : ""}</div>` }).join("") || "尚無紀錄";
         document.querySelectorAll("#hs [data-tdel]").forEach(b => b.onclick = async () => { const item = ev.find(x => String(x.id) === b.dataset.tdel); try { if (await delEvent(item, g, r)) refresh() } catch (err) { toast("刪除失敗：" + err.message) } });
         if (T.t0 && !T.busy && Date.now() - T.t0 > 4000 && !actMap[st]) {
@@ -4869,7 +4981,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           beep(240, .2);
           toast(`⚠ 管理員已遠端取消 ${st} 的計時`);
         }
-        if (!T.t0) { const b = $("#go"), starved = !T.root && T.avail <= 0; b.disabled = starved || !!T.blk || T.rawE || !!T.shortage; b.textContent = T.blk ? "下游 " + T.blk + " 半成品已達上限" : T.shortage ? "⛔ 缺料中（無法開始計時）" : T.rawE ? "" + T.rn + " 用完，請補料" : starved ? "⛔ 缺料／等料中（無在製品，無法開始計時）" : "開始"; $("#sts").textContent = b.disabled ? b.textContent : "" }
+        if (!T.t0) { const b = $("#go"), starved = T.targetDone || (!T.root && T.avail <= 0); b.disabled = starved || !!T.blk || T.rawE || !!T.shortage; b.textContent = T.blk ? "下游 " + T.blk + " 半成品已達上限" : T.shortage ? "⛔ 缺料中（無法開始計時）" : T.targetDone ? "✓ 已達目標（無法再開工）" : T.rawE ? "" + T.rn + " 用完，請補料" : starved ? "⛔ 缺料／等料中（無在製品，無法開始計時）" : "開始"; $("#sts").textContent = b.disabled ? b.textContent : "" }
       } catch { }
     }
     function onScan(txt) {
@@ -4880,10 +4992,16 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       o = o && (o.auto || o.btn) ? o : {}; if (T.busy) return; if (!o.btn && Date.now() < T.lock) return; if (o.btn && Date.now() < (T.btnLock || 0)) return;
       if (!T.t0) {
         if (!T.ready) { toast("正在同步在製品狀態，請稍候"); return }
-        if ((!T.root && T.avail <= 0) || T.blk || T.rawE || T.shortage) { beep(200, .3); toast(T.blk ? "下游半成品已達上限，無法開工" : T.shortage ? "缺料鎖定中，無法開始計時（補料後請按「✓ 已補料」）" : T.rawE ? "專屬零件已用完，請補料" : "缺料／等料中（站前無在製品），無法開始計時"); return }
+        if (T.targetDone || (!T.root && T.avail <= 0) || T.blk || T.rawE || T.shortage) { beep(200, .3); toast(T.blk ? "下游半成品已達上限，無法開工" : T.shortage ? "缺料鎖定中，無法開始計時（補料後請按「✓ 已補料」）" : T.targetDone ? "已達目標組數，無法再開工" : T.rawE ? "專屬零件已用完，請補料" : "缺料／等料中（站前無在製品），無法開始計時"); return }
         T.t0 = Math.max(o.t || Date.now(), T.tEnd || 0); T.vWork = 0; T.snap = T.root ? 0 : T.avail; T.lock = Date.now() + 3000; T.btnLock = Date.now() + 250;
         if (AU.s) { try { const ss = await compatCreateSession(T.t0, o.btn ? "BUTTON_START" : "QR_SCAN"); T.t0 = new Date(ss.started_at).getTime(); } catch (e) { toast("已使用舊式本機計時；跨站自動交接未同步：" + e.message) } }
         beep(784); setTimeout(() => beep(988), 130); const b = $("#go"); b.textContent = "完工"; b.className = "act fin"; b.disabled = false; $("#sts").textContent = ""; upW(fk(T.g, T.r), T.st + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(T.t0 / 1000) }).catch(() => { }); return
+      }
+      const elapsedSec = ((o.t || Date.now()) - T.t0) / 1000;
+      if (elapsedSec < 3) {
+        beep(200, .2);
+        toast(`製作時間未滿 3 秒（目前 ${Math.max(0, elapsedSec).toFixed(1)} 秒），無法結束`);
+        return;
       }
       T.busy = 1; const b = $("#go"); if (b) { b.disabled = true; b.textContent = "上傳中…" }
       const t1 = Math.max(o.t || Date.now(), T.t0 + 100), dur = +((t1 - T.t0) / 1000).toFixed(1), n = T.n + 1, pid = `${pre(T.r)}P${String(n).padStart(2, "0")}`;
@@ -5237,8 +5355,14 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       try { await upW(fk(T.g, T.r), nextStation + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(finishMs / 1000) }) } catch { }
     }
     async function dualFinishSession(manual = false) {
-      if (T.dualBusy || !T.dualSession || T.dualRole !== "exit") return; T.dualBusy = 1;
+      if (T.dualBusy || !T.dualSession || T.dualRole !== "exit") return;
       const session = T.dualSession, finishMs = manual ? Date.now() : (V.s0 || Date.now());
+      const elapsedSec = (finishMs - new Date(session.started_at).getTime()) / 1000;
+      if (elapsedSec < 3) {
+        if (manual) { beep(200, .2); toast(`製作時間未滿 3 秒（目前 ${Math.max(0, elapsedSec).toFixed(1)} 秒），無法結束`); }
+        return;
+      }
+      T.dualBusy = 1;
       dualStatus(`正在拍攝成品並進行 AI 品檢：${session.product_id}…`);
       try {
         const ai = V.m ? await vJudge() : null, zr = await vZJudge();
@@ -5337,9 +5461,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
               const auto = S.vau && (V.bg || V.work);
               if (!T.t0) {
                 if (k === "bg" && stable(2)) T.vArm = 1; if (!V.bg && (k === "?" || k === "bg") && stable(2)) T.vArm = 1;
-                const starved = !T.root && T.avail <= 0;
+                const starved = T.targetDone || (!T.root && T.avail <= 0);
                 if (auto && T.ready && !starved && !T.blk && !T.rawE && T.vArm && k !== "bg" && k !== "?" && stable(VN.start) && now > T.lock) { T.vArm = 0; T.vWork = 0; toast("看到產品，自動開工"); toggle({ auto: 1, t: V.s0 }) }
-                msg = !auto ? "" : starved ? "等料中（站前無在製品），無法自動開工" : T.blk ? "下游已達 WIP 上限，暫停開工" : T.vArm ? "準備好：產品放上來就自動開工" : "請先把成品拿走（要看到空桌才會開始下一件）"
+                msg = !auto ? "" : T.targetDone ? "已達目標組數，停止自動開工" : starved ? "等料中（站前無在製品），無法自動開工" : T.blk ? "下游已達 WIP 上限，暫停開工" : T.vArm ? "準備好：產品放上來就自動開工" : "請先把成品拿走（要看到空桌才會開始下一件）"
               }
               else {
                 if (k === "work" && stable(2)) T.vWork = 1;
@@ -5391,7 +5515,10 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       if (d) d.innerHTML = `<summary class="mut">操作步驟（點開看）</summary>${TR.z ? `<ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>先把鏡頭固定在正式檢查時的位置，黃色框要完整包住這支椅腳，盡量不要框到旁邊桌面或其他椅腳。</li><li>椅腳顏色正確時，按住「正確區」連拍；再把這支椅腳換成錯誤顏色，按住「錯誤區」連拍。錯誤區要真的拍到錯誤顏色的椅腳，不是拍空桌。</li><li>正確區、錯誤區各至少 10 張，建議各 30～50 張；可稍微改變椅腳角度、位置與光線，但保持相機和檢查框不變。</li><li>按「開始訓練」，查看即時預測是否能分清正確／錯誤，再按「儲存模型」。</li><li>每支椅腳都要各自建立檢查區域與模型，例如左前、右前、左後、右後分別設定預期顏色。</li></ol>` : `<ol class="mut" style="margin:8px 0 0;padding-left:20px"><li>把手機架在比賽時的位置（之後不要再移動）</li><li>手機架好後不用再動、<b>不用切換前後鏡頭</b>：用同一支鏡頭拍三種狀態。「拍「啟動」」＝產品剛放上、組裝中；「拍「結束」」＝擺好成品；「拍「空桌・其他」」＝空桌、手、地板、隨便掃的畫面（沒拍這類，亂掃會被誤判成結束）。每類拍 50～100 張，邊拍邊稍微移動產品，三類背景要一樣，模型才學椅子不學背景</li><li>背景、空桌、零件籃這種各站都一樣的畫面，可以先拍進「共用照片庫」的模組（例如背景庫），每一站勾選要用哪幾個庫就好，不用每站重拍；原本在本站按住大按鈕拍照片的方式照常可用</li><li>按「開始訓練」，等 1～2 分鐘</li><li>在鏡頭前試試看準不準，不準就補拍再訓練</li><li>選擇「進站／出站鏡頭」後，兩種視角會各自保存模型；按「儲存模型」即可供對應手機使用</li></ol>`}`;
     }
     async function trainView(q) {
-      const g = q.group || S.group, role = (q.camera === "entry" || q.camera === "exit") ? q.camera : "", fl = await flows(g, S.round).catch(() => []); let sts = stOf(fl); if (!sts.length) sts = Array.from({ length: 7 }, (_, i) => "ST0" + (i + 1));
+      const vg = VIEW_GEN;
+      const g = q.group || S.group, role = (q.camera === "entry" || q.camera === "exit") ? q.camera : "", fl = await flows(g, S.round).catch(() => []);
+      if (vg !== VIEW_GEN) return;
+      let sts = stOf(fl); if (!sts.length) sts = Array.from({ length: 7 }, (_, i) => "ST0" + (i + 1));
       let st = q.station || S.tst; if (!sts.includes(st)) st = sts[0]; S.tst = st; save(); const B = `${UP()}samples/${g}/${st}${role ? `/${role}` : ""}`;
       TR = { g, st, role, B, P: B, z: null, zones: [], cls: [], up: 0, gen: (TR.gen || 0) + 1, m: null, importMode: "cropped", importBusy: false };
       $("#app").innerHTML = `<div class="card"><h2>AI 訓練 <span class="mut">${esc(g)}・模型會給這站的計時頁與雙鏡頭使用</span></h2>
@@ -5406,7 +5533,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       $("#tro").onchange = e => { location.hash = `#/train?group=${encodeURIComponent(g)}&station=${encodeURIComponent(st)}${e.target.value ? `&camera=${e.target.value}` : ""}` };
       const tCam = async () => { if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } try { TR.s = await camStream({ width: { ideal: 640 }, height: { ideal: 640 } }); $("#tv").srcObject = TR.s; await $("#tv").play() } catch { toast("相機無法啟動，請允許相機權限（網址要是 https）") } }; await tCam(); camBind(tCam);
       document.querySelectorAll("[data-cam]").forEach(b => b.addEventListener("click", () => setTimeout(() => { TR.sel = tCamIdx(); tOneBtn() }, 50)));
-      const zj = await stJSON(B + "/zones.json"); TR.zones = (zj && zj.zones) || []; await tScope(null); tLibLoad();
+      const zj = await stJSON(B + "/zones.json"); if (vg !== VIEW_GEN) return; TR.zones = (zj && zj.zones) || []; await tScope(null); tLibLoad();
       $("#tadd").onclick = async () => {
         const n = $("#tnew").value.trim(); if (!n) return toast("請輸入類別名稱"); if (["bg", "work", "ok"].includes(vKind(n))) return toast("不良類別名稱不要用「空、組裝、完成、正確、OK」開頭");
         TR.cls.push({ id: "ng" + Date.now().toString(36), name: n.slice(0, 12), files: [], local: [] }); $("#tnew").value = ""; tDraw(); tSaveCls()
@@ -5803,9 +5930,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         f.onload = () => { try { f.contentWindow.postMessage({ type: "sim-sync", group: S.group, round: S.round }, "*"); } catch { } };
       }
     }
-    addEventListener("message", e => { if (e.data && e.data.type === "sim-height" && e.data.h) { const f = $("#simFrame"); if (f) f.style.height = Math.max(600, +e.data.h + 24) + "px" } });
+    addEventListener("message", e => { if (e.data && e.data.type === "sim-height" && e.data.h) { const f = $("#simFrame"); if (f) { const nh = Math.max(520, Math.ceil(+e.data.h)) + "px"; if (f.style.height !== nh) f.style.height = nh } } });
     // ---- 路由 ----
-    function stop() { $("#app")?.classList.remove("sim-wide"); closeFS(); closeInviteModal(); hideEmergencyOverlay(); clearInterval(tm); clearInterval(OP.tick); clearInterval(RT.fb); RT.fb = null; RT.cb = null; TR.cgen = (TR.cgen || 0) + 1; clearInterval(T.tick); clearInterval(T.dualPoll); clearInterval(T.compatPoll); if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } TR.live = 0; clearInterval(TR.iv); TR.iv = 0; vCam(0); V.live = 0; V.gen = (V.gen || 0) + 1; if (T.cam) { T.cam.stop().catch(() => { }); T.cam = null } }
+    function stop() { VIEW_GEN++; $("#app")?.classList.remove("sim-wide"); closeFS(); closeInviteModal(); hideEmergencyOverlay(); clearInterval(tm); clearInterval(OP.tick); clearInterval(RT.fb); RT.fb = null; RT.cb = null; TR.cgen = (TR.cgen || 0) + 1; clearInterval(T.tick); clearInterval(T.dualPoll); clearInterval(T.compatPoll); if (TR.s) { TR.s.getTracks().forEach(t => t.stop()); TR.s = null } TR.live = 0; clearInterval(TR.iv); TR.iv = 0; vCam(0); V.live = 0; V.gen = (V.gen || 0) + 1; if (T.cam) { T.cam.stop().catch(() => { }); T.cam = null } }
     function route() {
       stop(); const [p0, qs] = (location.hash || "#/dashboard").slice(2).split("?"), q = Object.fromEntries(new URLSearchParams(qs || ""));
       const urlInv = (q.invite || new URLSearchParams(location.search).get("invite") || "").trim();
@@ -5830,7 +5957,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       if (isGuest() && p !== "timer" && p !== "operator") { if (p && p !== "dashboard") toast("此頁面需要一般帳號登入，已切換至看板／計時"); location.hash = "#/operator"; return }
       const v = isGuest() ? (p === "timer" && q.station ? "timer" : "operator") : (["dashboard", "operator", "timer", "train", "sim"].includes(p) ? p : "dashboard");
       const timing = v === "timer" && !!q.station;
-      if (!timing) { if (q.group && /^G\d+$/i.test(q.group)) S.group = q.group.toUpperCase(); if (q.round) S.round = q.round.toUpperCase(); save() }
+      if (!timing) { if (q.group && /^G\d+$/i.test(q.group)) S.group = q.group.toUpperCase(); if (q.round) S.round = q.round.toUpperCase(); if (isGuest() && AU.inv) applyInviteScope(AU.inv); save() }
       document.body.classList.toggle("op-wide", v === "operator");
       document.querySelectorAll("nav a").forEach(a => {
         if (isGuest()) {
@@ -5843,7 +5970,10 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           a.classList.toggle("on", a.dataset.v === v);
         }
       }); $("#ctl").style.display = timing ? "none" : "flex";
-      $("#lk").textContent = isGuest() ? (AU.inv ? `訪客・${AU.inv.code}` : "訪客模式") : AU.s ? (AU.s.email || "帳號").split("@")[0] : "管理者登入"; $("#g").value = S.group; $("#r").value = S.round;
+      const gLocked = !!(isGuest() && AU.inv && AU.inv.group_id), rLocked = !!(isGuest() && AU.inv && AU.inv.round_id);
+      $("#lk").textContent = isGuest() ? (AU.inv ? `訪客・${AU.inv.code}` : "訪客模式") : AU.s ? (AU.s.email || "帳號").split("@")[0] : "管理者登入";
+      $("#g").value = S.group; $("#g").disabled = gLocked; $("#g").title = gLocked ? "此邀請碼已鎖定組別" : "組別";
+      $("#r").value = S.round; $("#r").disabled = rLocked; $("#r").title = rLocked ? "此邀請碼已鎖定測試場次" : "場次";
       if ($("#invTopBtn")) $("#invTopBtn").style.display = adm() ? "" : "none";
       if ($("#noticeTopBtn")) $("#noticeTopBtn").style.display = adm() ? "" : "none";
       v === "dashboard" ? dashView() : v === "operator" ? operatorView(q) : v === "train" ? trainView(q) : v === "sim" ? simView() : timerView(q)
@@ -5851,8 +5981,24 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     const dcLink = $("#dcLink"); dcLink.href = DATA_CENTER_URL; dcLink.target = "_self"; dcLink.removeAttribute("onclick"); dcLink.onclick = null;
     $("#g").innerHTML = Array.from({ length: 25 }, (_, i) => `<option>G${String(i + 1).padStart(2, "0")}</option>`).join("");
     $("#r").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">第 ${i + 1} 次測試</option>`).join("") + '<option value="OFFICIAL">正式實作</option>';
-    $("#g").onchange = e => { S.group = e.target.value; save(); const f = $("#simFrame"); if (f && f.contentWindow) { f.contentWindow.postMessage({ type: "sim-sync", group: S.group, round: S.round }, "*"); return } route() };
-    $("#r").onchange = e => { S.round = e.target.value; save(); const f = $("#simFrame"); if (f && f.contentWindow) { f.contentWindow.postMessage({ type: "sim-sync", group: S.group, round: S.round }, "*"); return } route() };
+    function onScopeChange() {
+      EV_ALL = false; DASH_EDIT = false; FS.data = null;
+      NOTICE.inited = false; NOTICE.lastId = ""; NOTICE.dismissedId = null; hideEmergencyOverlay();
+      save();
+      const [hPath, hQs] = (location.hash || "#/dashboard").split("?");
+      if (hQs) {
+        const hp = new URLSearchParams(hQs);
+        let chg = false;
+        if (hp.has("group")) { hp.set("group", S.group); chg = true }
+        if (hp.has("round")) { hp.set("round", S.round); chg = true }
+        if (chg) history.replaceState(null, "", location.pathname + location.search + `${hPath}?${hp.toString()}`);
+      }
+      const f = $("#simFrame");
+      if (f && f.contentWindow) { f.contentWindow.postMessage({ type: "sim-sync", group: S.group, round: S.round }, "*"); return }
+      route();
+    }
+    $("#g").onchange = e => { if (isGuest() && AU.inv && AU.inv.group_id) { $("#g").value = AU.inv.group_id.toUpperCase(); return toast("此邀請碼已鎖定組別") } S.group = e.target.value; onScopeChange() };
+    $("#r").onchange = e => { if (isGuest() && AU.inv && AU.inv.round_id) { $("#r").value = String(AU.inv.round_id).toUpperCase(); return toast("此邀請碼已鎖定測試場次") } S.round = e.target.value; onScopeChange() };
     if ($("#noticeTopBtn")) $("#noticeTopBtn").onclick = () => openNoticeManager();
     if ($("#invTopBtn")) $("#invTopBtn").onclick = () => openInviteModal();
     $("#lk").onclick = async () => { if (isGuest()) { if (!confirm(AU.inv ? `目前為受邀訪客模式（邀請碼 ${AU.inv.code}，數據寫入 ${inviteLabel()}）。\n要離開訪客並切換一般帳號登入嗎？` : "目前是訪客模式。要離開訪客並切換一般帳號登入嗎？\n訪客資料仍保留在原訪客 UUID，不會自動合併到 Gmail 帳號。")) return; await guestToLogin(); return } if (!AU.s) return loginView(); if (!confirm(`目前登入：${AU.s.email || "一般帳號"}\n要登出嗎？`)) return; const t = AU.s.at; auSave(null); setGuest(false); setInvite(null); AU.ready = 0; SYNC.forEach(k => delete S[k]); Object.assign(S, { cfg: {}, arch: {}, mat: {}, vm: {}, target: {}, thr: 1.5, vth: .7, vau: false }); localStorage.ie2 = JSON.stringify(S); auPost("logout", {}, t).catch(() => { }); toast("已登出"); location.hash = "#/login" };
