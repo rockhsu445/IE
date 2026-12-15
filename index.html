@@ -2444,7 +2444,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
 
 <div class="sim-pr-grid sim-pane" data-pane="fac">
 <div class="card">
-  <h2>詳細參數</h2>
+  <h2><span>詳細參數</span><button id="simRestoreImp" class="ghost" style="padding:5px 12px;min-height:36px;font-size:13px" disabled title="先匯入實測資料並套用後即可一鍵回復">↺ 回復匯入設定</button></h2>
   <div class="tw"><table id="stT"></table></div>
   <div class="tw" style="margin-top:10px"><table id="edT"></table></div>
   <div class="row" style="margin-top:10px">
@@ -2672,7 +2672,8 @@ function applyFlowToSim(label,presetCts){
   const ok=rw.filter(x=>x.s);
   if(!ok.length){$("#fitMsg").innerHTML='<div class="banner warn">請至少設定一個工站。</div>';return}
   const ids=[];const nmMap={};
-  ok.forEach(x=>{if(!ids.includes(x.s))ids.push(x.s);if(x.nm)nmMap[x.s]=x.nm;if(x.n&&!ids.includes(x.n))ids.push(x.n)});
+  ok.forEach(x=>{if(!ids.includes(x.s))ids.push(x.s);if(x.nm)nmMap[x.s]=x.nm});
+  ok.forEach(x=>{if(x.n&&!ids.includes(x.n))ids.push(x.n)});
   const oldById={};if(M&&M.stations)M.stations.forEach(s=>{const id=(s.id||s.name.split(" ")[0]||"").trim();if(id)oldById[id]=s});
   const stations=ids.map((id,i)=>{
     const nm=nmMap[id]?`${id} ${nmMap[id]}`:id;
@@ -2759,8 +2760,8 @@ function run(){
   const bw=wipIn(bi);
   vd+=`<div class="banner bad">瓶頸：${esc(M.stations[bi].name)}，作業中比例 ${pct(s[bi].busy)}，瓶頸前平均堆積半成品 ${f1(bw.avg,1)} 個（最多 ${bw.max} 個），全線平均在製品 ${f1(rep.wipAvg,2)} 套。${blk&&blk[0]>.15?` 上游 ${esc(M.stations[blk[1]].name)} 有 ${pct(blk[0])} 的時間做好卻放不下（阻塞）。`:""}${stv&&stv[0]>.15?` 下游 ${esc(M.stations[stv[1]].name)} 有 ${pct(stv[0])} 的時間在等料。`:""}</div>`;
   $("#verdict").innerHTML=vd;
-  $("#kpis").innerHTML=k(f1(rep.good,1)+" 套","良品產出（平均）")+k(f1(rep.goodTH*3600,1),"產出率 套/小時")+k(f1(rep.wipAvg,2)+" 套","平均在製品 WIP")+k(mmss(rep.ft),"平均流程時間 FT")
-   +k(f1(rep.th*rep.ft,2),"檢核 TH×FT（應≈WIP）",Math.abs(rep.th*rep.ft-rep.wipAvg)<.05*rep.wipAvg+.05?"good":"bad")+k(f1(rep.scrap,1)+" / "+f1(rep.esc,1),"報廢 / 流出不良",rep.scrap+rep.esc>0?"bad":"")+k(f1(rep.carbon,2),"不良造成碳排 kgCO₂e");
+  $("#kpis").innerHTML=k(f1(rep.good,1)+" 套","良品產出（平均）")+k(f1(rep.goodTH*3600,1),"產出率（套/小時）")+k(f1(rep.wipAvg,2)+" 套","平均在製品 WIP（套）")+k(mmss(rep.ft),"平均 Cycle Time（分:秒）")
+   +k(f1(rep.scrap,1)+" 張","報廢不良（張）",rep.scrap>0?"bad":"")+k(f1(rep.carbon,2)+" kg","不良造成碳排（kgCO₂e）");
   $("#res").innerHTML=`<tr><th>工站<th style="text-align:left">時間分配<th>作業<th>阻塞<th>飢餓<th>站前WIP<th>最多<th>錯誤</tr>`+s.map((x,i)=>{const w=wipIn(i);return `<tr><td>${esc(M.stations[i].name)}${i===bi?'<span class="tag">瓶頸</span>':""}<td style="text-align:left"><div class="sb" title="作業 ${pct(x.busy)}・阻塞 ${pct(x.blocked)}・飢餓 ${pct(x.starved)}"><i style="width:${x.busy*100}%;background:var(--pri)"></i><i style="width:${x.blocked*100}%;background:var(--bad)"></i><i style="width:${x.starved*100}%;background:var(--warn)"></i></div><td>${pct(x.busy)}<td>${pct(x.blocked)}<td>${pct(x.starved)}<td>${f1(w.avg,1)} 個<td>${w.max}<td>${f1(x.err,1)}</tr>`}).join("")
    +`<tr><th>緩衝（半成品區）<th style="text-align:left">平均存量<th>最多<th colspan=5></tr>`+rep.edges.map(e=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td style="text-align:left">${f1(e.avg,2)} 個<td>${e.max}<td colspan=5></tr>`).join("");
   aiRun();sync();startAnim();out();
@@ -2808,7 +2809,7 @@ function drawAt(t){
   // 移動中的件
   const MV=last.mv||[];for(let a=Math.max(0,bs(MV,t-half));a<MV.length&&MV[a].t<=t;a++){const m=MV[a],u=(t-m.t)/half;if(u<0||u>1)continue;
     if(m.e!=null){const e=M.edges[m.e],x1=X(e.from)+bw/2,y1=Y(e.from),[mx,my]=bez(x1,y1,X(e.to)-bw/2,Y(e.to),m.direct?1:BU(e)),[px,py]=bez(x1,y1,X(e.to)-bw/2,Y(e.to),(m.direct?1:BU(e))*u);box(px,py-6,12,WOOD,m.def)}
-    else{const x1=X(m.i)+bw/2,y1=Y(m.i),ty=m.out==="good"?H*.3:m.out==="scrap"?H*.62:H*.86;box(x1+(W-Rm/2-x1)*u,y1+(ty-y1)*u,12,m.out==="good"?WOOD:BAD,m.out!=="good")}}
+    else{const x1=X(m.i)+bw/2,y1=Y(m.i),ty=m.out==="good"?H*.32:H*.68;box(x1+(W-Rm/2-x1)*u,y1+(ty-y1)*u,12,m.out==="good"?WOOD:BAD,m.out!=="good")}}
   // 工站
   const done=t>=last.T-1e-9,aiOn=!!M.aiOn;
   M.stations.forEach((s,i)=>{const[b,k]=sn.s[i],sv=Math.max(1,s.servers|0),cx=X(i),cy=Y(i),x=cx-bw/2,y=cy-bh/2;
@@ -2834,10 +2835,10 @@ function drawAt(t){
     if(sv>3){g.fillStyle=MUT;g.font="10px system-ui,sans-serif";g.fillText(`共 ${sv} 人`,cx,y+14)}
     if(aiOn){const ax=x+bw-14,ay=y+18,fl=rw&&Math.floor(t*4)%2===0;g.fillStyle=fl?BAD:"#2f3d3a";g.beginPath();g.roundRect(ax-9,ay-6,18,12,3);g.fill();g.fillStyle=fl?"#fff":PRI;g.beginPath();g.arc(ax,ay,3.2,0,7);g.fill();if(rw){g.fillStyle=BAD;g.font="700 10px system-ui,sans-serif";g.fillText("AI 抓到錯誤",cx,y+bh+12)}}
     g.font="600 11px system-ui,sans-serif";g.fillStyle=col;g.fillText(b>0?`作業中 ${b}/${sv}`:k>0?"阻塞：下游放不下":fin?"收工":"等料中",cx,y+bh-10)});
-  // 出口：成品／報廢／流出
-  const ox=W-Rm/2,zones=[["成品",sn.g,H*.3,WOOD],["終檢報廢",last.mv?cnt(t,"scrap"):0,H*.62,BAD],["流出客戶",last.mv?cnt(t,"esc"):0,H*.86,WARN]];
+  // 出口：成品／終檢報廢
+  const ox=W-Rm/2,zones=[["成品",sn.g,H*.32,WOOD],["終檢報廢",last.mv?cnt(t,"scrap"):0,H*.68,BAD]];
   zones.forEach(([l,v,y,c])=>{g.fillStyle="#141c1a";g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.roundRect(ox-44,y-22,88,44,8);g.fill();g.stroke();g.fillStyle=c;g.font="800 18px system-ui,sans-serif";g.fillText(v,ox,y-3);g.fillStyle=MUT;g.font="11px system-ui,sans-serif";g.fillText(l,ox,y+13)});
-  const term=M.stations.findIndex((_,i)=>!M.edges.some(e=>e.from===i));if(term>=0){const x1=X(term)+bw/2,y1=Y(term);g.strokeStyle="#1b2523";g.lineWidth=8;g.beginPath();g.moveTo(x1,y1);g.lineTo(ox-46,H*.3);g.stroke()}
+  const term=M.stations.findIndex((_,i)=>!M.edges.some(e=>e.from===i));if(term>=0){const x1=X(term)+bw/2,y1=Y(term);g.strokeStyle="#1b2523";g.lineWidth=8;g.beginPath();g.moveTo(x1,y1);g.lineTo(ox-46,H*.32);g.stroke()}
   $("#clock").innerHTML=`<span>⏱ ${mmss(t)} / ${mmss(last.T)}</span><span class="mut">良品 <b style="color:var(--ink)">${sn.g}</b> 套</span><span class="mut">不良 <b style="color:var(--bad)">${sn.x}</b></span><span class="mut">在製品 <b style="color:var(--ink)">${f1(sn.w,1)}</b> 套</span>`}
 function cnt(t,k){const MV=last.mv;let n=0;for(let a=0;a<MV.length&&MV[a].t<=t;a++)if(MV[a].out===k)n++;return n}
 const setPlay=p=>{playing=p;$("#play").textContent=p?"⏸ 暫停":"▶ 播放";if(p){if(+tl.value>=1000)tl.value=0;t0=performance.now();ft=last.T*tl.value/1000;requestAnimationFrame(step)}};
@@ -2849,25 +2850,67 @@ const ro=new ResizeObserver(()=>last&&drawAt(last.T*tl.value/1000));ro.observe($
 function startAnim(){layout();tl.value=0;if(rm){tl.value=1000;drawAt(last.T);setPlay(false)}else{drawAt(0);setPlay(true)}}
 
 // ---------- 匯入實測檔案 ----------
-let impRows=[],impFiles=[],impHashes=[];
+let impRows=[],impFiles=[],impHashes=[],impSnapshot=null,impDashFlow=null;
+function saveImpSnapshot(){
+  impSnapshot={M:JSON.parse(JSON.stringify(M)),rw:JSON.parse(JSON.stringify(rw)),src};
+  const b=$("#simRestoreImp");if(b){b.disabled=false;b.title=`回復到「${src}」的原始匯入設定`}
+}
+if($("#simRestoreImp"))$("#simRestoreImp").onclick=()=>{
+  if(!impSnapshot)return toast("尚未套用匯入資料");
+  M=JSON.parse(JSON.stringify(impSnapshot.M));
+  rw=JSON.parse(JSON.stringify(impSnapshot.rw));
+  src=impSnapshot.src;
+  drawFlowRows();
+  render();
+  toast("✓ 已回復到匯入資料設定");
+};
 const dbG=$("#dbG"),dbR=$("#dbR");
 if(dbG){dbG.innerHTML=Array.from({length:25},(_,i)=>{const v="G"+String(i+1).padStart(2,"0");return`<option value="${v}">${v}</option>`}).join("");dbG.value=$("#g").value||"G01"}
 if(dbR){dbR.innerHTML=`<option value="">全部場次</option>`+Array.from({length:10},(_,i)=>`<option value="${i+1}">第 ${i+1} 次測試</option>`).join("")+`<option value="OFFICIAL">正式實作</option>`;dbR.value=$("#r").value||"1"}
 async function impFromDashboard(autoApply){
   const g=dbG?dbG.value:($("#g").value||"G01"),r=dbR?dbR.value:"";
   const rLab=r===""?"全部場次":r==="OFFICIAL"?"正式實作":`第 ${r} 次測試`;
+  const pk=(!r||r==="OFFICIAL")?g:`${g}-T${r}`;
   const b1=$("#impDashRun"),b2=$("#impDashLoad");
   if(b1)b1.disabled=true;if(b2)b2.disabled=true;
   try{
-    const evs=await api(`event?group_id=eq.${encodeURIComponent(g)}&select=group_id,product_id,station_id,start_time,finish_time,duration_sec,status&order=start_time.asc`);
-    const parsed=(evs||[]).filter(e=>!/^(ALERT|SCRAP):/.test(e.status||"")&&e.station_id&&+e.duration_sec>0).map(e=>{
-      const m=/^TEST(\d+)-/i.exec(e.product_id||""),rr=m?m[1]:"OFFICIAL";
-      return{g:e.group_id||g,rr,round:`${g}-${rr==="OFFICIAL"?"OFFICIAL":"T"+rr}`,st:String(e.station_id).trim().toUpperCase(),d:+e.duration_sec,start:Date.parse(e.start_time),finish:Date.parse(e.finish_time)};
+    const [evs,fl0,wipRows]=await Promise.all([
+      api(`event?group_id=eq.${encodeURIComponent(g)}&select=group_id,product_id,station_id,start_time,finish_time,duration_sec,status&order=start_time.asc`),
+      api(`station_flow?group_id=eq.${encodeURIComponent(pk)}&select=station_id,station_name,next_station_id&order=id.asc`).catch(()=>[]),
+      api(`station_wip?group_id=eq.${encodeURIComponent(pk)}&select=station_id,input_wip,output_wip`).catch(()=>[])
+    ]);
+    let fl=fl0||[];
+    if(!fl.length&&pk!==g)fl=await api(`station_flow?group_id=eq.${encodeURIComponent(g)}&select=station_id,station_name,next_station_id&order=id.asc`).catch(()=>[]);
+    const wipIn={};let targetSets=0;
+    (wipRows||[]).forEach(w=>{
+      const k=String(w.station_id||"").trim().toUpperCase();
+      if(k==="TARGET_SETS"){targetSets=+w.input_wip||0;return}
+      if(!k||/_(LIMIT|ACTIVE|SHORTAGE)$/.test(k)||k==="GROUP_MODE")return;
+      wipIn[k]=Math.max(0,Math.round(+w.input_wip||0));
+    });
+    const flRows=(fl||[]).map(f=>({s:String(f.station_id||"").trim().toUpperCase(),n:String(f.next_station_id||"").trim().toUpperCase(),nm:String(f.station_name||"").trim()})).filter(f=>f.s);
+    impDashFlow=flRows.length?{rw:flRows,wipIn,targetSets}:null;
+    const parsed=(evs||[]).filter(e=>!/^ALERT:/i.test(e.status||"")&&e.station_id&&(/^SCRAP:|^REWORK:/i.test(e.status||"")||+e.duration_sec>0)).map(e=>{
+      const m=/^TEST(\d+)-/i.exec(e.product_id||""),rr=m?m[1]:"OFFICIAL",isSc=/^SCRAP:|^REWORK:/i.test(e.status||"");
+      return{g:e.group_id||g,rr,round:`${g}-${rr==="OFFICIAL"?"OFFICIAL":"T"+rr}`,st:String(e.station_id).trim().toUpperCase(),d:+e.duration_sec||0,scrap:isSc,start:Date.parse(e.start_time),finish:Date.parse(e.finish_time)};
     }).filter(x=>!r||x.rr===r);
-    if(!parsed.length){toast(`看板【${g}・${rLab}】尚無可匯入的完工紀錄`);return}
+    if(!parsed.length){
+      if(impDashFlow){
+        rw=JSON.parse(JSON.stringify(impDashFlow.rw));
+        drawFlowRows();
+        applyFlowToSim(`看板流程（${g}・${rLab}）`);
+        M.edges.forEach(e=>{const toId=stIdOf(M.stations[e.to]);if(impDashFlow.wipIn[toId]!=null)e.init=impDashFlow.wipIn[toId]});
+        if(impDashFlow.targetSets>0){M.N=impDashFlow.targetSets;M.H=0}
+        saveImpSnapshot();render();
+        toast(`✓ 已匯入看板站點順序與 WIP（${g}・${rLab}，尚無完工紀錄）`);
+        if(autoApply)simSwitchTab("fac");
+        return;
+      }
+      toast(`看板【${g}・${rLab}】尚無可匯入的資料`);return;
+    }
     impRows=parsed;impFiles=[`看板即時資料（${g}・${rLab}）`];impHashes=[];
     impRender();
-    toast(`✓ 已從看板匯入 ${parsed.length} 筆（${g}・${rLab}）`);
+    toast(`✓ 已從看板匯入 ${parsed.length} 筆${impDashFlow?`（含 ${impDashFlow.rw.length} 條站點流程）`:""}`);
     if(autoApply){const ap=$("#impApply");if(ap)ap.click()}
   }catch(e){toast("匯入看板資料失敗："+e.message)}
   finally{if(b1)b1.disabled=false;if(b2)b2.disabled=false}
@@ -2881,6 +2924,39 @@ impDrop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();impFil
 ["dragleave","drop"].forEach(ev=>impDrop.addEventListener(ev,e=>{e.preventDefault();impDrop.classList.remove("on")}));
 impDrop.addEventListener("drop",e=>impRead(e.dataTransfer.files));
 impFile.onchange=()=>{impRead(impFile.files);impFile.value=""};
+function impNormRound(raw,pid,lbl){
+  const s=String(raw||"").trim().toUpperCase();
+  if(s){
+    const suf=s.includes("-")?s.split("-").pop():s;
+    if(/^T\d+$/.test(suf)||suf==="OFFICIAL")return suf;
+    if(/^\d+$/.test(suf))return"T"+suf;
+    return suf;
+  }
+  const ls=String(lbl||"").trim();
+  if(ls){
+    if(/正式/.test(ls))return"OFFICIAL";
+    const lm=ls.match(/(\d+)/);if(lm)return"T"+lm[1];
+  }
+  const ps=String(pid||"").trim();
+  if(ps){
+    const pm=/^TEST(\d+)-/i.exec(ps);
+    return pm?"T"+pm[1]:"OFFICIAL";
+  }
+  return"";
+}
+function impRoundLabel(r){
+  const s=impRoundSuffix(r).toUpperCase();
+  if(!s)return"全部場次";
+  if(s==="OFFICIAL")return"正式實作";
+  const m=/^T(\d+)$/.exec(s);
+  return m?`第 ${m[1]} 次測試`:s;
+}
+function impRoundOrder(r){
+  const s=impRoundSuffix(r).toUpperCase();
+  if(s==="OFFICIAL")return 9999;
+  const m=/^T(\d+)$/.exec(s);
+  return m?+m[1]:5000;
+}
 function impParse(text){
   text=text.replace(/^\ufeff/,"");
   const rows=[];let row=[],cur="",q=false;
@@ -2893,10 +2969,15 @@ function impParse(text){
   if(cur!==""||row.length){row.push(cur);if(row.some(x=>x!==""))rows.push(row)}
   if(rows.length<2)return[];
   const head=rows[0].map(h=>h.trim()),ix=n=>head.indexOf(n);
-  const iG=ix("group_id"),iR=ix("round_flow_id"),iS=ix("station_id"),iD=ix("duration_sec"),iSt=ix("start_time"),iF=ix("finish_time");
+  const iG=ix("group_id"),iR=ix("round_flow_id"),iRL=ix("測試場次"),iP=ix("product_id"),iStt=ix("status"),iS=ix("station_id"),iD=ix("duration_sec"),iSt=ix("start_time"),iF=ix("finish_time");
   if(iS<0||iD<0)return null;
-  return rows.slice(1).map(r=>({g:iG>=0?r[iG]:"",round:iR>=0?r[iR]:"",st:String(r[iS]||"").trim().toUpperCase(),d:+r[iD],
-    start:iSt>=0?Date.parse(r[iSt]):NaN,finish:iF>=0?Date.parse(r[iF]):NaN})).filter(x=>x.st&&x.d>0);
+  return rows.slice(1).filter(r=>iStt<0||!/^ALERT:/i.test(r[iStt]||"")).map(r=>{
+    const gv=iG>=0?String(r[iG]||"").trim().toUpperCase():"";
+    const rk=impNormRound(iR>=0?r[iR]:"",iP>=0?r[iP]:"",iRL>=0?r[iRL]:"");
+    const isSc=iStt>=0&&/^SCRAP:|^REWORK:/i.test(r[iStt]||"");
+    return{g:gv,round:rk?(gv?`${gv}-${rk}`:rk):"",st:String(r[iS]||"").trim().toUpperCase(),d:+r[iD]||0,scrap:isSc,
+      start:iSt>=0?Date.parse(r[iSt]):NaN,finish:iF>=0?Date.parse(r[iF]):NaN};
+  }).filter(x=>x.st&&(x.scrap||x.d>0));
 }
 function impFingerprint(text){
   const t=text.replace(/^\ufeff/,"").replace(/\r\n?/g,"\n").trim();
@@ -2914,6 +2995,7 @@ async function impRead(files){
     if(impHashes.includes(fp)){dup.push(f.name);continue}
     const parsed=impParse(text);
     if(!parsed||!parsed.length){bad.push(f.name);continue}
+    impDashFlow=null;
     impRows.push(...parsed);impFiles.push(f.name);impHashes.push(fp);added+=parsed.length;
   }
   if(dup.length)toast("⚠ 重複檔案已擋下："+dup.join("、")+"（內容跟已匯入的完全一樣，重複匯入會讓筆數灌水、區間假裝變窄）");
@@ -2922,11 +3004,15 @@ async function impRead(files){
   impRender();
 }
 function impStats(rows,excl){
-  const by={};let dropped=0;
-  rows.forEach(r=>{if(excl&&r.d<5){dropped++;return}(by[r.st]??=[]).push(r.d)});
-  const out=Object.keys(by).sort().map(st=>{const d=by[st],n=d.length,m=d.reduce((a,b)=>a+b,0)/n,
+  const by={},sc={};let dropped=0;
+  rows.forEach(r=>{
+    if(r.scrap){sc[r.st]=(sc[r.st]||0)+1;return}
+    if(excl&&r.d<5){dropped++;return}
+    (by[r.st]??=[]).push(r.d);
+  });
+  const out=Object.keys(by).sort().map(st=>{const d=by[st],n=d.length,sn=sc[st]||0,m=d.reduce((a,b)=>a+b,0)/n,
     sd=n>1?Math.sqrt(d.reduce((a,x)=>a+(x-m)*(x-m),0)/(n-1)):0;
-    return{st,n,m,sd,cv:m?sd/m:0,min:Math.min(...d),max:Math.max(...d)}});
+    return{st,n,scrapN:sn,errRate:(n+sn)?sn/(n+sn):0,m,sd,cv:m?sd/m:0,min:Math.min(...d),max:Math.max(...d)}});
   return{out,dropped};
 }
 function impRoundSuffix(r){const p=String(r||"").split("-");return p.length>1?p[p.length-1]:String(r||"")}
@@ -2946,20 +3032,25 @@ function impRender(){
   const groups=[...new Set(impRows.map(r=>r.g).filter(Boolean))];
   const selG=impSelGroups(groups);
   const g=impGroupLabel(groups,selG);
-  const rounds=[...new Set(impRows.filter(r=>!groups.length||selG.includes(r.g)).map(r=>impRoundSuffix(r.round)).filter(Boolean))].sort();
+  const gRows=impRows.filter(r=>!groups.length||selG.includes(r.g));
+  const rounds=[...new Set(gRows.map(r=>impRoundSuffix(r.round)).filter(Boolean))].sort((a,b)=>impRoundOrder(a)-impRoundOrder(b)||a.localeCompare(b));
   const r0=$("#impRound")?$("#impRound").dataset.v:"";
   const round=rounds.includes(r0)?r0:"";
   const excl=$("#impExcl")?$("#impExcl").checked:true;
-  const rows=impRows.filter(r=>(!groups.length||selG.includes(r.g))&&(!round||impRoundSuffix(r.round)===round));
+  const rows=gRows.filter(r=>!round||impRoundSuffix(r.round)===round);
   const{out,dropped}=impStats(rows,excl);
   const span=selG.length===1&&round&&rows.length&&isFinite(rows[0].start)?(Math.max(...rows.map(r=>r.finish))-Math.min(...rows.map(r=>r.start)))/1000:NaN;
+  const rCnt=rk=>gRows.filter(r=>impRoundSuffix(r.round)===rk).length;
   el.innerHTML=`
    <div class="row" style="margin-top:16px">
-     ${groups.length?`<span class="mut">組別（勾選要一起算的，可多選）</span>${groups.map(x=>`<label class="mut" style="display:inline-flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" class="impGchk" value="${esc(x)}" ${selG.includes(x)?"checked":""}> ${esc(x)}</label>`).join("")}`:`<span class="mut">組別 <b style="color:var(--ink)">—</b></span>`}
-     <span class="seg" id="impRound" data-v="${esc(round)}" role="group" aria-label="場次"><button data-r="" class="${round===""?"on":""}">全部場次</button>${rounds.map(x=>`<button data-r="${esc(x)}" class="${round===x?"on":""}">${esc(x)}</button>`).join("")}</span>
+     ${groups.length?`<span class="mut">組別（可多選）</span>${groups.map(x=>`<label class="mut" style="display:inline-flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" class="impGchk" value="${esc(x)}" ${selG.includes(x)?"checked":""}> ${esc(x)}</label>`).join("")}`:`<span class="mut">組別 <b style="color:var(--ink)">—</b></span>`}
      <label class="mut" style="display:inline-flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="impExcl" ${excl?"checked":""}> 排除異常值（&lt;5 秒）</label>
    </div>
-   <p class="mut">${esc(impFiles.join("、"))}・共 ${impRows.length} 筆，目前選取 ${esc(g||"全部")} ${rows.length} 筆${dropped?`，已排除 ${dropped} 筆異常`:""}${round&&isFinite(span)?`・實際總時間 ${mmss(span)}`:""}</p>
+   <div class="row" style="margin-top:8px">
+     <span class="mut">場次選擇</span>
+     <span class="seg" id="impRound" data-v="${esc(round)}" role="group" aria-label="場次"><button data-r="" class="${round===""?"on":""}">全部場次（${gRows.length} 筆）</button>${rounds.map(x=>`<button data-r="${esc(x)}" class="${round===x?"on":""}">${esc(impRoundLabel(x))}（${rCnt(x)} 筆）</button>`).join("")}</span>
+   </div>
+   <p class="mut">${esc(impFiles.join("、"))}・目前選取 ${esc(g||"全部")}・${esc(impRoundLabel(round))} 共 ${rows.length} 筆${dropped?`，已排除 ${dropped} 筆異常`:""}${round&&isFinite(span)?`・實際總時間 ${mmss(span)}`:""}</p>
    <div class="tw"><table><tr><th>工站<th>筆數<th>平均（秒）<th>標準差（秒）<th>CV<th>最快（秒）<th>最慢（秒）</tr>
    ${out.map(x=>`<tr><td><b>${esc(x.st)}</b><td>${x.n}<td>${f1(x.m,1)}<td>${f1(x.sd,1)}<td>${f1(x.cv,2)}<td>${f1(x.min,0)}<td>${f1(x.max,0)}</tr>`).join("")}</table></div>
    <div class="row" style="margin-top:16px">
@@ -2971,25 +3062,35 @@ function impRender(){
     impRender()});
   document.querySelectorAll("#impRound button").forEach(b=>b.onclick=()=>{$("#impRound").dataset.v=b.dataset.r;impRender()});
   $("#impExcl").onchange=impRender;
-  $("#impClear").onclick=()=>{impRows=[];impFiles=[];impHashes=[];impRender();toast("已清除匯入資料")};
+  $("#impClear").onclick=()=>{impRows=[];impFiles=[];impHashes=[];impSnapshot=null;impDashFlow=null;const b=$("#simRestoreImp");if(b){b.disabled=true;b.title="先匯入實測資料並套用後即可一鍵回復"}impRender();toast("已清除匯入資料")};
   $("#impApply").onclick=()=>impApply(g,round,out,rows,span);
   pdFillFromImport();
 }
 function stIdOf(s){return String((s&&(s.id||s.name.split(" ")[0]))||"").trim().toUpperCase()}
 function impApply(g,round,out,rows,span){
   if(!out.length)return toast("沒有可套用的資料");
-  const has89=out.some(x=>/^ST0[89]$/.test(x.st));
-  if(has89&&!M.stations.some(s=>/^ST0[89]$/.test(stIdOf(s))))loadPreset(9);
-  else if(!has89&&M.stations.length!==7&&out.every(x=>/^ST0[1-7]$/.test(x.st)))loadPreset(7);
+  if(impDashFlow&&impDashFlow.rw&&impDashFlow.rw.length){
+    rw=JSON.parse(JSON.stringify(impDashFlow.rw));
+    drawFlowRows();
+    applyFlowToSim();
+    M.edges.forEach(e=>{const toId=stIdOf(M.stations[e.to]);if(impDashFlow.wipIn&&impDashFlow.wipIn[toId]!=null)e.init=impDashFlow.wipIn[toId]});
+  }else{
+    const has89=out.some(x=>/^ST0[89]$/.test(x.st));
+    if(has89&&!M.stations.some(s=>/^ST0[89]$/.test(stIdOf(s))))loadPreset(9);
+    else if(!has89&&M.stations.length!==7&&out.every(x=>/^ST0[1-7]$/.test(x.st)))loadPreset(7);
+  }
   let applied=0;
+  M.stations.forEach(s=>{s.p=0});
   out.forEach(x=>{const i=M.stations.findIndex(s=>stIdOf(s)===x.st);if(i<0||!M.stations[i])return;
-    M.stations[i].ct=+x.m.toFixed(1);M.stations[i].cv=+x.cv.toFixed(2);M.stations[i].n=x.n;applied++});
+    M.stations[i].ct=+x.m.toFixed(1);M.stations[i].cv=+x.cv.toFixed(2);M.stations[i].p=+(x.errRate||0).toFixed(4);M.stations[i].n=x.n;applied++});
   const termIdx=M.stations.findIndex((_,i)=>!M.edges.some(e=>e.from===i));
   const termSt=termIdx>=0?stIdOf(M.stations[termIdx]):"ST07";
-  const chairs=rows.filter(r=>r.st===termSt).length||rows.filter(r=>r.st==="ST07").length;
-  if(chairs>0){M.N=chairs;M.H=0}
-  src=`${g||"匯入"} 實測${round?" "+round:""}（${rows.length} 筆）`;
-  M.measured=round&&isFinite(span)?{span,src:`${g} ${round} 實測`}:null;
+  const chairs=rows.filter(r=>!r.scrap&&r.st===termSt).length||rows.filter(r=>!r.scrap&&r.st==="ST07").length;
+  if(chairs>0){M.N=chairs;M.H=0}else if(impDashFlow&&impDashFlow.targetSets>0){M.N=impDashFlow.targetSets;M.H=0}
+  const rTxt=round?" "+impRoundLabel(round):"";
+  src=`${g||"匯入"} 實測${rTxt}（${rows.length} 筆）`;
+  M.measured=round&&isFinite(span)?{span,src:`${g}${rTxt} 實測`}:null;
+  saveImpSnapshot();
   render();
   toast(`✓ 已套用 ${applied} 站實測數據，模擬已重跑`);
   simSwitchTab("fac");
@@ -3004,7 +3105,7 @@ function pdImportValues(stIdx){
   const round=$("#impRound")?$("#impRound").dataset.v:"";
   const excl=$("#impExcl")?$("#impExcl").checked:true;
   const st=stIdOf(M.stations[stIdx==null?+$("#pdSt").value:stIdx])||"ST01";
-  const d=impRows.filter(r=>(!groups.length||selG.includes(r.g))&&(!round||impRoundSuffix(r.round)===round)&&r.st===st&&(!excl||r.d>=5)).map(r=>r.d).sort((a,b)=>a-b);
+  const d=impRows.filter(r=>!r.scrap&&(!groups.length||selG.includes(r.g))&&(!round||impRoundSuffix(r.round)===round)&&r.st===st&&(!excl||r.d>=5)).map(r=>r.d).sort((a,b)=>a-b);
   return{d,st,g,round};
 }
 function pdFillFromImport(){
@@ -3232,10 +3333,10 @@ $("#sw").onclick=()=>{const ei=+$("#swE").value,mode="init",e=M.edges[ei],up=M.s
   const what=mode==="cap"?"緩衝容量":"預置半成品";
   let why="";if(mode==="init"&&rd>ru)why=`理論估算：${esc(up.name)} 每小時做 ${f1(ru*3600,0)} 個、${esc(dn.name)} 每小時要 ${f1(rd*3600,0)} 個，差 ${f1((rd-ru)*3600,0)} 個/小時；要讓下游撐滿 ${f1(Hs/60,0)} 分鐘，約需預置 ${f1(Hs*(rd-ru),0)} 個。`;
   else if(mode==="cap"&&ru<rd*0.9)why=`注意：${esc(up.name)} 比 ${esc(dn.name)} 慢，加大緩衝容量只會吸收波動，擋不住長期缺料；要嘛改「預置半成品」，要嘛讓慢站加人或重新分配工序。`;
-  else if(ru>rd*1.1)why=`${esc(up.name)} 比 ${esc(dn.name)} 快，緩衝會被塞滿、上游被阻塞；多放的半成品只會增加 WIP 和流程時間。`;
-  $("#swOut").innerHTML=`<div class="banner">建議 ${esc(up.name)} → ${esc(dn.name)} 的${what}設為 <b>${best.v}</b> 個：產出率 ${f1(best.th,1)} 套/小時（為最大值的 ${pct(best.th/mx)}），比 0 個時 ${best.th>base.th?"多 "+pct(best.th/base.th-1):"相同"}；再往上加，產出幾乎不變，只會讓 WIP 和流程時間變長。</div>${why?`<p class="mut">${why}</p>`:""}
-   <div class="figs"><div><h3>良品產出率（套/小時）</h3><div class="fig" data-k="th"></div></div><div><h3>${esc(dn.name)} 等料比例</h3><div class="fig" data-k="sd"></div></div><div><h3>平均在製品 WIP（套）</h3><div class="fig" data-k="wip"></div></div><div><h3>平均流程時間（秒）</h3><div class="fig" data-k="ft"></div></div></div>
-   <details><summary>表格檢視</summary><div class="tw"><table><tr><th>${what}<th>產出 套/時<th>下游等料<th>上游阻塞<th>WIP<th>FT 秒</tr>${pts.map(p=>`<tr${p===best?' style="background:var(--pri2)"':""}><td>${p.v}<td>${f1(p.th)}<td>${pct(p.sd)}<td>${pct(p.bl)}<td>${f1(p.wip,2)}<td>${f1(p.ft,0)}</tr>`).join("")}</table></div><p class="mut">每個數值重跑 ${Rs} 次取平均。</p></details>`;
+  else if(ru>rd*1.1)why=`${esc(up.name)} 比 ${esc(dn.name)} 快，緩衝會被塞滿、上游被阻塞；多放的半成品只會增加 WIP 和 Cycle Time。`;
+  $("#swOut").innerHTML=`<div class="banner">建議 ${esc(up.name)} → ${esc(dn.name)} 的${what}設為 <b>${best.v}</b> 個：產出率 ${f1(best.th,1)} 套/小時（為最大值的 ${pct(best.th/mx)}），比 0 個時 ${best.th>base.th?"多 "+pct(best.th/base.th-1):"相同"}；再往上加，產出幾乎不變，只會讓 WIP 和 Cycle Time 變長。</div>${why?`<p class="mut">${why}</p>`:""}
+   <div class="figs"><div><h3>良品產出率（套/小時）</h3><div class="fig" data-k="th"></div></div><div><h3>${esc(dn.name)} 等料比例</h3><div class="fig" data-k="sd"></div></div><div><h3>平均在製品 WIP（套）</h3><div class="fig" data-k="wip"></div></div><div><h3>平均 Cycle Time（秒）</h3><div class="fig" data-k="ft"></div></div></div>
+   <details><summary>表格檢視</summary><div class="tw"><table><tr><th>${what}<th>產出 套/時<th>下游等料<th>上游阻塞<th>WIP<th>Cycle Time（秒）</tr>${pts.map(p=>`<tr${p===best?' style="background:var(--pri2)"':""}><td>${p.v}<td>${f1(p.th)}<td>${pct(p.sd)}<td>${pct(p.bl)}<td>${f1(p.wip,2)}<td>${f1(p.ft,0)}</tr>`).join("")}</table></div><p class="mut">每個數值重跑 ${Rs} 次取平均。</p></details>`;
   document.querySelectorAll("#swOut .fig").forEach(f=>chart(f,pts,f.dataset.k,best.v));out();
   }catch(err){$("#swOut").innerHTML=`<div class="banner bad">分析失敗：${esc(err.message)}</div>`}$("#sw").disabled=false},30)};
 function chart(el,pts,k,bv){const tip=document.createElement("div");tip.className="tip";
@@ -3260,8 +3361,8 @@ function aiRun(){const R=Math.max(10,Math.min(M.R,60)),a=replicate(cfg({ai:{...M
   const mxs=Math.max(a.scrap,b.scrap,a.esc,b.esc,.001),mxc=Math.max(pa,pb,1e-9);
   const hb=(l,v,m,c,u)=>`<div class="hb"><span>${l}</span><div class="t"><i style="width:${v/m*100}%;background:${c}"></i></div><b>${u}</b></div>`;
   $("#aiOut").innerHTML=`<div class="kpis">${[[pct(aiRes.yield_off)+" → "+pct(aiRes.yield_on),"一次良率（無 AI → 有 AI）","good"],[f1(pa*1000,0)+" → "+f1(pb*1000,0),"每套不良碳排 gCO₂e"],[(save>0?"−":"")+f1(Math.abs(save)*1000,0)+" g","每套減碳","good"],[f1(aiRes.saved_year,0)+" kg","年產 "+M.year.toLocaleString()+" 套推估減碳","good"]].map(([v,l,c])=>`<div class="kpi ${c||""}"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
-   <div class="cmp"><div><h3>沒有 AI 影像辨識</h3>${hb("終檢報廢",a.scrap,mxs,"var(--bad)",f1(a.scrap,1)+" 張")}${hb("流出客戶",a.esc,mxs,"var(--warn)",f1(a.esc,1)+" 張")}${hb("每套碳排",pa,mxc,"var(--mut)",f1(pa*1000,0)+" g")}<p class="mut">良品 ${f1(a.good,1)} 套</p></div>
-   <div><h3>有 AI 影像辨識</h3>${hb("終檢報廢",b.scrap,mxs,"var(--bad)",f1(b.scrap,1)+" 張")}${hb("流出客戶",b.esc,mxs,"var(--warn)",f1(b.esc,1)+" 張")}${hb("每套碳排",pb,mxc,"var(--mut)",f1(pb*1000,0)+" g")}<p class="mut">良品 ${f1(b.good,1)} 套，當站重工 ${f1(b.stations.reduce((s,x)=>s+x.rw,0),1)} 次</p></div></div>
+   <div class="cmp"><div><h3>沒有 AI 影像辨識</h3>${hb("終檢報廢",a.scrap,mxs,"var(--bad)",f1(a.scrap,1)+" 張")}${hb("每套碳排",pa,mxc,"var(--mut)",f1(pa*1000,0)+" g")}<p class="mut">良品 ${f1(a.good,1)} 套</p></div>
+   <div><h3>有 AI 影像辨識</h3>${hb("終檢報廢",b.scrap,mxs,"var(--bad)",f1(b.scrap,1)+" 張")}${hb("每套碳排",pb,mxc,"var(--mut)",f1(pb*1000,0)+" g")}<p class="mut">良品 ${f1(b.good,1)} 套，當站重工 ${f1(b.stations.reduce((s,x)=>s+x.rw,0),1)} 次</p></div></div>
    <p class="mut">同一組參數各跑 ${R} 次取平均；年產量推估為情境推估，非實測。</p>`}
 
 // ---------- 零件表（BOM）與碳排 ----------
@@ -3829,6 +3930,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     </div>`;
       }).join("")}</div>`;
       const timerHref = `#/timer?group=${encodeURIComponent(g)}&station=${encodeURIComponent(cur.s)}&round=${encodeURIComponent(r)}${cur.root ? "&root=1" : ""}`;
+      const aiHref = `${timerHref}&ai=1`;
+      const stCfgOp = (S.cfg[fk(g, r)] || {})[cur.s] || {}, stModeOp = stCfgOp.mode || "compat";
+      const fbQ = stModeOp === "hybrid" ? "&fallback=1" : "";
+      const entryCamHref = `#/timer?group=${encodeURIComponent(g)}&station=${encodeURIComponent(cur.s)}&round=${encodeURIComponent(r)}&camera=entry${fbQ}`;
+      const exitCamHref = `#/timer?group=${encodeURIComponent(g)}&station=${encodeURIComponent(cur.s)}&round=${encodeURIComponent(r)}&camera=exit${fbQ}`;
       const isRunHere = !!(OP.t && OP.t.t0 && OP.t.st === cur.s);
       const runSec = isRunHere ? (Date.now() - OP.t.t0) / 1000 : 0;
       const clkStr = isRunHere ? `${String(Math.floor(runSec / 60)).padStart(2, "0")}:${(runSec % 60).toFixed(1).padStart(4, "0")}` : "00:00.0";
@@ -3845,6 +3951,8 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       <div class="row" style="gap:8px;align-items:stretch">
         <button id="opGo" class="act${isRunHere ? " fin" : ""}" style="flex:1;padding:12px 16px;font-size:17px" ${cantStart || OP.t.busy ? "disabled" : ""}>${btnLbl}</button>
         ${isRunHere ? `<button id="opRestart" class="ghost" style="padding:8px 14px;font-size:14px;border-color:var(--warn);color:var(--warn);white-space:nowrap" title="清除目前秒數，從 00:00.0 重新開始計時">↺ 重新計時</button>` : ""}
+        <a class="btn ghost" href="${aiHref}" style="padding:8px 14px;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center" title="開啟相機使用 AI 影像辨識與椅腳品檢">📷 AI 辨識</a>
+        ${stModeOp !== "compat" ? `${cur.root ? `<a class="btn ghost" href="${entryCamHref}" style="padding:8px 12px;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center">📥 進站鏡頭</a>` : ""}<a class="btn ghost" href="${exitCamHref}" style="padding:8px 12px;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center">📤 出站鏡頭</a>` : ""}
         <button id="opAlertBtn" class="ghost" style="padding:8px 14px;font-size:14px;border-color:var(--bad);color:var(--bad);white-space:nowrap" title="回報不良品、缺料或異常">不良／異常</button>
         ${cur.shortage ? `<button id="opReplenish" style="padding:8px 12px;font-size:13px;background:var(--ok);color:#03211d;white-space:nowrap" title="已補料，解除缺料鎖定">✓ 已補料</button>` : ""}
       </div>
@@ -4511,12 +4619,13 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     async function opRestartTimer(d) {
       if (!d || OP.t.busy || !OP.t.t0) return;
       const { g, r } = d, st = OP.t.st;
-      if (!confirm(`確定要清除【${st}】目前秒數，從 00:00.0 重新開始計時嗎？`)) return;
-      OP.t.t0 = Date.now();
+      if (!confirm(`確定要重置【${st}】目前計時並回到 00:00.0 待命狀態嗎？（不會記錄完工）`)) return;
+      OP.t = { st: "", t0: 0, snap: 0, busy: 0, df: "" };
+      clearInterval(OP.tick);
       const clk = $("#opClk"); if (clk) clk.textContent = "00:00.0";
-      beep(660, .1);
-      upW(fk(g, r), st + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(OP.t.t0 / 1000) }).catch(() => { });
-      toast(`↺ ${st} 已重新開始計時`);
+      beep(360, .12);
+      await upW(fk(g, r), st + "_ACTIVE", { input_wip: 0, output_wip: 0 }).catch(() => { });
+      toast(`↺ ${st} 已重置計時，準備好再按「開始計時」`);
       if ($("#opv")) opSync(); else if (FS.open && FS.data) renderFS(FS.data);
     }
     async function opToggleTimer(d) {
@@ -4864,12 +4973,14 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       const succ = [...new Set(flN.filter(f => f.s === st && f.n).map(f => f.n))];
       const root = q.root === "1" || !preds.length, nx = succ[0] || "";
       const stationCfg = (S.cfg[fk(g, r)] || {})[st] || {}, stationMode = stationCfg.mode || "compat";
+      if (q.ai === "1") S.tmode = "btn";
       if (!["scan", "btn"].includes(S.tmode)) S.tmode = "scan";
       T = { g, st, r, fl, root, preds, succ, rn: q.rn || stationCfg.rn || "", ri: +(q.ri ?? stationCfg.ri) || 0, lim: +(q.lim ?? stationCfg.lim) || 0, sub: +(q.sub ?? stationCfg.sub) || 0, dbIn: +(q.sub ?? stationCfg.sub) || 0, t0: 0, lock: 0, avail: root ? Infinity : 0, ready: 0, n: 0, stationMode, compatSession: null };
       if (q.camera === "entry" || q.camera === "exit") return dualCameraView(q);
-      $("#app").innerHTML = guestBannerHtml("timer") + `<div id="tNotice" style="margin-bottom:10px"></div><div class="card" style="padding:10px 14px"><div class="row" style="justify-content:space-between;font-size:13px"><span id="tLiveBar" class="mut">全線同步中…</span><span id="tGoalBar" class="mut"></span></div></div><div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:20px">${esc(g)}・${esc(st)}</b> <span class="mut">${r === "OFFICIAL" ? "正式實作" : "第 " + esc(r) + " 次測試"}${q.part ? "｜料號 " + esc(q.part) : ""}</span></div><span class="row" style="gap:6px"><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/timer">桌牌／切換工站</a><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/operator?group=${encodeURIComponent(g)}&round=${encodeURIComponent(r)}&station=${encodeURIComponent(st)}">作業員看板</a></span></div>
+      const opBackHref = `#/operator?group=${encodeURIComponent(g)}&round=${encodeURIComponent(r)}&station=${encodeURIComponent(st)}`;
+      $("#app").innerHTML = guestBannerHtml("timer") + `<div id="tNotice" style="margin-bottom:10px"></div><div class="card" style="padding:10px 14px"><div class="row" style="justify-content:space-between;font-size:13px"><span id="tLiveBar" class="mut">全線同步中…</span><span id="tGoalBar" class="mut"></span></div></div><div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:20px">${esc(g)}・${esc(st)}</b> <span class="mut">${r === "OFFICIAL" ? "正式實作" : "第 " + esc(r) + " 次測試"}${q.part ? "｜料號 " + esc(q.part) : ""}</span></div><span class="row" style="gap:6px">${isGuest() ? `<a class="btn ghost" style="padding:5px 10px;font-size:13px" href="${opBackHref}">← 返回作業員看板</a>` : `<a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/timer">桌牌／切換工站</a><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="${opBackHref}">作業員看板</a>`}</span></div>
   <p class="mut" style="margin:6px 0 0">前置：${preds.join("、") || "原料直接進入（起始站）"}　送往：${esc(nx) || "成品出口"}</p>
-  <div class="station-status-line"><span class="mode-tag compat">${stationMode === "compat" ? "按鈕／QR 相容模式" : "相容備援入口"}</span><span class="mut">${stationMode === "compat" ? "保留原本按鈕／QR 計時與單機鏡頭品檢。" : stationMode === "hybrid" ? "本站已設定鏡頭自動＋手動備援；此頁保留舊式按鈕／QR 操作作為備援。" : "本站已設定鏡頭自動模式；此頁仍保留舊式按鈕／QR 相容操作。"}</span><a class="mut" href="#/timer" style="margin-left:auto">切換本站模式</a></div>${stationMode !== "compat" ? `<div class="row" style="margin-top:8px;gap:6px;align-items:center">${root ? `<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "entry", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📥 進站手機（看到「啟動」開工）</a>` : `<span class="mut">本站開始由前站（${esc(preds.join("、"))}）出站手機自動交接，不用另外放進站手機</span>`}<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "exit", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📤 出站手機（${esc(st)} 完工${nx ? `＋${esc(nx)} 開始` : ""}）</a></div>` : ""}</div>
+  <div class="station-status-line"><span class="mode-tag compat">${stationMode === "compat" ? "按鈕／QR 相容模式" : "相容備援入口"}</span><span class="mut">${stationMode === "compat" ? "保留原本按鈕／QR 計時與單機鏡頭品檢。" : stationMode === "hybrid" ? "本站已設定鏡頭自動＋手動備援；此頁保留舊式按鈕／QR 操作作為備援。" : "本站已設定鏡頭自動模式；此頁仍保留舊式按鈕／QR 相容操作。"}</span>${isGuest() ? "" : `<a class="mut" href="#/timer" style="margin-left:auto">切換本站模式</a>`}</div>${stationMode !== "compat" ? `<div class="row" style="margin-top:8px;gap:6px;align-items:center">${root ? `<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "entry", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📥 進站手機（看到「啟動」開工）</a>` : `<span class="mut">本站開始由前站（${esc(preds.join("、"))}）出站手機自動交接，不用另外放進站手機</span>`}<a class="btn ghost" style="font-size:12px;padding:5px 9px" href="#/timer?${new URLSearchParams({ group: g, station: st, round: r, camera: "exit", ...(stationMode === "hybrid" ? { fallback: "1" } : {}) }).toString()}">📤 出站手機（${esc(st)} 完工${nx ? `＋${esc(nx)} 開始` : ""}）</a></div>` : ""}</div>
   <div class="kpis"><div class="kpi" id="avCard"><b id="av">-</b><span id="avLbl">站前在製品（套）</span></div><div class="kpi"><b id="dn">0</b><span>本站累計完工</span></div><div class="kpi" id="scCard"><b id="sc">0</b><span>本站累計廢品</span></div>${T.rn ? `<div class="kpi"><b id="rw">-</b><span>${esc(T.rn)} 剩餘（顆）</span></div>` : ""}</div>
   <div class="card"><div class="row" style="justify-content:center;margin-bottom:6px"><button class="ghost" data-m="scan">掃碼切換</button><button class="ghost" data-m="btn">按鈕切換</button></div><div class="big" id="clk">00:00.0</div><button class="act" id="go" disabled>載入在製品狀態…</button>
   <div class="row" style="justify-content:center;margin-top:8px"><button id="tRestart" class="ghost" style="display:none;border-color:var(--warn);color:var(--warn);padding:6px 14px;font-size:14px">↺ 重新開始計時</button></div>
@@ -4890,7 +5001,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     <button data-qrp="ALERT:ALL:工傷事故・全線停止" style="background:var(--bad);color:#fff;padding:5px 10px;font-size:13px">🚨 工傷・全線停止</button>
     <button data-qrp="ALERT:ALL:重大安全異常・全線停止" style="background:var(--bad);color:#fff;padding:5px 10px;font-size:13px">🚨 安全異常・停線</button>
   </div></div>
-  <div class="card np"><details id="vd"><summary>AI 影像品檢 <span id="vst" class="mut">未設定模型</span></summary>
+  <div class="card np"><details id="vd"${q.ai === "1" ? " open" : ""}><summary>AI 影像品檢 <span id="vst" class="mut">未設定模型</span></summary>
   <p class="mut" style="margin:8px 0">預設使用「訓練」頁替本站存的模型；也可以貼 Teachable Machine 網址改用外部模型（留空＝用訓練頁的）。類別：<b>空桌</b>、<b>組裝中</b>、<b>完成OK</b>，其他名稱（如「漏裝」）＝不良原因。完工時會拍照判定，判為不良自動記為重工。</p>
   <div class="row"><input id="vmu" placeholder="留空＝用訓練頁的模型；或貼 Teachable Machine 網址" style="flex:1;min-width:220px"><button id="vml">載入</button><button id="vmc" class="ghost">清除</button></div>
   <div class="row" style="margin-top:8px"><label class="mut">不良判定門檻 <select id="vth">${[.6, .7, .8, .9].map(v => `<option value="${v}">${v * 100}%</option>`).join("")}</select></label>
@@ -4903,16 +5014,19 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       $("#go").onclick = () => toggle({ btn: 1 });
       if ($("#tRestart")) $("#tRestart").onclick = async () => {
         if (!T.t0 || T.busy) return;
-        if (!confirm(`確定要清除【${T.st}】目前秒數，從 00:00.0 重新開始計時嗎？`)) return;
-        T.t0 = Date.now(); T.vWork = 0; $("#clk").textContent = "00:00.0";
-        beep(660, .1);
-        upW(fk(T.g, T.r), T.st + "_ACTIVE", { input_wip: 1, output_wip: Math.floor(T.t0 / 1000) }).catch(() => { });
+        if (!confirm(`確定要重置【${T.st}】目前計時並回到 00:00.0 待命狀態嗎？（不會記錄完工）`)) return;
+        T.t0 = 0; T.vWork = 0; T.vArm = 0; $("#clk").textContent = "00:00.0";
+        const b = $("#go"); if (b) { b.className = "act"; b.textContent = "開始"; b.disabled = false }
+        const rb = $("#tRestart"); if (rb) rb.style.display = "none";
+        beep(360, .12);
+        await upW(fk(T.g, T.r), T.st + "_ACTIVE", { input_wip: 0, output_wip: 0 }).catch(() => { });
         if (T.compatSession && T.compatSession.id) {
-          const iso = new Date(T.t0).toISOString();
-          T.compatSession.started_at = iso;
-          api(`station_sessions?id=eq.${encodeURIComponent(T.compatSession.id)}`, "PATCH", { started_at: iso, updated_at: iso }).catch(() => { });
+          const sid = T.compatSession.id;
+          T.compatSession = null;
+          api(`station_sessions?id=eq.${encodeURIComponent(sid)}&status=eq.IN_PROGRESS`, "DELETE").catch(() => { });
         }
-        toast(`↺ ${T.st} 已重新開始計時`);
+        toast(`↺ ${T.st} 已重置計時，準備好再按「開始」`);
+        refresh();
       };
       T.tick = setInterval(() => { const rb = $("#tRestart"); if (rb) rb.style.display = T.t0 ? "inline-flex" : "none"; if (T.t0) { const s = (Date.now() - T.t0) / 1000; $("#clk").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}` } }, 100);
       const sendReport = async (type, reason) => {
@@ -5413,7 +5527,8 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       }
       T.dual = 1; T.dualRole = q.camera; T.dualFallback = q.fallback === "1"; T.dualSession = null; T.dualNeedClear = false; T.dualSeenEmpty = false; T.dualBusy = 0; S.tmode = "dual";
       const title = T.dualRole === "entry" ? "📥 鏡頭 A｜看到「啟動」＝開始計時" : "📤 鏡頭 B｜看到「結束」＝結束計時";
-      $("#app").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${title}</h2><div class="mut">${esc(T.g)}・${esc(T.st)}｜${T.r === "OFFICIAL" ? "正式實作" : "第 " + esc(T.r) + " 次測試"}</div></div><a class="btn ghost" href="#/timer">返回工站列表</a></div><p class="mut">${T.dualRole === "entry" ? "這支手機負責本站進站感測與開工（只有起始站需要進站手機）。" : `這支手機負責 ${esc(T.st)} 完工感測、成品拍攝與 AI 品檢${T.succ[0] ? `，完工同時幫 <b>${esc(T.succ[0])}</b> 開工，${esc(T.succ[0])} 不用再放進站手機` : ""}。`}所有手機請登入同一帳號（或同一組邀請碼）。</p></div>
+      const backHref = isGuest() ? `#/operator?group=${encodeURIComponent(T.g)}&round=${encodeURIComponent(T.r)}&station=${encodeURIComponent(T.st)}` : "#/timer";
+      $("#app").innerHTML = guestBannerHtml("timer") + `<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${title}</h2><div class="mut">${esc(T.g)}・${esc(T.st)}｜${T.r === "OFFICIAL" ? "正式實作" : "第 " + esc(T.r) + " 次測試"}</div></div><a class="btn ghost" href="${backHref}">${isGuest() ? "← 返回作業員看板" : "返回工站列表"}</a></div><p class="mut">${T.dualRole === "entry" ? "這支手機負責本站進站感測與開工（只有起始站需要進站手機）。" : `這支手機負責 ${esc(T.st)} 完工感測、成品拍攝與 AI 品檢${T.succ[0] ? `，完工同時幫 <b>${esc(T.succ[0])}</b> 開工，${esc(T.succ[0])} 不用再放進站手機` : ""}。`}所有手機請登入同一帳號（或同一組邀請碼）。</p></div>
       <div id="dualStatus" class="banner">尚未啟動鏡頭。按下方按鈕允許使用相機。</div>
       <div class="kpis"><div class="kpi"><b id="dualProduct">等待產品</b><span>目前產品編號</span></div><div class="kpi"><b id="dualStarted">--</b><span>本站開始時間</span></div><div class="kpi"><b>${T.dualRole === "entry" ? "START" : "END + QC"}</b><span>此手機角色</span></div></div>
       <div class="card"><div style="max-width:560px;margin:auto"><video id="vv" playsinline muted style="display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;background:#000"></video>${camBar()}<div class="row" style="justify-content:center;margin-top:12px"><button id="dualCamStart" class="act">啟動此手機鏡頭</button><button id="dualCamStop" class="ghost">停止鏡頭</button></div><p id="vl" class="vl" style="margin-top:12px">AI 模型載入中…</p></div></div>
@@ -5421,7 +5536,8 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       <div class="card np" id="zoneDebugCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">椅腳顏色辨識診斷</h2><div class="row" style="gap:6px"><button class="ghost" id="vTestZones">測試目前相機畫面</button><button class="ghost" id="vReloadZones">重新載入區域模型</button></div></div><p class="mut" style="font-size:13px;margin:6px 0">顯示這支手機實際使用的椅腳模型、相機裁切圖與每個類別的預測分數。</p><div id="vzoneDebug" class="mut">正在載入椅腳區域設定…</div></div>
       ${T.dualFallback ? `<div class="card"><h2>手動備援操作 <span class="mode-tag hybrid">混合備援已啟用</span></h2><p class="mut">正常情況由鏡頭自動觸發。相機失效、遮擋或辨識不穩時，可使用下方按鈕接管；系統仍會保留同一個產品編號與前後站交接。</p><div class="fallback-actions">${T.dualRole === "entry" ? `<button id="dualManualStart" class="fallback-start">手動開始本站計時</button><div class="fallback-caption">按下後會建立本站 Session；鏡頭恢復後不會重複開工。</div>` : `<button id="dualManualFinish" class="fallback-end" disabled>手動完工＋AI 品檢</button><div class="fallback-caption">按下後以當下時間結束，仍會拍照並執行 AI 品檢；未取得模型時會標記需人工覆核。</div>`}</div></div>` : ""}
       ${T.dualRole === "exit" ? `<div class="card"><label>人工覆核（選填） <select id="dualReason"><option value="">依 AI 自動判定</option><option value="人工覆核-不良">人工判定不良品</option></select></label><div id="dualQC" style="margin-top:12px"></div></div>` : ""}
-      <div class="card"><div class="row" style="justify-content:space-between"><b>模型設定與訓練</b><a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/train?group=${encodeURIComponent(T.g)}&round=${encodeURIComponent(T.r)}&station=${encodeURIComponent(T.st)}&camera=${T.dualRole}">訓練這支鏡頭的模型</a></div><details id="vd"><summary>AI 模型與相機設定 <span id="vst" class="mut">載入中</span></summary><p class="mut">此角色可使用自己的模型網址。只需要「啟動」與「結束」兩類。A、B 兩支手機可共用同一個模型（在訓練頁選「共用」只訓練一次）。</p><div class="row"><input id="vmu" placeholder="留空使用此工站訓練頁模型；也可貼 Teachable Machine 網址" style="flex:1;min-width:220px"><button id="vml">載入</button><button id="vmc" class="ghost">清除網址</button></div><div class="row" style="margin-top:8px"><label class="mut">不良判定門檻 <select id="vth">${[.6, .7, .8, .9].map(v => `<option value="${v}" ${(S.vth || .7) == v ? "selected" : ""}>${v * 100}%</option>`).join("")}</select></label><label class="mut">完成穩定秒數 <select id="vend">${[1.5, 3, 5, 8].map(v => `<option value="${v}" ${(S.vend || 1.5) == v ? "selected" : ""}>${v} 秒</option>`).join("")}</select></label><input id="vau" type="checkbox" style="display:none"></div><p id="vsm" class="mut" style="margin:8px 0 0"></p></details></div>`;
+      <div class="card"><div class="row" style="justify-content:space-between"><b>AI 模型與相機設定</b>${isGuest() ? "" : `<a class="btn ghost" style="padding:5px 10px;font-size:13px" href="#/train?group=${encodeURIComponent(T.g)}&round=${encodeURIComponent(T.r)}&station=${encodeURIComponent(T.st)}&camera=${T.dualRole}">訓練這支鏡頭的模型</a>`}</div><details id="vd"><summary>AI 模型與相機設定 <span id="vst" class="mut">載入中</span></summary><p class="mut">此角色可使用自己的模型網址。只需要「啟動」與「結束」兩類。A、B 兩支手機可共用同一個模型（在訓練頁選「共用」只訓練一次）。</p><div class="row"><input id="vmu" placeholder="留空使用此工站訓練頁模型；也可貼 Teachable Machine 網址" style="flex:1;min-width:220px"><button id="vml">載入</button><button id="vmc" class="ghost">清除網址</button></div><div class="row" style="margin-top:8px"><label class="mut">不良判定門檻 <select id="vth">${[.6, .7, .8, .9].map(v => `<option value="${v}" ${(S.vth || .7) == v ? "selected" : ""}>${v * 100}%</option>`).join("")}</select></label><label class="mut">完成穩定秒數 <select id="vend">${[1.5, 3, 5, 8].map(v => `<option value="${v}" ${(S.vend || 1.5) == v ? "selected" : ""}>${v} 秒</option>`).join("")}</select></label><input id="vau" type="checkbox" style="display:none"></div><p id="vsm" class="mut" style="margin:8px 0 0"></p></details></div>`;
+      bindGuestBanner($("#app"), () => dualCameraView(q), backHref);
       camBind(async () => { await vCam(0); await vCam(1) });
       $("#dualCamStart").onclick = async () => {
         await vCam(1); if (!V.s) return;
