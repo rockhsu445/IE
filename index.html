@@ -576,6 +576,15 @@
       display: none
     }
 
+    #vov {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      border-radius: 12px
+    }
+
     .vl {
       text-align: center;
       font-weight: 700;
@@ -2338,6 +2347,12 @@ td input[type=number]{width:76px}td input.nm{width:140px}
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:6px;border-radius:14px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{background:transparent;color:var(--mut);min-height:40px;padding:7px 14px;border-radius:10px;font-weight:700}.tabs button.on{background:var(--pri);color:#03211d}
 .sim-pane{display:none}.sim-pane.on{display:block}
+.info-bang{width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;font-size:13px;font-weight:800;border:1px solid var(--pri);background:transparent;color:var(--pri);line-height:1}
+.info-bang:hover,.info-bang.on{background:var(--pri);color:#03211d}
+.ai-info-box{display:none;margin-bottom:12px;padding:12px 14px;border:1px solid var(--pri);border-radius:12px;background:var(--bg);font-size:13.5px;line-height:1.6}
+.ai-info-box.on{display:block}
+.ai-info-box ul{margin:6px 0 0;padding-left:18px}
+.ai-info-box li{margin:4px 0}
 .sim-pr-grid{display:none;grid-template-columns:minmax(0,.92fr) minmax(0,1.25fr);gap:14px;align-items:start;margin-bottom:16px}
 .sim-pr-grid.on{display:grid}
 .sim-pr-grid>.card{margin-bottom:0;min-width:0;padding:16px}
@@ -2351,6 +2366,25 @@ td input[type=number]{width:76px}td input.nm{width:140px}
 .sim-pr-grid .kpis{grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;margin:10px 0}
 .sim-pr-grid .kpi{padding:8px 10px}.sim-pr-grid .kpi b{font-size:20px}.sim-pr-grid .kpi span{font-size:12px}
 @media(max-width:1120px){.sim-pr-grid{grid-template-columns:1fr}}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.opt-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.opt-card.best{border-color:var(--pri);background:var(--pri2)}
+.opt-card h3{margin:0;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.opt-badge{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:700;background:var(--pri);color:#fff;white-space:nowrap}
+.opt-badge.ok{background:var(--ok);color:#052e16}
+.opt-sec{margin-top:4px;padding:7px 9px;border-radius:8px;background:rgba(148,163,184,.08);border-left:3px solid var(--pri)}
+.opt-sec-h{font-size:13px;font-weight:800;color:var(--ink);margin:0 0 4px}
+.opt-imp{margin-top:5px;padding-top:4px;border-top:1px dashed var(--line);font-size:12px;color:var(--pri);line-height:1.45}
+.opt-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--ink)}
+.opt-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.opt-goal-item{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.opt-goal-item>span:first-of-type{min-width:86px}
+.opt-goal-item input[type=checkbox]{width:18px;height:18px;min-height:0;flex:0 0 auto}
+.opt-goal-item input[type=number]{width:76px;min-height:30px;padding:3px 6px;font-size:12.5px;flex:0 0 auto}
+.opt-goal-item .mut{font-size:12px}
+.opt-chk{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:8px;background:rgba(148,163,184,.08);font-size:12.5px}
+.opt-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--mut)}
+.opt-metrics b{color:var(--ink)}
 #fac{position:relative;height:300px;min-width:620px}#fac canvas{position:absolute;inset:0;width:100%;height:100%}
 .fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -2406,7 +2440,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
 
 <div class="card sim-pane" data-pane="fac">
   <input type="hidden" id="g" value="G01"><input type="hidden" id="r" value="1">
-  <h2><span>模擬工廠 <span class="mut" id="srcInfo">目前：7 站（改良後）</span></span><span class="row"><button id="simEditBtn" class="ghost" style="padding:5px 12px;min-height:36px;font-size:13px">調整站點與產線</button><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="aiOn"> AI 影像辨識</label><button id="play" class="ghost">⏸ 暫停</button><button id="rst" class="ghost">⟲ 重播</button><select id="spd" aria-label="播放速度"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="30">×30</option></select></span></h2>
+  <h2><span>模擬工廠 <span class="mut" id="srcInfo">目前：7 站（改良後）</span></span><span class="row"><button id="simEditBtn" class="ghost" style="padding:5px 12px;min-height:36px;font-size:13px">調整站點與產線</button><span style="display:inline-flex;gap:5px;align-items:center"><label class="mut" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="aiOn"> AI 影像辨識</label><button type="button" id="aiInfoBtn" class="info-bang" title="查看勾選 AI 影像辨識對數據的影響" aria-label="AI 影像辨識說明">!</button></span><button id="play" class="ghost">⏸ 暫停</button><button id="rst" class="ghost">⟲ 重播</button><select id="spd" aria-label="播放速度"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="30">×30</option></select></span></h2>
+  <div id="aiInfoBox" class="ai-info-box" role="region" aria-label="AI 影像辨識數據影響說明"></div>
   <div id="simEditPanel" style="display:none;margin-bottom:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)">
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <b>調整工作站順序與連線</b>
@@ -2463,6 +2498,29 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
 </div>
 </div>
 
+<div class="card sim-pane" data-pane="fac">
+  <h2>
+    <span>產線調整建議</span>
+    <span class="row" style="gap:8px">
+      <label class="mut" style="font-size:13px;font-weight:500">可增派人力
+        <input id="optAdd" type="number" min="0" max="50" step="1" value="1" placeholder="不限" style="width:64px;min-height:34px;padding:4px 6px;font-size:13px"> 人
+      </label>
+      <label class="mut" style="font-size:13px;font-weight:500"><input type="checkbox" id="optBuf" checked> 同時建議半成品擺放與緩衝</label>
+      <button id="optRun" style="padding:6px 14px;min-height:36px;font-size:13px">分析最佳調整方案</button>
+      <button id="optUndo" class="ghost" style="padding:5px 12px;min-height:36px;font-size:13px" disabled>↺ 回復調整前</button>
+    </span>
+  </h2>
+  <div class="opt-goals" id="optGoals">
+    <label class="opt-goal-item"><input type="checkbox" data-gk="th"><span>產出率 ≥</span><input type="number" step="any" min="0" data-gv="th"><span class="mut" data-gh="th">套/時</span></label>
+    <label class="opt-goal-item"><input type="checkbox" data-gk="util"><span>全線稼動率 ≥</span><input type="number" step="any" min="0" max="100" data-gv="util"><span class="mut" data-gh="util">%</span></label>
+    <label class="opt-goal-item"><input type="checkbox" data-gk="ft"><span>Cycle Time ≤</span><input type="number" step="any" min="0" data-gv="ft"><span class="mut" data-gh="ft">秒</span></label>
+    <label class="opt-goal-item"><input type="checkbox" data-gk="span"><span>總完工時間 ≤</span><input type="number" step="any" min="0" data-gv="span"><span class="mut" data-gh="span">秒</span></label>
+    <label class="opt-goal-item"><input type="checkbox" data-gk="wip"><span>平均 WIP ≤</span><input type="number" step="any" min="0" data-gv="wip"><span class="mut" data-gh="wip">套</span></label>
+    <label class="opt-goal-item"><input type="checkbox" data-gk="scrap"><span>報廢不良率 ≤</span><input type="number" step="any" min="0" max="100" data-gv="scrap"><span class="mut" data-gh="scrap">%</span></label>
+  </div>
+  <div id="optOut"></div>
+</div>
+
 <div class="card sim-pane" data-pane="pd">
   <h2>預測資料產生</h2>
   <div class="row">
@@ -2510,7 +2568,6 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px 28px}
   <h2>AI 影像辨識與碳排比較</h2>
   <div class="row">
     <label class="mut">即時檢出率 <input id="aD" type="number" min="0" max="100"> %</label>
-    <label class="mut">提示後失誤下降 <input id="aP" type="number" min="0" max="100"> %</label>
     <label class="mut">當站重工耗時 <input id="aR" type="number" min="0" max="300"> % CT</label>
     <label class="mut">人工終檢檢出率 <input id="qD" type="number" min="0" max="100"> %</label>
     <label class="mut">推估年產量 <input id="yr" type="number" min="0" step="1000"> 套</label>
@@ -2535,7 +2592,9 @@ function sampleT(r,m,cv){if(!(cv>0))return m;const k=1/(cv*cv);return m*gamma(r,
 function learnF(st,n){if(!st.newbie)return 1;const b=Math.log2(Math.min(1,Math.max(.5,st.lr||1)));return Math.max(1,(st.f0||1)*Math.pow(n,b))}
 
 function simulate(cfg){
-  const S=cfg.stations,E=cfg.edges,n=S.length,r=mkRng(cfg.seed||1);
+  const S=cfg.stations,E=cfg.edges,n=S.length,seed0=cfg.seed||1,r=mkRng(seed0);
+  const rt=S.map((_,i)=>mkRng(((seed0*2654435761+i*1013904223)>>>0)||1));
+  const rq=S.map((_,i)=>mkRng(((seed0*2246822519+i*3266489917+97)>>>0)||1));
   const H=cfg.horizon>0?cfg.horizon:Infinity,N=cfg.N>0?cfg.N:Infinity;
   const ai=cfg.ai||{on:false},qcD=cfg.qcDetect??0.8,chairC=cfg.chairCarbon||0,partScrap=cfg.partScrap??0.3;
   const ins=S.map(()=>[]),out=S.map(()=>null);
@@ -2570,10 +2629,10 @@ function simulate(cfg){
           else{const u=e.blk.shift();p=u.it;if(mv)mv.push({t,e:e.i,def:p.def,direct:1});u.it=null;st[e.from].blk+=t-u.since;u.s='idle';up.push(e.from)}
           it.w+=p.w;it.ws+=p.ws;it.def=it.def||p.def}
         x.done++;v.s='busy';v.since=t;v.seg=t;v.rw=false;v.it=it;v.chk=false;
-        push({t:t+sampleT(r,s.ct,s.cv)*learnF(s,x.done),i,v});
+        push({t:t+sampleT(rt[i],s.ct,s.cv)*learnF(s,x.done),i,v});
         up.forEach(u=>typeof u==='number'?tryStart(u):unblock(u));continue}
       x.done++;v.s='busy';v.since=t;v.seg=t;v.rw=false;v.it=it;v.chk=false;
-      push({t:t+sampleT(r,s.ct,s.cv)*learnF(s,x.done),i,v});
+      push({t:t+sampleT(rt[i],s.ct,s.cv)*learnF(s,x.done),i,v});
     }
   }
   function unblock(e){
@@ -2583,15 +2642,18 @@ function simulate(cfg){
     const s=S[i],x=st[i];
     if(svc)svc.push({i,k:v.k,t0:v.seg,t1:t,rw:v.rw,def:!!v.it.def});
     if(!v.chk){
-      v.chk=true;const pe=(s.p||0)*(ai.on?1-(ai.prevent||0):1);
-      if(r()<pe){x.err++;
-        if(ai.on&&r()<(ai.detect??.9)){x.rw++;cRw+=cfg.stLoss?(cfg.stLoss[i]||0):cS*partScrap;v.seg=t;v.rw=true;push({t:t+sampleT(r,s.ct,s.cv)*(ai.rework??.5),i,v});return}
-        v.it.def=true}
+      v.chk=true;const pe=s.p||0;
+      const uErr=rq[i](),uDet=rq[i]();
+      if(uErr<pe){x.err++;
+        if(ai.on&&uDet<(ai.detect??.9)){x.rw++;cRw+=cfg.stLoss?(cfg.stLoss[i]||0):cS*partScrap;v.seg=t;v.rw=true;push({t:t+sampleT(rt[i],s.ct,s.cv)*(ai.rework??.5),i,v});return}
+        x.busy+=t-v.since;const sw=v.it.w||1;wip-=sw;scrap+=sw;cScrap+=chairC*sw;lastExit=Math.max(lastExit,t);
+        if(mv)mv.push({t,out:'scrap',i,local:1});
+        v.it=null;v.s='idle';if(good+esc<N)tryStart(i);return}
     }
     x.busy+=t-v.since;const it=v.it,e=out[i];
     if(!e){wip-=it.w;exitW+=it.w;ftSum+=it.w*t-it.ws;lastExit=t;
-      let kd='good';if(it.def){if(r()<qcD){scrap++;cScrap+=chairC;kd='scrap'}else{esc++;kd='esc'}}else{good++;goodFT+=it.w*t-it.ws;goodW+=it.w}if(mv)mv.push({t,out:kd,i})
-      v.it=null;v.s='idle';tryStart(i);return}
+      let kd='good';if(it.def){if(r()<qcD){scrap+=it.w;cScrap+=chairC*it.w;kd='scrap'}else{esc+=it.w;kd='esc'}}else{good++;goodFT+=it.w*t-it.ws;goodW+=it.w}if(mv)mv.push({t,out:kd,i})
+      v.it=null;v.s='idle';if(good+esc<N)tryStart(i);return}
     if(e.q.length<e.cap){lvl(e,it);v.it=null;v.s='idle';tryStart(e.to);tryStart(i)}
     else{v.s='blocked';v.since=t;e.blk.push(v);if(e.cap===0)tryStart(e.to)}
   }
@@ -2599,6 +2661,7 @@ function simulate(cfg){
   order.forEach(i=>tryStart(i));snap();
   let evs=0;
   while(heap.length){
+    if(good+esc>=N)break;
     const ev=pop();if(ev.t>H)break;adv(ev.t);finish(ev.i,ev.v);evs++;
     if(rec&&(!rec.length||rec[rec.length-1].t!==t||rec.length<200000))snap();
     if(evs>2e6)break;
@@ -2645,7 +2708,7 @@ const f1=(x,d=1)=>x==null||!isFinite(x)?"--":(+x).toFixed(d),pct=x=>f1(x*100,0)+
 const mmss=s=>{s=Math.max(0,Math.round(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
 const st=(name,ct,o={})=>({name,ct,cv:.25,servers:1,p:.02,newbie:false,f0:2,lr:.85,...o});
 const chain=(n,cap,init=[])=>Array.from({length:n-1},(_,i)=>({from:i,to:i+1,cap,init:init[i]||0}));
-const BASE={H:0,N:0,R:30,seed:1,ai:{detect:.9,prevent:.3,rework:.5},qcDetect:.8,chairCarbon:3,partScrap:.3,year:10000};
+const BASE={H:0,N:0,R:30,seed:1,ai:{detect:.9,rework:.5},qcDetect:.8,chairCarbon:3,partScrap:.3,year:10000};
 const PRESET_FLOW={
   9:{label:"9 站（改良前）",n:Array.from({length:9},(_,i)=>`工站 ${i+1}`),nx:i=>i<8?`ST0${i+2}`:"",ct:[51.7,45.5,47.3,50.7,59.7,64.0,40.0,54.4,40.7]},
   7:{label:"7 站（改良後）",n:["椅腳組裝 ASM1","椅腳組裝 ASM2","椅腳組裝 ASM3","椅腳組裝 ASM4","椅架合併 ASM5","裝椅桿等零件","品檢・組成成品・包裝"],nx:i=>i<4?"ST05":i==4?"ST06":i==5?"ST07":"",ct:[70,70,70,70,45,55,60]}
@@ -2725,7 +2788,7 @@ function render(){
   }).join("");
   $("#aiOn").checked=!!M.aiOn;
   $("#H").value=M.H;$("#N").value=M.N;$("#R").value=M.R;$("#seed").value=M.seed;
-  $("#aD").value=M.ai.detect*100;$("#aP").value=M.ai.prevent*100;$("#aR").value=M.ai.rework*100;$("#qD").value=M.qcDetect*100;$("#yr").value=M.year;
+  $("#aD").value=M.ai.detect*100;$("#aR").value=M.ai.rework*100;$("#qD").value=M.qcDetect*100;$("#yr").value=M.year;
   bomRender();
   $("#swE").innerHTML=M.edges.map((e,i)=>`<option value="${i}">${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}</option>`).join("");
   $("#swE").value=Math.min(M.sweep??0,M.edges.length-1);
@@ -2737,14 +2800,36 @@ const cfg=(o={})=>({stations:M.stations,edges:M.edges,horizon:M.H*60,N:M.N,seed:
 function sync(){document.querySelectorAll("[data-k]").forEach(el=>{if(el===document.activeElement)return;const o=el.dataset.s!=null?M.stations[+el.dataset.s]:el.dataset.e!=null?M.edges[+el.dataset.e]:null;if(!o)return;const k=el.dataset.k;
   if(el.type==="checkbox")el.checked=!!o[k];else if(k!=="name")el.value=el.dataset.x?+(o[k]*+el.dataset.x).toFixed(2):o[k]})}
 $("#aiOn").onchange=e=>{M.aiOn=e.target.checked;rerun()};
+function renderAiInfo(){
+  const box=$("#aiInfoBox");if(!box)return;
+  const det=Math.round((M.ai.detect??.9)*100),rwk=Math.round((M.ai.rework??.5)*100);
+  const missPct=100-det;
+  const allZero=M.stations.every(s=>!(s.p>0));
+  box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="color:var(--pri)">勾選「AI 影像辨識」後對產線數據的影響</b><button type="button" id="aiInfoClose" class="ghost" style="padding:2px 8px;min-height:28px;font-size:12px">✕</button></div>
+  <ul>
+    <li><b>報廢不良率下降、良品產出上升</b>：出錯件有 <b>${det}%</b> 會在當站被 AI 攔截重工修成良品，僅漏檢的 <b>${missPct}%</b> 會報廢。</li>
+    <li><b>稼動率與平均 Cycle Time 略增</b>：被攔截的件會留在當站多花 <b>+${rwk}% CT</b> 重做。</li>
+    <li><b>不良造成碳排降低</b>：由報廢整張椅子碳足跡改為僅損失該站無法重用的局部零件碳排。</li>
+  </ul>
+  ${allZero?'<div class="mut" style="margin-top:6px;color:var(--warn)">⚠ 目前所有工站「錯誤率（%）」都是 0%，不會發生出錯事件，因此勾選前後數據會完全相同；可到下方「詳細參數」調高錯誤率（例如 5%～15%）觀察差異。</div>':""}`;
+  const cBtn=$("#aiInfoClose");if(cBtn)cBtn.onclick=()=>{box.classList.remove("on");$("#aiInfoBtn")?.classList.remove("on");simSendHeight()};
+}
+if($("#aiInfoBtn"))$("#aiInfoBtn").onclick=()=>{
+  const box=$("#aiInfoBox"),btn=$("#aiInfoBtn");if(!box)return;
+  const open=!box.classList.contains("on");
+  if(open)renderAiInfo();
+  box.classList.toggle("on",open);
+  if(btn)btn.classList.toggle("on",open);
+  requestAnimationFrame(simSendHeight);
+};
 let rt;const rerun=()=>{clearTimeout(rt);rt=setTimeout(run,250)};
 document.addEventListener("change",e=>{const t=e.target,k=t.dataset.k;if(!k)return;
   const o=t.dataset.s!=null?M.stations[+t.dataset.s]:t.dataset.e!=null?M.edges[+t.dataset.e]:null;if(!o)return;
   if(t.type==="checkbox")o[k]=t.checked;else if(k==="name"){o[k]=t.value.trim()||o[k];$("#swE").options[0]&&render();return}
-  else{let v=+t.value;if(!isFinite(v))return;if(t.dataset.x)v/=+t.dataset.x;if(k==="servers"||k==="cap"||k==="init")v=Math.max(0,Math.round(v));o[k]=v}
+  else{let v=+t.value;if(!isFinite(v))return;if(t.dataset.x)v/=+t.dataset.x;if(k==="servers")v=Math.max(1,Math.round(v));else if(k==="cap"||k==="init")v=Math.max(0,Math.round(v));else if(k==="p")v=Math.max(0,Math.min(1,v));else if(k==="ct")v=Math.max(0.1,v);else if(k==="cv")v=Math.max(0,v);o[k]=v}
   rerun()});
 [["#H","H"],["#N","N"],["#R","R"],["#seed","seed"]].forEach(([id,k])=>$(id).onchange=e=>{M[k]=Math.max(k==="R"||k==="seed"?1:0,+e.target.value||0);rerun()});
-[["#aD","detect",100],["#aP","prevent",100],["#aR","rework",100]].forEach(([id,k,x])=>$(id).onchange=e=>{M.ai[k]=Math.max(0,+e.target.value||0)/x;rerun()});
+[["#aD","detect",100],["#aR","rework",100]].forEach(([id,k,x])=>$(id).onchange=e=>{M.ai[k]=Math.max(0,+e.target.value||0)/x;rerun()});
 [["#qD","qcDetect",100],["#yr","year",1]].forEach(([id,k,x])=>$(id).onchange=e=>{M[k]=Math.max(0,+e.target.value||0)/x;rerun()});
 
 // ---------- 主模擬 ----------
@@ -2758,14 +2843,447 @@ function run(){
   const s=rep.stations,blk=s.map((x,i)=>[x.blocked,i]).sort((a,b)=>b[0]-a[0])[0],stv=s.map((x,i)=>[x.starved,i]).filter(([,i])=>i>bi).sort((a,b)=>b[0]-a[0])[0];
   const wipIn=i=>rep.edges.filter(e=>e.to===i).reduce((a,e)=>({avg:a.avg+e.avg,max:Math.max(a.max,e.max)}),{avg:0,max:0});
   const bw=wipIn(bi);
-  vd+=`<div class="banner bad">瓶頸：${esc(M.stations[bi].name)}，作業中比例 ${pct(s[bi].busy)}，瓶頸前平均堆積半成品 ${f1(bw.avg,1)} 個（最多 ${bw.max} 個），全線平均在製品 ${f1(rep.wipAvg,2)} 套。${blk&&blk[0]>.15?` 上游 ${esc(M.stations[blk[1]].name)} 有 ${pct(blk[0])} 的時間做好卻放不下（阻塞）。`:""}${stv&&stv[0]>.15?` 下游 ${esc(M.stations[stv[1]].name)} 有 ${pct(stv[0])} 的時間在等料。`:""}</div>`;
+  const totSrv=M.stations.reduce((a,st)=>a+Math.max(1,st.servers||1),0);
+  const avgUtil=totSrv>0?s.reduce((a,x,i)=>a+x.busy*Math.max(1,M.stations[i].servers||1),0)/totSrv:0;
+  vd+=`<div class="banner bad">瓶頸：${esc(M.stations[bi].name)}，稼動率 ${pct(s[bi].busy)}，瓶頸前平均堆積半成品 ${f1(bw.avg,1)} 個（最多 ${bw.max} 個），全線平均在製品 ${f1(rep.wipAvg,2)} 套。${blk&&blk[0]>.15?` 上游 ${esc(M.stations[blk[1]].name)} 有 ${pct(blk[0])} 的時間做好卻放不下（阻塞）。`:""}${stv&&stv[0]>.15?` 下游 ${esc(M.stations[stv[1]].name)} 有 ${pct(stv[0])} 的時間在等料。`:""}</div>`;
   $("#verdict").innerHTML=vd;
-  $("#kpis").innerHTML=k(f1(rep.good,1)+" 套","良品產出（平均）")+k(f1(rep.goodTH*3600,1),"產出率（套/小時）")+k(f1(rep.wipAvg,2)+" 套","平均在製品 WIP（套）")+k(mmss(rep.ft),"平均 Cycle Time（分:秒）")
-   +k(f1(rep.scrap,1)+" 張","報廢不良（張）",rep.scrap>0?"bad":"")+k(f1(rep.carbon,2)+" kg","不良造成碳排（kgCO₂e）");
-  $("#res").innerHTML=`<tr><th>工站<th style="text-align:left">時間分配<th>作業<th>阻塞<th>飢餓<th>站前WIP<th>最多<th>錯誤</tr>`+s.map((x,i)=>{const w=wipIn(i);return `<tr><td>${esc(M.stations[i].name)}${i===bi?'<span class="tag">瓶頸</span>':""}<td style="text-align:left"><div class="sb" title="作業 ${pct(x.busy)}・阻塞 ${pct(x.blocked)}・飢餓 ${pct(x.starved)}"><i style="width:${x.busy*100}%;background:var(--pri)"></i><i style="width:${x.blocked*100}%;background:var(--bad)"></i><i style="width:${x.starved*100}%;background:var(--warn)"></i></div><td>${pct(x.busy)}<td>${pct(x.blocked)}<td>${pct(x.starved)}<td>${f1(w.avg,1)} 個<td>${w.max}<td>${f1(x.err,1)}</tr>`}).join("")
-   +`<tr><th>緩衝（半成品區）<th style="text-align:left">平均存量<th>最多<th colspan=5></tr>`+rep.edges.map(e=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td style="text-align:left">${f1(e.avg,2)} 個<td>${e.max}<td colspan=5></tr>`).join("");
-  aiRun();sync();startAnim();out();
+  const scrapRate=rep.out>0?(rep.scrap/rep.out*100):0;
+  $("#kpis").innerHTML=k(f1(rep.good,1)+" 套","良品產出（平均）")+k(f1(rep.goodTH*3600,1),"產出率（套/小時）")+k(pct(avgUtil),"全線平均稼動率（%）")+k(f1(rep.wipAvg,2)+" 套","平均在製品 WIP（套）")+k(mmss(rep.ft),"平均 Cycle Time（分:秒）")
+   +k(f1(scrapRate,1)+"%","報廢不良率（約 "+f1(rep.scrap,1)+" 張）",rep.scrap>0?"bad":"")+k(f1(rep.carbon,2)+" kg","不良造成碳排（kgCO₂e）");
+  $("#res").innerHTML=`<tr><th>工站<th style="text-align:left">時間分配<th>稼動率(%)<th>阻塞(%)<th>飢餓(%)<th>站前WIP(個)<th>最多堆積(個)<th>錯誤(件)</tr>`+s.map((x,i)=>{const w=wipIn(i);return `<tr><td>${esc(M.stations[i].name)}${i===bi?'<span class="tag">瓶頸</span>':""}<td style="text-align:left"><div class="sb" title="稼動率 ${pct(x.busy)}・阻塞 ${pct(x.blocked)}・飢餓 ${pct(x.starved)}"><i style="width:${x.busy*100}%;background:var(--pri)"></i><i style="width:${x.blocked*100}%;background:var(--bad)"></i><i style="width:${x.starved*100}%;background:var(--warn)"></i></div><td>${pct(x.busy)}<td>${pct(x.blocked)}<td>${pct(x.starved)}<td>${f1(w.avg,1)} 個<td>${w.max} 個<td>${f1(x.err,1)} 件</tr>`}).join("")
+   +`<tr><th>緩衝（半成品區）<th style="text-align:left">平均存量(個)<th>最多存量(個)<th colspan=5></tr>`+rep.edges.map(e=>`<tr><td>${esc(M.stations[e.from].name)} → ${esc(M.stations[e.to].name)}<td style="text-align:left">${f1(e.avg,2)} 個<td>${e.max} 個<td colspan=5></tr>`).join("");
+  aiRun();sync();startAnim();out();goalSyncUnit();
 }
+
+// ---------- 產線調整建議（產能最大化） ----------
+let optSnap=null,optPlans=[];
+function optClone(){return JSON.parse(JSON.stringify({stations:M.stations,edges:M.edges,ai:M.ai,aiOn:!!M.aiOn}))}
+function optApplyPlan(p){
+  if(!optSnap){optSnap=optClone();if($("#optUndo"))$("#optUndo").disabled=false}
+  M.stations=JSON.parse(JSON.stringify(p.stations));
+  M.edges=JSON.parse(JSON.stringify(p.edges));
+  if(p.ai){M.ai=JSON.parse(JSON.stringify(p.ai));M.aiOn=!!p.ai.on}
+  if($("#aiOn"))$("#aiOn").checked=!!M.aiOn;
+  render();
+  requestAnimationFrame(simSendHeight);
+}
+if($("#optUndo"))$("#optUndo").onclick=()=>{
+  if(!optSnap)return;
+  M.stations=JSON.parse(JSON.stringify(optSnap.stations));
+  M.edges=JSON.parse(JSON.stringify(optSnap.edges));
+  M.ai=JSON.parse(JSON.stringify(optSnap.ai));
+  M.aiOn=!!optSnap.aiOn;
+  if($("#aiOn"))$("#aiOn").checked=!!M.aiOn;
+  optSnap=null;$("#optUndo").disabled=true;
+  render();
+  requestAnimationFrame(simSendHeight);
+};
+const GOAL_META={
+  th:{name:"產出率",unit:"套/時",dir:1,get:(r)=>r.goodTH*3600,fmt:v=>f1(v,1)+" 套/時"},
+  util:{name:"全線稼動率",unit:"%",dir:1,get:(r,ss)=>resUtil(r,ss)*100,fmt:v=>f1(v,1)+"%"},
+  ft:{name:"Cycle Time",unit:"秒",dir:-1,get:(r)=>r.ft,fmt:v=>f1(v,1)+" 秒"},
+  span:{name:"總完工時間",unit:"秒",dir:-1,get:(r)=>r.lastExit,fmt:v=>f1(v,0)+" 秒"},
+  wip:{name:"平均 WIP",unit:"套",dir:-1,get:(r)=>r.wipAvg,fmt:v=>f1(v,2)+" 套"},
+  scrap:{name:"報廢不良率",unit:"%",dir:-1,get:(r)=>r.out>0?(r.scrap/r.out)*100:0,fmt:v=>f1(v,1)+"%"}
+};
+function resUtil(r,ss){const ts=ss.reduce((a,s)=>a+Math.max(1,s.servers||1),0);return ts>0?r.stations.reduce((a,x,i)=>a+x.busy*Math.max(1,ss[i].servers||1),0)/ts:0}
+function goalSyncUnit(){
+  const wrap=$("#optGoals");if(!wrap||!rep)return;
+  Object.entries(GOAL_META).forEach(([k,gm])=>{
+    const cur=gm.get(rep,M.stations),h=wrap.querySelector(`[data-gh="${k}"]`),inp=wrap.querySelector(`[data-gv="${k}"]`);
+    const dec=k==="wip"||k==="scrap"?1:0;
+    if(h)h.textContent=gm.unit;
+    if(inp)inp.placeholder=`目前 ${f1(cur,dec)}`;
+  });
+}
+if($("#optGoals")){
+  $("#optGoals").addEventListener("input",e=>{
+    const k=e.target?.dataset?.gv;if(!k)return;
+    const cb=$("#optGoals").querySelector(`[data-gk="${k}"]`);
+    if(cb)cb.checked=e.target.value.trim()!=="";
+  });
+}
+if($("#optRun"))$("#optRun").onclick=()=>{
+  const btn=$("#optRun"),outEl=$("#optOut"),wrap=$("#optGoals");
+  const goals=[];
+  if(wrap){
+    for(const [k,gm] of Object.entries(GOAL_META)){
+      const cb=wrap.querySelector(`[data-gk="${k}"]`),inp=wrap.querySelector(`[data-gv="${k}"]`);
+      if(cb&&cb.checked){
+        const raw=(inp?.value||"").trim(),val=+raw;
+        if(!raw||!isFinite(val)||val<0){toast(`請輸入「${gm.name}」的預期目標數值，或取消勾選`);inp?.focus();return}
+        goals.push({k,gm,target:val});
+      }
+    }
+  }
+  btn.disabled=true;
+  outEl.innerHTML=goals.length?`<p class="mut">正在依勾選的 ${goals.length} 項預期目標模擬反推最佳調整方案…</p>`:'<p class="mut">未指定目標，由 AI 自動模擬多種產線組合尋找產能最大化方案…</p>';
+  setTimeout(()=>{try{
+    const rawAdd=($("#optAdd").value||"").trim(),hasAddLim=rawAdd!=="";
+    const addN=hasAddLim?Math.max(0,Math.min(50,Math.round(+rawAdd||0))):0,useBuf=!!$("#optBuf").checked;
+    if(hasAddLim)$("#optAdd").value=addN;
+    const Rs=Math.max(10,Math.min(M.R,24));
+    const baseR=replicate(cfg(),Rs),baseTH=baseR.goodTH*3600,baseUtil=resUtil(baseR,M.stations);
+    const n=M.stations.length,totalSrv=M.stations.reduce((a,s)=>a+Math.max(1,s.servers||1),0);
+    const effCT=ss=>ss.map(s=>s.ct/Math.max(1,s.servers||1));
+    const curEff=effCT(M.stations),maxEff=Math.max(...curEff),sumEff=curEff.reduce((a,b)=>a+b,0);
+    const lbe=maxEff>0?sumEff/(n*maxEff):1,bi=curEff.indexOf(maxEff);
+    const hitG=(g,v)=>g.gm.dir>0?v>=g.target-1e-6:v<=g.target+1e-6;
+    const diffSrvSecs=ss=>{
+      const it=[];ss.forEach((s,i)=>{const o=Math.max(1,M.stations[i].servers||1),d=s.servers-o;if(d!==0)it.push(`${s.name}：${o} → ${s.servers} 人（${d>0?"+"+d:d} 人）`)});
+      return it.length?[{head:"增派／調整人力",items:it}]:[];
+    };
+    const diffEdgeSecs=ed=>{
+      const ci=[],cc=[];ed.forEach((e,i)=>{const o=M.edges[i],up=M.stations[e.from].name,dn=M.stations[e.to].name;
+        if(e.init!==o.init)ci.push(`${up} → ${dn}：預置 ${o.init} → ${e.init} 個`);
+        if(e.cap!==o.cap)cc.push(`${up} → ${dn}：上限 ${o.cap} → ${e.cap} 個`)});
+      const out=[];if(ci.length)out.push({head:"預置半成品擺放",items:ci});if(cc.length)out.push({head:"緩衝上限調整",items:cc});return out;
+    };
+    // 偵測平行匯流群組（多站同時匯入同一工站，例如 ST01~ST04 → ST05）
+    const byToIdx=new Map();
+    M.edges.forEach(e=>{if(!byToIdx.has(e.to))byToIdx.set(e.to,[]);byToIdx.get(e.to).push(e.from)});
+    const mergeGroups=[...byToIdx.values()].filter(g=>g.length>1);
+    const effCTOne=(s,aiOn)=>{const rw=aiOn?(s.p||0)*(M.ai.detect??.9)*(M.ai.rework??.5):0;return s.ct*(1+rw)/Math.max(1,s.servers||1)};
+    const fastR=Math.max(6,Math.min(10,Rs));
+    const simEval=(ss,ed,aiCfg,rCnt=Rs)=>{
+      const ac=aiCfg||{...M.ai,on:!!M.aiOn};
+      const r=replicate(cfg({stations:ss,edges:ed,ai:ac}),rCnt);
+      return{r,ac,th:r.goodTH*3600,putil:resUtil(r,ss)};
+    };
+    const scoreEv=(ev,ss)=>{
+      if(!goals.length)return{hitN:0,miss:0,th:ev.th,ft:ev.r.ft};
+      let hitN=0,miss=0;
+      goals.forEach(g=>{const nv=g.gm.get(ev.r,ss);if(hitG(g,nv))hitN++;else{const d=Math.max(Math.abs(g.target),Math.abs(g.gm.get(baseR,M.stations)),1);miss+=Math.abs(nv-g.target)/d}});
+      return{hitN,miss,th:ev.th,ft:ev.r.ft};
+    };
+    const betterScore=(a,b)=>a.hitN!==b.hitN?a.hitN>b.hitN:Math.abs(a.miss-b.miss)>1e-4?a.miss<b.miss:Math.abs(a.th-b.th)>0.05?a.th>b.th:a.ft<b.ft;
+    const buildEdges=(ss,ed,refRes,withInit,scale=1)=>{
+      const outE=ed.map(e=>({...e}));
+      if(!useBuf&&!withInit)return outE;
+      const maxInit=Math.max(2,Math.min(12,Math.floor((M.N>0?M.N:30)*0.4)));
+      const Hs=M.H*60||refRes.lastExit||600;
+      outE.forEach((e,i)=>{
+        const up=ss[e.from],dn=ss[e.to],ru=(up.servers||1)/up.ct,rd=(dn.servers||1)/dn.ct;
+        const upBlk=refRes.stations[e.from].blocked,dnStv=refRes.stations[e.to].starved;
+        const eMax=refRes.edges[i]?.max||0;
+        let nCap=e.cap,nInit=e.init;
+        if(useBuf&&(upBlk>.04||eMax>=e.cap))nCap=Math.max(e.cap,Math.min(12,Math.max(6,e.cap+3)));
+        if(withInit&&scale>0&&(rd>ru*1.05||dnStv>.06)){
+          const est=rd>ru?Math.round(Hs*(rd-ru)*0.4*scale):Math.ceil(dnStv*6*scale);
+          const want=Math.max(1,Math.min(maxInit,est||1));
+          if(want>nInit){nInit=want;nCap=Math.max(nCap,nInit+2)}
+        }
+        e.cap=nCap;e.init=nInit;
+      });
+      // 平行匯流站同步各支線預置數量，避免單一支線偏少拖慢匯流站
+      if(withInit&&scale>0){
+        const byTo=new Map();
+        outE.forEach(e=>{if(!byTo.has(e.to))byTo.set(e.to,[]);byTo.get(e.to).push(e)});
+        byTo.forEach(list=>{
+          if(list.length<=1)return;
+          const mxI=Math.max(...list.map(e=>e.init));
+          if(mxI>0)list.forEach(e=>{if(e.init<mxI){e.init=mxI;e.cap=Math.max(e.cap,mxI+2)}});
+        });
+      }
+      return outE;
+    };
+    // 依新配置 ss 實測瓶頸與等料狀態，比較不同預置尺度挑出真正最佳緩衝設定
+    const tuneEdges=(ss,ed,aiCfg,withInit=useBuf)=>{
+      if(!useBuf&&!withInit)return{edges:ed.map(e=>({...e})),secs:[]};
+      const refRes=ss.every((s,i)=>s.servers===M.stations[i].servers)?baseR:simEval(ss,ed,aiCfg,fastR).r;
+      const scales=withInit?[0.5,1.0]:[0];
+      let bestE=buildEdges(ss,ed,refRes,withInit,scales[scales.length-1]),bestS=null;
+      if(scales.length>1){
+        for(const sc of scales){
+          const candE=buildEdges(ss,ed,refRes,withInit,sc);
+          const s=scoreEv(simEval(ss,candE,aiCfg,fastR),ss);
+          if(!bestS||betterScore(s,bestS)){bestS=s;bestE=candE}
+        }
+      }
+      return{edges:bestE,secs:diffEdgeSecs(bestE)};
+    };
+    const pickAddIdx=(ss,ed,aiCfg)=>{
+      const aiOn=aiCfg?!!aiCfg.on:!!M.aiOn;
+      let bestK=0,bestS=null,bestEff=-1;
+      for(let i=0;i<ss.length;i++){
+        const sc=ss.map((s,j)=>j===i?{...s,servers:s.servers+1}:s);
+        const s=scoreEv(simEval(sc,ed,aiCfg,fastR),sc);
+        const ef=effCTOne(ss[i],aiOn);
+        if(!bestS||betterScore(s,bestS)||(Math.abs(s.th-bestS.th)<=0.05&&s.hitN===bestS.hitN&&ef>bestEff)){bestS=s;bestEff=ef;bestK=i}
+      }
+      return bestK;
+    };
+    // 綜合比較 3 種人力分配策略（邊際實測貪婪、有效 CT 瓶頸平衡、平行群組同步突破），取實測分數最高者
+    const allocServers=(extra,aiCfg)=>{
+      const aiOn=aiCfg?!!aiCfg.on:!!M.aiOn;
+      const baseSS=M.stations.map(s=>({...s,servers:Math.max(1,s.servers||1)}));
+      if(extra<=0)return{stations:baseSS,secs:[]};
+      const ed0=buildEdges(baseSS,M.edges,baseR,useBuf,1);
+      const variants=[];
+      // 策略 A：逐步實測貪婪（適合單點串聯瓶頸與小人數）
+      {
+        const sA=baseSS.map(s=>({...s}));
+        for(let k=0;k<extra;k++)sA[pickAddIdx(sA,ed0,aiCfg)].servers++;
+        variants.push(sA);
+      }
+      // 策略 B：依有效 CT（含 AI 重工期望時間）平衡分配（適合人數足以同時突破平行匯流瓶頸）
+      {
+        const sB=baseSS.map(s=>({...s}));
+        for(let k=0;k<extra;k++){
+          let bi2=0,mx=-1;sB.forEach((s,i)=>{const v=effCTOne(s,aiOn);if(v>mx){mx=v;bi2=i}});
+          sB[bi2].servers++;
+        }
+        variants.push(sB);
+      }
+      // 策略 C：平行匯流群組整組加人（當剩餘人數 >= 群組站數，一次突破整組平行瓶頸）
+      for(const grp of mergeGroups){
+        if(extra>=grp.length){
+          const sC=baseSS.map(s=>({...s}));
+          grp.forEach(i=>sC[i].servers++);
+          for(let k=grp.length;k<extra;k++)sC[pickAddIdx(sC,ed0,aiCfg)].servers++;
+          variants.push(sC);
+        }
+      }
+      // 去重後實測比較，挑最佳人力分配
+      const seen=new Set();let bestSS=variants[0],bestS=null;
+      for(const ss of variants){
+        const sig=ss.map(s=>s.servers).join(",");if(seen.has(sig))continue;seen.add(sig);
+        const s=scoreEv(simEval(ss,ed0,aiCfg,fastR),ss);
+        if(!bestS||betterScore(s,bestS)){bestS=s;bestSS=ss}
+      }
+      return{stations:bestSS,secs:diffSrvSecs(bestSS)};
+    };
+    const cands=[],seenPlans=new Set();
+    const baseScrapRate=GOAL_META.scrap.get(baseR);
+    const fmtDelta=(v,upTxt="提升",dnTxt="下降")=>Math.abs(v)<0.002?"不變":`${v>0?upTxt:dnTxt} ${f1(Math.abs(v)*100,1)}%`;
+    const calcSecImpact=(head,ss,ed,ac,fullEv,onlyOne)=>{
+      const baseSS=M.stations.map(s=>({...s})),baseEd=M.edges.map(e=>({...e})),baseAi={...M.ai,on:!!M.aiOn};
+      let ev=fullEv;
+      if(!onlyOne){
+        if(head==="增派／調整人力"){ev=simEval(ss,baseEd,baseAi,fastR)}
+        else if(head==="預置半成品擺放"){const edI=baseEd.map((e,i)=>({...e,init:ed[i].init,cap:Math.max(e.cap,ed[i].init)}));ev=simEval(baseSS,edI,baseAi,fastR)}
+        else if(head==="緩衝上限調整"){const edC=baseEd.map((e,i)=>({...e,cap:ed[i].cap}));ev=simEval(baseSS,edC,baseAi,fastR)}
+        else if(head==="AI 影像辨識"){ev=simEval(baseSS,baseEd,ac,fastR)}
+      }
+      const dTH=baseTH>0?(ev.th/baseTH-1):0,dUtil=ev.putil-baseUtil,dFT=baseR.ft>0?(1-ev.r.ft/baseR.ft):0,dSpan=baseR.lastExit>0?(1-ev.r.lastExit/baseR.lastExit):0,dWip=baseR.wipAvg>0?(ev.r.wipAvg/baseR.wipAvg-1):0;
+      const sr=GOAL_META.scrap.get(ev.r),dSR=baseScrapRate>0?(1-sr/baseScrapRate):0;
+      const parts=[];
+      const addIf=(cond,txt)=>{if(cond)parts.push(txt)};
+      if(head==="增派／調整人力"){
+        addIf(Math.abs(dTH)>=0.003,`產出率 ${f1(baseTH,1)} → ${f1(ev.th,1)} 套/時（${fmtDelta(dTH,"提升","下降")}）`);
+        addIf(Math.abs(dSpan)>=0.003,`總完工時間 ${mmss(baseR.lastExit)} → ${mmss(ev.r.lastExit)}（${fmtDelta(dSpan,"縮短","延長")}）`);
+        addIf(Math.abs(dFT)>=0.003,`Cycle Time ${mmss(baseR.ft)} → ${mmss(ev.r.ft)}（${fmtDelta(dFT,"縮短","延長")}）`);
+        addIf(Math.abs(dUtil)>=0.003,`全線稼動率 ${f1(baseUtil*100,1)}% → ${f1(ev.putil*100,1)}%（${fmtDelta(dUtil,"提升","下降")}）`);
+        return parts.length?`對產線影響：${parts.join("、")}`:"對產線影響：單獨調整此項對產線指標無明顯變動（需搭配其他調整）";
+      }
+      if(head==="預置半成品擺放"){
+        addIf(Math.abs(dTH)>=0.003,`產出率 ${f1(baseTH,1)} → ${f1(ev.th,1)} 套/時（${fmtDelta(dTH,"提升","下降")}）`);
+        addIf(Math.abs(dSpan)>=0.003,`總完工時間 ${mmss(baseR.lastExit)} → ${mmss(ev.r.lastExit)}（${fmtDelta(dSpan,"縮短","延長")}）`);
+        addIf(Math.abs(dFT)>=0.003,`Cycle Time ${mmss(baseR.ft)} → ${mmss(ev.r.ft)}（${fmtDelta(dFT,"縮短","延長")}）`);
+        addIf(Math.abs(dWip)>=0.003,`平均 WIP ${f1(baseR.wipAvg,2)} → ${f1(ev.r.wipAvg,2)} 套（${fmtDelta(dWip,"增加","減少")}）`);
+        return parts.length?`對產線影響：${parts.join("、")}`:"";
+      }
+      if(head==="緩衝上限調整"){
+        addIf(Math.abs(dTH)>=0.003,`產出率 ${f1(baseTH,1)} → ${f1(ev.th,1)} 套/時（${fmtDelta(dTH,"提升","下降")}）`);
+        addIf(Math.abs(dSpan)>=0.003,`總完工時間 ${mmss(baseR.lastExit)} → ${mmss(ev.r.lastExit)}（${fmtDelta(dSpan,"縮短","延長")}）`);
+        addIf(Math.abs(dWip)>=0.003,`平均 WIP ${f1(baseR.wipAvg,2)} → ${f1(ev.r.wipAvg,2)} 套（${fmtDelta(dWip,"增加","減少")}）`);
+        return parts.length?`對產線影響：${parts.join("、")}`:"";
+      }
+      if(head==="AI 影像辨識"){
+        addIf(Math.abs(dSR)>=0.003&&baseScrapRate>0.05,`報廢不良率 ${f1(baseScrapRate,1)}% → ${f1(sr,1)}%（${fmtDelta(dSR,"降低","提高")}）`);
+        addIf(Math.abs(dTH)>=0.003,`良品產出率 ${f1(baseTH,1)} → ${f1(ev.th,1)} 套/時（${fmtDelta(dTH,"提升","下降")}）`);
+        addIf(Math.abs(dFT)>=0.003,`Cycle Time ${mmss(baseR.ft)} → ${mmss(ev.r.ft)}（${fmtDelta(dFT,"縮短","延長")}）`);
+        return parts.length?`對產線影響：${parts.join("、")}`:"";
+      }
+      return "";
+    };
+    const evalPlan=(title,desc,ss,ed,aiCfg,secs,ev0)=>{
+      if(!secs||!secs.length)return;
+      const ac=aiCfg||{...M.ai,on:!!M.aiOn};
+      const sig=ss.map(s=>s.servers).join(",")+"|"+ed.map(e=>`${e.init}/${e.cap}`).join(",")+"|"+(ac.on?Math.round((ac.detect??.9)*100):0);
+      if(seenPlans.has(sig))return;seenPlans.add(sig);
+      const ev=ev0||simEval(ss,ed,ac),r=ev.r,th=ev.th,putil=ev.putil;
+      const secsImp=secs.map(s=>({...s,impact:calcSecImpact(s.head,ss,ed,ac,ev,secs.length===1)}));
+      const gain=baseTH>0?(th/baseTH-1):(th>0?Infinity:0);
+      const utilDiff=putil-baseUtil;
+      const ftSave=baseR.ft>0?(1-r.ft/baseR.ft):0;
+      const spanSave=baseR.lastExit>0?(1-r.lastExit/baseR.lastExit):0;
+      const wipSave=baseR.wipAvg>0?(1-r.wipAvg/baseR.wipAvg):0;
+      const srNow=GOAL_META.scrap.get(r),scrapSave=baseScrapRate>0?(1-srNow/baseScrapRate):0;
+      const peff=effCT(ss),pmax=Math.max(...peff),plbe=pmax>0?peff.reduce((a,b)=>a+b,0)/(n*pmax):1;
+      let hitN=0,missSum=0,overSum=0;
+      const gRes=goals.map(g=>{
+        const bv=g.gm.get(baseR,M.stations),nv=g.gm.get(r,ss),ok=hitG(g,nv);
+        const denom=Math.max(Math.abs(g.target),Math.abs(bv),1);
+        if(ok){hitN++;overSum+=Math.abs(nv-g.target)/denom}
+        else missSum+=Math.abs(nv-g.target)/denom;
+        return{...g,bv,nv,ok};
+      });
+      const srvCost=ss.reduce((a,s,i)=>a+Math.abs(s.servers-Math.max(1,M.stations[i].servers||1)),0)*3;
+      const edgeCost=ed.reduce((a,e,i)=>a+Math.abs(e.init-M.edges[i].init)*0.5+(e.cap!==M.edges[i].cap?0.2:0),0);
+      const aiCost=(!!ac.on!==!!M.aiOn?2:0)+(ac.on&&Math.abs((ac.detect??.9)-(M.ai.detect??.9))>0.01?1:0);
+      cands.push({title,desc,stations:ss,edges:ed,ai:ev.ac,secs:secsImp,r,th,gain,putil,utilDiff,ftSave,spanSave,wipSave,scrapSave,plbe,gRes,hitN,missSum,overSum,cost:srvCost+edgeCost+aiCost});
+    };
+    const wantMap=Object.fromEntries(goals.map(g=>[g.k,g.target]));
+    const wantAny=goals.length>0;
+    const maxAdd=hasAddLim?addN:12;
+    if(wantAny){
+      // 指定目標模式：以「剛好達標／最貼近目標、改動幅度最小」為原則，不過度堆疊人數與預置
+      const allHitEv=(ev,ss)=>goals.every(g=>hitG(g,g.gm.get(ev.r,ss)));
+      const aiUse=wantMap.scrap!=null?{...M.ai,on:true}:null;
+      // A. 不增派人力：逐步微調預置半成品（由小到大），一達標就停止
+      if(useBuf&&wantMap.wip==null){
+        const baseSS=M.stations.map(s=>({...s}));
+        let pickE=null,pickEv=null;
+        for(const sc of [0.2,0.4,0.6,0.8,1.0]){
+          const ed=buildEdges(baseSS,M.edges,baseR,true,sc);
+          const ev=simEval(baseSS,ed,aiUse);
+          pickE=ed;pickEv=ev;
+          if(allHitEv(ev,baseSS))break;
+        }
+        if(pickE){
+          const secs=[...diffEdgeSecs(pickE),...(aiUse&&!M.aiOn?[{head:"AI 影像辨識",items:["啟用 AI 影像辨識（當站攔截不良，降低報廢）"]}]:[])];
+          evalPlan(aiUse&&!M.aiOn?"適量半成品／緩衝 + AI 品檢":"適量半成品擺放與緩衝（不增派人力）","以最少預置半成品逼近目標，不過度拉高在製品",baseSS,pickE,aiUse,secs,pickEv);
+        }
+      }
+      // B. 最少增派人力（先不動預置，由 +1 人逐一測試到上限，剛好達標即停）
+      if(maxAdd>0){
+        const baseEd=M.edges.map(e=>({...e,init:wantMap.wip!=null||wantMap.ft!=null?0:e.init,cap:wantMap.wip!=null?Math.min(e.cap,3):Math.max(e.cap,6)}));
+        let pickS=null,pickEv=null,usedAdd=0;
+        for(let add=1;add<=maxAdd;add++){
+          const a=allocServers(add,aiUse);
+          const ev=simEval(a.stations,baseEd,aiUse);
+          pickS=a.stations;pickEv=ev;usedAdd=add;
+          if(allHitEv(ev,a.stations))break;
+        }
+        if(pickS){
+          const sSecs=diffSrvSecs(pickS),eSecs=diffEdgeSecs(baseEd);
+          const secs=[...sSecs,...eSecs,...(aiUse&&!M.aiOn?[{head:"AI 影像辨識",items:["啟用 AI 影像辨識（當站攔截不良，降低報廢）"]}]:[])];
+          evalPlan(`最少增派人力（+${usedAdd} 人）`,"在可增派上限內，找出剛好達標所需的最少人數",pickS,baseEd,aiUse,secs,pickEv);
+        }
+        // B2. 若有勾選緩衝且純加人未達標，再試「最少增派人力 + 少量預置半成品」
+        if(useBuf&&wantMap.wip==null&&(!pickEv||!allHitEv(pickEv,pickS))){
+          let pS=null,pE=null,pEv=null,uA=0;
+          outer:for(let add=1;add<=maxAdd;add++){
+            const a=allocServers(add,aiUse);
+            const refR=simEval(a.stations,M.edges,aiUse,fastR).r;
+            for(const sc of [0.3,0.6,1.0]){
+              const ed=buildEdges(a.stations,M.edges,refR,true,sc);
+              const ev=simEval(a.stations,ed,aiUse);
+              pS=a.stations;pE=ed;pEv=ev;uA=add;
+              if(allHitEv(ev,a.stations))break outer;
+            }
+          }
+          if(pS&&pE){
+            const secs=[...diffSrvSecs(pS),...diffEdgeSecs(pE),...(aiUse&&!M.aiOn?[{head:"AI 影像辨識",items:["啟用 AI 影像辨識（當站攔截不良，降低報廢）"]}]:[])];
+            evalPlan(`精簡人力（+${uA} 人）+ 適量半成品`,"以最少人力搭配適量預置半成品剛好滿足目標",pS,pE,aiUse,secs,pEv);
+          }
+        }
+      }
+      // C. WIP 目標：由寬到嚴壓縮緩衝上限，一達標就停
+      if(wantMap.wip!=null){
+        const baseSS=M.stations.map(s=>({...s}));
+        let bestEd=null,bestE=null;
+        for(const cap of [4,3,2,1]){
+          const ed=M.edges.map(e=>({...e,init:0,cap}));
+          const ev=simEval(baseSS,ed,aiUse);bestEd=ed;bestE=ev;
+          if(hitG({gm:GOAL_META.wip,target:wantMap.wip},ev.r.wipAvg))break;
+        }
+        const secs=[...diffEdgeSecs(bestEd),...(aiUse&&!M.aiOn?[{head:"AI 影像辨識",items:["啟用 AI 影像辨識（當站攔截不良，降低報廢）"]}]:[])];
+        evalPlan("適度限流壓縮 WIP（不增派人力）","剛好壓低緩衝與預置以符合 WIP 目標",baseSS,bestEd,aiUse,secs,bestE);
+      }
+      // D. 報廢不良率目標：僅啟用 AI 或調到剛好達標的檢出率（不改工站原始錯誤率）
+      if(wantMap.scrap!=null){
+        const curDet=M.ai.detect??.9,baseSS=M.stations.map(s=>({...s})),baseEd=M.edges.map(e=>({...e}));
+        let aiPick={...M.ai,on:true},bestE=simEval(baseSS,baseEd,aiPick);
+        if(!hitG({gm:GOAL_META.scrap,target:wantMap.scrap},GOAL_META.scrap.get(bestE.r))){
+          for(const det of [0.95,0.98,0.99]){
+            if(det<=curDet+0.005&&M.aiOn)continue;
+            const aiHi={...M.ai,on:true,detect:det},ev=simEval(baseSS,baseEd,aiHi);
+            aiPick=aiHi;bestE=ev;if(hitG({gm:GOAL_META.scrap,target:wantMap.scrap},GOAL_META.scrap.get(ev.r)))break;
+          }
+        }
+        const aiItems=[];
+        if(!M.aiOn)aiItems.push("啟用 AI 影像辨識（當站攔截不良，降低報廢）");
+        if(aiPick.detect!==curDet)aiItems.push(`提升 AI 即時檢出率：${Math.round(curDet*100)}% → ${Math.round(aiPick.detect*100)}%（不改動工站原始錯誤率）`);
+        if(aiItems.length)evalPlan("啟用／強化 AI 影像品檢","維持各站原本錯誤率，僅透過 AI 攔截重工達到報廢目標",baseSS,baseEd,aiPick,[{head:"AI 影像辨識",items:aiItems}],bestE);
+      }
+    }else{
+      // 自動最佳化模式（全部不勾選）：由 AI 尋找產能最大化方案
+      if(hasAddLim){
+        const a=allocServers(addN,null),b=tuneEdges(a.stations,M.edges,null);
+        const hasS=a.secs.length>0,hasE=b.secs.length>0;
+        const t1=hasS?(hasE?`最佳人力配置（+${addN} 人）+ 半成品／緩衝`:`最佳人力配置（+${addN} 人）`):"建議半成品擺放與緩衝（不增派人力）";
+        const d1=hasS?"綜合平行匯流與實測模擬挑選最佳人力配置與緩衝":"在易等料工站前預先擺放半成品、拉大阻塞段緩衝上限，縮短等料時間";
+        evalPlan(t1,d1,a.stations,b.edges,null,[...a.secs,...b.secs]);
+      }else if(maxAdd>0){
+        const a=allocServers(Math.min(4,maxAdd),null),b=tuneEdges(a.stations,M.edges,null);
+        evalPlan(`自動建議人力配置（+${Math.min(4,maxAdd)} 人）`,"不限人力上限，綜合平行匯流與模擬挑選最佳配置",a.stations,b.edges,null,[...a.secs,...b.secs]);
+      }
+      {
+        const b=tuneEdges(M.stations,M.edges,null,true);
+        evalPlan("建議半成品擺放與緩衝（不增派人力）","在易等料工站前預先擺放半成品、拉大阻塞段緩衝上限，縮短等料時間",M.stations.map(s=>({...s})),b.edges,null,b.secs);
+      }
+      if((baseR.scrap>0.05||baseR.esc>0.05)&&!M.aiOn){
+        const aiPick={...M.ai,on:true};
+        const a=allocServers(hasAddLim?addN:0,aiPick),b=tuneEdges(a.stations,M.edges,aiPick);
+        const t4=a.secs.length?`最佳人力配置（+${addN} 人）+ AI 影像品檢`:b.secs.length?"半成品／緩衝調整 + AI 影像品檢":"啟用 AI 影像品檢";
+        evalPlan(t4,"維持各站原本錯誤率，搭配 AI 當站攔截重工壓低報廢並提升良品產出",a.stations,b.edges,aiPick,[...a.secs,...b.secs,{head:"AI 影像辨識",items:["啟用 AI 影像辨識（當站攔截不良，降低報廢）"]}]);
+      }
+    }
+    // 排序：有勾選目標時依「達成項目數 → 缺口最小 → 改動成本最小 → 最貼近目標」；全部不勾選時依「產能最高」
+    if(wantAny)cands.sort((a,b)=>(b.hitN-a.hitN)||(a.missSum-b.missSum)||(a.cost-b.cost)||(a.overSum-b.overSum));
+    else cands.sort((a,b)=>b.th-a.th||a.r.ft-b.r.ft);
+    optPlans=cands;
+    const best=cands[0];
+    const fmtPct1=v=>f1(v*100,1)+"%";
+    const fmtGain=g=>!isFinite(g)?"從 0 恢復產出":Math.abs(g)<0.001?"不變":(g>0?"提升 ":"下降 ")+fmtPct1(Math.abs(g));
+    const fmtSave=(v,goodTxt="縮短",badTxt="延長")=>Math.abs(v)<0.001?"不變":v>0?`<span style="color:var(--ok)">${goodTxt} ${fmtPct1(v)}</span>`:`<span style="color:var(--warn)">${badTxt} ${fmtPct1(-v)}</span>`;
+    const limTxt=hasAddLim?`可增派上限 +${addN} 人`:"不限增派人數";
+    let hdr;
+    if(wantAny){
+      const allHit=best&&best.hitN===goals.length;
+      const gTxt=goals.map(g=>`${g.gm.name} ${g.gm.dir>0?"≥":"≤"} ${g.gm.fmt(g.target)}`).join("、");
+      hdr=`<div class="banner ${allHit?"":"warn"}">指定目標（${goals.length} 項｜${limTxt}）：<b>${esc(gTxt)}</b>。${allHit?`已找出改動最小且剛好達成全部 ${goals.length} 項目標的方案：`:best?`在此條件下最接近目標的方案可達成 <b>${best.hitN}/${goals.length}</b> 項，以下依貼近度與最少改動排序：`:"暫無調整方案。"}</div>`;
+    }else{
+      const bestSR=best?GOAL_META.scrap.get(best.r):baseScrapRate;
+      const srTxt=best&&(baseScrapRate>0.05||bestSR>0.05)&&Math.abs(best.scrapSave)>=0.002?`、報廢不良率 ${f1(baseScrapRate,1)}% → <b>${f1(bestSR,1)}%</b>（${best.scrapSave>0?"降低 "+fmtPct1(best.scrapSave):"提高 "+fmtPct1(-best.scrapSave)}）`:"";
+      const bestSum=best&&(best.gain>0.005||best.ftSave>0.005||best.utilDiff>0.005||best.scrapSave>0.05)
+        ?` 預期整體效果：產能 ${f1(baseTH,1)} → <b>${f1(best.th,1)} 套/時</b>（${fmtGain(best.gain)}）、總完工時間 ${mmss(baseR.lastExit)} → <b>${mmss(best.r.lastExit)}</b>（${Math.abs(best.spanSave)<0.001?"不變":best.spanSave>0?"縮短 "+fmtPct1(best.spanSave):"延長 "+fmtPct1(-best.spanSave)}）、全線稼動率 ${fmtPct1(baseUtil)} → <b>${fmtPct1(best.putil)}</b>（${Math.abs(best.utilDiff)<0.001?"不變":best.utilDiff>0?"提升 "+fmtPct1(best.utilDiff):"下降 "+fmtPct1(-best.utilDiff)}）、Cycle Time ${mmss(baseR.ft)} → <b>${mmss(best.r.ft)}</b>（${Math.abs(best.ftSave)<0.001?"不變":best.ftSave>0?"縮短 "+fmtPct1(best.ftSave):"延長 "+fmtPct1(-best.ftSave)}）${srTxt}。`
+        :baseTH<=0?" 目前錯誤率過高導致良品產出為 0，請啟用 AI 影像辨識。":" 目前產線已接近此人力條件下的最佳平衡，可嘗試增加可增派人數。";
+      hdr=`<div class="banner ${best&&(best.gain>0.01||best.scrapSave>0.05)?"":"warn"}">AI 自動最佳化（${limTxt}）｜目前基準：瓶頸站 <b>${esc(M.stations[bi].name)}</b>、全線稼動率 <b>${fmtPct1(baseUtil)}</b>、產出率 <b>${f1(baseTH,1)} 套/時</b>${baseScrapRate>0.05?`、報廢不良率 <b>${f1(baseScrapRate,1)}%</b>`:""}。${bestSum}</div>`;
+    }
+    if(!cands.length){
+      outEl.innerHTML=hdr;
+    }else{
+      outEl.innerHTML=hdr+`<div class="opt-grid">`+cands.map((p,idx)=>{
+        const isBest=idx===0&&(wantAny?p.hitN>0:p.gain>0.005);
+        const badge=wantAny
+          ?(p.hitN===goals.length?`<span class="opt-badge ok">✓ 全部達標 (${p.hitN}/${goals.length})</span>`:`<span class="opt-badge">達成 ${p.hitN}/${goals.length} 項</span>`)
+          :`<span class="opt-badge${p.gain>0.01?" ok":""}">產能${fmtGain(p.gain)}</span>`;
+        const chkHtml=wantAny?`<div class="opt-chk">${p.gRes.map(g=>`<div><b style="color:${g.ok?"var(--ok)":"var(--warn)"}">${g.ok?"✓":"✕"} ${esc(g.gm.name)}</b>：${esc(g.gm.fmt(g.bv))} → <b>${esc(g.gm.fmt(g.nv))}</b>（目標 ${g.gm.dir>0?"≥":"≤"} ${esc(g.gm.fmt(g.target))}）</div>`).join("")}</div>`:"";
+        return `<div class="opt-card${isBest?" best":""}">
+          <h3><span>${esc(p.title)}</span>${badge}</h3>
+          <div class="mut" style="font-size:12.5px">${esc(p.desc)}</div>
+          ${chkHtml}
+          ${p.secs.map(s=>`<div class="opt-sec"><div class="opt-sec-h">${esc(s.head)}</div><ul class="opt-list">${s.items.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${s.impact?`<div class="opt-imp">${esc(s.impact)}</div>`:""}</div>`).join("")}
+          <div class="opt-metrics">
+            <span>產能 ${f1(baseTH,1)} → <b>${f1(p.th,1)} 套/時</b>（<b style="color:${p.gain>0.001?"var(--ok)":"var(--mut)"}">${fmtGain(p.gain)}</b>）</span>
+            <span>全線稼動率 ${fmtPct1(baseUtil)} → <b>${fmtPct1(p.putil)}</b>（${fmtSave(p.utilDiff,"提升","下降")}）</span>
+            <span>Cycle Time ${mmss(baseR.ft)} → <b>${mmss(p.r.ft)}</b>（${fmtSave(p.ftSave,"縮短","延長")}）</span>
+            <span>總完工時間 ${mmss(baseR.lastExit)} → <b>${mmss(p.r.lastExit)}</b>（${fmtSave(p.spanSave,"縮短","延長")}）</span>
+            <span>平均 WIP ${f1(baseR.wipAvg,2)} → <b>${f1(p.r.wipAvg,2)} 套</b>（${fmtSave(p.wipSave,"減少","增加")}）</span>
+            <span>線平衡率 ${fmtPct1(lbe)} → <b>${fmtPct1(p.plbe)}</b>（${fmtSave(p.plbe-lbe,"提升","下降")}）</span>
+            ${baseR.scrap>0||p.r.scrap>0?`<span>報廢不良率 ${f1(baseScrapRate,1)}% → <b>${f1(GOAL_META.scrap.get(p.r),1)}%</b>（${fmtSave(p.scrapSave,"降低","提高")}）</span>`:""}
+          </div>
+          <div class="row" style="margin-top:auto;padding-top:4px"><button data-opt-apply="${idx}" class="${isBest?"":"ghost"}" style="padding:5px 12px;min-height:34px;font-size:13px">一鍵套用此方案</button></div>
+        </div>`;
+      }).join("")+`</div>`;
+      outEl.querySelectorAll("[data-opt-apply]").forEach(b=>b.onclick=()=>{const p=optPlans[+b.dataset.optApply];if(p)optApplyPlan(p)});
+    }
+    requestAnimationFrame(simSendHeight);
+  }catch(err){outEl.innerHTML=`<div class="banner bad">分析失敗：${esc(err.message)}</div>`}btn.disabled=false},30);
+};
 
 // ---------- 動畫工廠 ----------
 const cv=$("#cv"),tl=$("#tl");let pos=[],playing=false,t0=0,ft=0,SV={},bnI=0;
@@ -2808,7 +3326,8 @@ function drawAt(t){
     g.font="600 11px system-ui,sans-serif";g.fillStyle=INK;g.fillText(`${q} 個`,mx,my+24)});
   // 移動中的件
   const MV=last.mv||[];for(let a=Math.max(0,bs(MV,t-half));a<MV.length&&MV[a].t<=t;a++){const m=MV[a],u=(t-m.t)/half;if(u<0||u>1)continue;
-    if(m.e!=null){const e=M.edges[m.e],x1=X(e.from)+bw/2,y1=Y(e.from),[mx,my]=bez(x1,y1,X(e.to)-bw/2,Y(e.to),m.direct?1:BU(e)),[px,py]=bez(x1,y1,X(e.to)-bw/2,Y(e.to),(m.direct?1:BU(e))*u);box(px,py-6,12,WOOD,m.def)}
+    if(m.e!=null){const e=M.edges[m.e],x1=X(e.from)+bw/2,y1=Y(e.from),[px,py]=bez(x1,y1,X(e.to)-bw/2,Y(e.to),(m.direct?1:BU(e))*u);box(px,py-6,12,WOOD,m.def)}
+    else if(m.local){const sx=X(m.i),sy=Y(m.i)+bh/2+6+u*28;g.save();g.globalAlpha=1-u*0.75;box(sx,sy,12,BAD,true);g.fillStyle=BAD;g.font="700 10px system-ui,sans-serif";g.fillText("✕ 報廢",sx,sy+13);g.restore()}
     else{const x1=X(m.i)+bw/2,y1=Y(m.i),ty=m.out==="good"?H*.32:H*.68;box(x1+(W-Rm/2-x1)*u,y1+(ty-y1)*u,12,m.out==="good"?WOOD:BAD,m.out!=="good")}}
   // 工站
   const done=t>=last.T-1e-9,aiOn=!!M.aiOn;
@@ -2835,8 +3354,8 @@ function drawAt(t){
     if(sv>3){g.fillStyle=MUT;g.font="10px system-ui,sans-serif";g.fillText(`共 ${sv} 人`,cx,y+14)}
     if(aiOn){const ax=x+bw-14,ay=y+18,fl=rw&&Math.floor(t*4)%2===0;g.fillStyle=fl?BAD:"#2f3d3a";g.beginPath();g.roundRect(ax-9,ay-6,18,12,3);g.fill();g.fillStyle=fl?"#fff":PRI;g.beginPath();g.arc(ax,ay,3.2,0,7);g.fill();if(rw){g.fillStyle=BAD;g.font="700 10px system-ui,sans-serif";g.fillText("AI 抓到錯誤",cx,y+bh+12)}}
     g.font="600 11px system-ui,sans-serif";g.fillStyle=col;g.fillText(b>0?`作業中 ${b}/${sv}`:k>0?"阻塞：下游放不下":fin?"收工":"等料中",cx,y+bh-10)});
-  // 出口：成品／終檢報廢
-  const ox=W-Rm/2,zones=[["成品",sn.g,H*.32,WOOD],["終檢報廢",last.mv?cnt(t,"scrap"):0,H*.68,BAD]];
+  // 出口：成品／當站報廢
+  const ox=W-Rm/2,zones=[["成品",sn.g,H*.32,WOOD],["報廢",last.mv?cnt(t,"scrap"):0,H*.68,BAD]];
   zones.forEach(([l,v,y,c])=>{g.fillStyle="#141c1a";g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.roundRect(ox-44,y-22,88,44,8);g.fill();g.stroke();g.fillStyle=c;g.font="800 18px system-ui,sans-serif";g.fillText(v,ox,y-3);g.fillStyle=MUT;g.font="11px system-ui,sans-serif";g.fillText(l,ox,y+13)});
   const term=M.stations.findIndex((_,i)=>!M.edges.some(e=>e.from===i));if(term>=0){const x1=X(term)+bw/2,y1=Y(term);g.strokeStyle="#1b2523";g.lineWidth=8;g.beginPath();g.moveTo(x1,y1);g.lineTo(ox-46,H*.32);g.stroke()}
   $("#clock").innerHTML=`<span>⏱ ${mmss(t)} / ${mmss(last.T)}</span><span class="mut">良品 <b style="color:var(--ink)">${sn.g}</b> 套</span><span class="mut">不良 <b style="color:var(--bad)">${sn.x}</b></span><span class="mut">在製品 <b style="color:var(--ink)">${f1(sn.w,1)}</b> 套</span>`}
@@ -3321,20 +3840,29 @@ $("#sw").onclick=()=>{const ei=+$("#swE").value,mode="init",e=M.edges[ei],up=M.s
   $("#sw").disabled=true;$("#swOut").innerHTML='<p class="mut">分析中…</p>';
   setTimeout(()=>{try{
   const ru=(up.servers||1)/up.ct,rd=(dn.servers||1)/dn.ct,Hs=M.H*60||rep.lastExit;
-  let hi=mode==="cap"?12:Math.ceil(Math.max(8,Math.min(400,(rd-ru)>0?Hs*(rd-ru)*1.3:10)));
+  const needEst=(rd-ru)>0?Hs*(rd-ru):0;
+  let hi=mode==="cap"?12:Math.ceil(Math.max(8,Math.min(20000,needEst>0?needEst*1.3:10)));
   if(up.newbie)hi=Math.max(hi,20);const step=Math.max(1,Math.ceil(hi/24)),vals=[];for(let v=0;v<=hi;v+=step)vals.push(v);
+  if(vals[vals.length-1]<hi)vals.push(hi);
   const Rs=Math.max(8,Math.min(M.R,40));
   const sim1=v=>{const ed=M.edges.map((x,j)=>j!==ei?x:mode==="cap"?{...x,cap:v,init:Math.min(x.init,v)}:{...x,init:v,cap:Math.max(x.cap,v)});
     const r=replicate(cfg({edges:ed}),Rs);return{v,th:r.goodTH*3600,wip:r.wipAvg,ft:r.ft,sd:r.stations[e.to].starved,bl:r.stations[e.from].blocked,span:r.lastExit}},pts=vals.map(sim1);
-  const mx=Math.max(...pts.map(p=>p.th));let best=pts.find(p=>p.th>=.98*mx)||pts[0];const base=pts[0];
-  if(step>1&&best.v>0){for(let v=best.v-step+1;v<best.v;v++){const p=sim1(v);if(p.th>=.98*mx){best=p;break}}}
-  if(!pts.includes(best)){pts.push(best);pts.sort((a,b)=>a.v-b.v)}
+  const base=pts[0],mx=Math.max(...pts.map(p=>p.th)),gain=mx-base.th;
+  const thresh=gain>Math.max(0.05,base.th*0.002)?base.th+0.95*gain:Infinity;
+  let best=thresh<Infinity?(pts.find(p=>p.th>=thresh)||pts.reduce((a,b)=>b.th>a.th?b:a)):base;
+  if(step>1&&best.v>0&&thresh<Infinity){
+    let lo=Math.max(1,best.v-step+1),hiV=best.v;
+    while(lo<hiV){const mid=(lo+hiV)>>1,pm=sim1(mid);if(pm.th>=thresh){best=pm;hiV=mid}else lo=mid+1}
+  }
+  if(!pts.some(p=>p.v===best.v)){pts.push(best);pts.sort((a,b)=>a.v-b.v)}
   swRes={edge:`${up.name}→${dn.name}`,mode,value:best.v,th:best.th,wip:best.wip,ft:best.ft,base_th:base.th,pts};
   const what=mode==="cap"?"緩衝容量":"預置半成品";
   let why="";if(mode==="init"&&rd>ru)why=`理論估算：${esc(up.name)} 每小時做 ${f1(ru*3600,0)} 個、${esc(dn.name)} 每小時要 ${f1(rd*3600,0)} 個，差 ${f1((rd-ru)*3600,0)} 個/小時；要讓下游撐滿 ${f1(Hs/60,0)} 分鐘，約需預置 ${f1(Hs*(rd-ru),0)} 個。`;
   else if(mode==="cap"&&ru<rd*0.9)why=`注意：${esc(up.name)} 比 ${esc(dn.name)} 慢，加大緩衝容量只會吸收波動，擋不住長期缺料；要嘛改「預置半成品」，要嘛讓慢站加人或重新分配工序。`;
   else if(ru>rd*1.1)why=`${esc(up.name)} 比 ${esc(dn.name)} 快，緩衝會被塞滿、上游被阻塞；多放的半成品只會增加 WIP 和 Cycle Time。`;
-  $("#swOut").innerHTML=`<div class="banner">建議 ${esc(up.name)} → ${esc(dn.name)} 的${what}設為 <b>${best.v}</b> 個：產出率 ${f1(best.th,1)} 套/小時（為最大值的 ${pct(best.th/mx)}），比 0 個時 ${best.th>base.th?"多 "+pct(best.th/base.th-1):"相同"}；再往上加，產出幾乎不變，只會讓 WIP 和 Cycle Time 變長。</div>${why?`<p class="mut">${why}</p>`:""}
+  const relMx=mx>0?pct(best.th/mx):"0%";
+  const relBase=best.th>base.th?(base.th>0?"多 "+pct(best.th/base.th-1):"從 0 提升至 "+f1(best.th,1)+" 套/小時"):"相同";
+  $("#swOut").innerHTML=`<div class="banner">建議 ${esc(up.name)} → ${esc(dn.name)} 的${what}設為 <b>${best.v}</b> 個：產出率 ${f1(best.th,1)} 套/小時（為最大值的 ${relMx}），比 0 個時 ${relBase}；${mx<=0?"（目前良品產出率為 0，請先檢查各站錯誤率是否為 100%）":"再往上加，產出幾乎不變，只會讓 WIP 和 Cycle Time 變長。"}</div>${why?`<p class="mut">${why}</p>`:""}
    <div class="figs"><div><h3>良品產出率（套/小時）</h3><div class="fig" data-k="th"></div></div><div><h3>${esc(dn.name)} 等料比例</h3><div class="fig" data-k="sd"></div></div><div><h3>平均在製品 WIP（套）</h3><div class="fig" data-k="wip"></div></div><div><h3>平均 Cycle Time（秒）</h3><div class="fig" data-k="ft"></div></div></div>
    <details><summary>表格檢視</summary><div class="tw"><table><tr><th>${what}<th>產出 套/時<th>下游等料<th>上游阻塞<th>WIP<th>Cycle Time（秒）</tr>${pts.map(p=>`<tr${p===best?' style="background:var(--pri2)"':""}><td>${p.v}<td>${f1(p.th)}<td>${pct(p.sd)}<td>${pct(p.bl)}<td>${f1(p.wip,2)}<td>${f1(p.ft,0)}</tr>`).join("")}</table></div><p class="mut">每個數值重跑 ${Rs} 次取平均。</p></details>`;
   document.querySelectorAll("#swOut .fig").forEach(f=>chart(f,pts,f.dataset.k,best.v));out();
@@ -4219,9 +4747,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
   <div id="mm" style="overflow-x:auto"></div>
   ${stLiveHtml}${dashEditHtml}
   <p class="mut" style="margin:8px 0 0">紅：瓶頸／阻塞　黃：等料／稼動偏低　綠：順暢</p></div>
-  <div class="card"><h2><span>統計摘要與 CT 分析</span><label class="mut np" style="font-size:13px;font-weight:500">異常門檻 <input id="th" type="number" step=".1" min="1" value="${S.thr}" style="width:64px"> × 平均 CT</label></h2><div class="tw"><table><tr><th>工站<th>件數（件）<th>平均 CT（秒）<th>作業總時（秒）<th>平均等待（秒）<th>等待總時（秒）<th>稼動率（%）<th>異常 (>${S.thr}×)</tr>
-  ${c.ks.map(s => { const x = c.st[s]; return `<tr class="${s === c.bn ? "bn" : ""}"><td>${s}${s === c.bn ? '<span class="tag">瓶頸</span>' : ""}<td>${x.n}<td>${f1(x.ct)}<td>${f1(x.run)}<td>${f1(x.wait / x.n)}<td>${f1(x.wait)}<td><span class="u"><i style="width:${x.util}%"></i></span>${f1(x.util, "%")}<td>${x.alerts || "-"}</tr>` }).join("") || '<tr><td colspan=8 class="mut">尚無完工紀錄</tr>'}
-  ${c.ks.length ? `<tr><td><b>全線</b><td>${c.ks.reduce((s, k) => s + c.st[k].n, 0)}<td>Σ ${f1(c.sumCT)}<td>${f1(c.run)}<td><td>${f1(c.wait)}<td>${f1(c.util, "%")}<td></tr>` : ""}</table></div></div>
+  <div class="card"><h2><span>統計摘要與 CT 分析</span></h2><div class="tw"><table><tr><th>工站<th>件數（件）<th>平均 CT（秒）<th>作業總時（秒）<th>平均等待（秒）<th>等待總時（秒）<th>稼動率（%）</tr>
+  ${c.ks.map(s => { const x = c.st[s]; return `<tr class="${s === c.bn ? "bn" : ""}"><td>${s}${s === c.bn ? '<span class="tag">瓶頸</span>' : ""}<td>${x.n}<td>${f1(x.ct)}<td>${f1(x.run)}<td>${f1(x.wait / x.n)}<td>${f1(x.wait)}<td><span class="u"><i style="width:${x.util}%"></i></span>${f1(x.util, "%")}</tr>` }).join("") || '<tr><td colspan=7 class="mut">尚無完工紀錄</tr>'}
+  ${c.ks.length ? `<tr><td><b>全線</b><td>${c.ks.reduce((s, k) => s + c.st[k].n, 0)}<td>Σ ${f1(c.sumCT)}<td>${f1(c.run)}<td><td>${f1(c.wait)}<td>${f1(c.util, "%")}</tr>` : ""}</table></div></div>
   <div class="card"><h2><span>事件紀錄（${EV_ALL ? `全部 ${ev.length} 筆` : `最近 ${Math.min(15, ev.length)} / ${ev.length} 筆`}）</span><span class="row np" style="gap:6px">${ev.length > 15 ? `<button id="evTog" class="ghost" style="padding:5px 10px;font-size:13px">${EV_ALL ? "只看最近 15 筆" : `顯示全部 (${ev.length})`}</button>` : ""}<button id="csv" class="ghost" ${ev0.length ? "" : "disabled"}>下載 CSV</button>${adm() && ev.length ? `<button id="evClr" class="ghost" style="border-color:var(--bad);color:var(--bad)">清除本場次</button>` : ""}</span></h2><div class="tw"><table><tr><th>產品<th>工站<th>開始<th>秒數<th>WIP 前→後<th>狀態${adm() ? "<th class=np>刪除" : ""}</tr>
   ${(EV_ALL ? [...ev] : ev.slice(-15)).reverse().map(e => `<tr><td>${esc(e.product_id)}<td>${esc(e.station_id)}<td>${new Date(e.start_time).toLocaleTimeString()}<td>${f1(+e.duration_sec)}<td>${e.wip_before_start ?? "-"}→${e.wip_after_finish ?? "-"}<td>${esc(e.status)}${adm() ? `<td class="np">${e.id != null ? `<button class="ghost" data-delev="${esc(e.id)}" title="刪除此筆紀錄" style="padding:2px 8px;font-size:12px;border-color:var(--bad);color:var(--bad)">刪除</button>` : ""}` : ""}</tr>`).join("") || `<tr><td colspan=${adm() ? 7 : 6} class="mut">尚無紀錄</tr>`}</table></div></div>
   ${adm() ? `<div class="card"><h2>場次與目標管理 <span class="mut">目前全組實作場次：${live ? lab(live) : "未設定"}</span></h2>
@@ -4291,7 +4819,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         if ($("#evTog")) $("#evTog").onclick = () => { EV_ALL = !EV_ALL; rd() };
         document.querySelectorAll("[data-delev]").forEach(b => b.onclick = async () => { const item = ev.find(x => String(x.id) === b.dataset.delev); try { if (await delEvent(item, g, r)) rd() } catch (err) { toast("刪除失敗：" + err.message) } });
         document.querySelectorAll("[data-cancel-st]").forEach(b => b.onclick = async () => { if (await adminCancelActiveTimer(g, r, b.dataset.cancelSt)) rd() });
-        document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { if (confirm("刪除此封存成績？")) { delete S.arch[b.dataset.d]; save(); rd() } }); $("#th").onchange = e => { S.thr = +e.target.value || 1.5; save(); rd() };
+        document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { if (confirm("刪除此封存成績？")) { delete S.arch[b.dataset.d]; save(); rd() } });
         $("#csv").onclick = () => {
           const roundOf = e => { const m = /^TEST(\d+)-/i.exec(e.product_id || ""); return m ? m[1] : "OFFICIAL" };
           const h = ["id", "group_id", "round_flow_id", "測試場次", "product_id", "station_id", "start_time", "finish_time", "duration_sec", "wip_before_start", "wip_after_finish", "status"];
@@ -4984,7 +5512,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
   <div class="kpis"><div class="kpi" id="avCard"><b id="av">-</b><span id="avLbl">站前在製品（套）</span></div><div class="kpi"><b id="dn">0</b><span>本站累計完工</span></div><div class="kpi" id="scCard"><b id="sc">0</b><span>本站累計廢品</span></div>${T.rn ? `<div class="kpi"><b id="rw">-</b><span>${esc(T.rn)} 剩餘（顆）</span></div>` : ""}</div>
   <div class="card"><div class="row" style="justify-content:center;margin-bottom:6px"><button class="ghost" data-m="scan">掃碼切換</button><button class="ghost" data-m="btn">按鈕切換</button></div><div class="big" id="clk">00:00.0</div><button class="act" id="go" disabled>載入在製品狀態…</button>
   <div class="row" style="justify-content:center;margin-top:8px"><button id="tRestart" class="ghost" style="display:none;border-color:var(--warn);color:var(--warn);padding:6px 14px;font-size:14px">↺ 重新開始計時</button></div>
-  <div id="cam"></div><div id="vbox"><video id="vv" playsinline muted></video></div>${camBar()}<p id="vl" class="vl"></p><div id="vres"></div><p id="sts" style="text-align:center;margin:0;color:var(--warn);font-weight:700"></p><p id="hint" class="mut" style="text-align:center;margin:0"></p></div>
+  <div id="cam"></div><div id="vbox"><video id="vv" playsinline muted></video><canvas id="vov"></canvas></div>${camBar()}<p id="vl" class="vl"></p><div id="vres"></div><p id="sts" style="text-align:center;margin:0;color:var(--warn);font-weight:700"></p><p id="hint" class="mut" style="text-align:center;margin:0"></p></div>
   <div class="card np"><h2>通報廢品／異常狀況</h2>
   <div class="row" style="gap:8px;margin-bottom:8px">
     <select id="rpType" style="font-weight:700"><option value="SCRAP">廢品／報廢</option><option value="ALERT">異常／缺料通報</option></select>
@@ -5198,13 +5726,13 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
     }
     const camBar = () => `<div class="row camb"><button class="ghost" data-flip>左右翻轉${S.flip ? "（已翻轉）" : ""}</button><button class="ghost" data-cam>${S.cam === "user" ? "前鏡頭" : "後鏡頭"}（點我切換）</button></div>`;
     function camBind(restart) {
-      document.querySelectorAll("[data-flip]").forEach(b => b.onclick = () => { S.flip = !S.flip; save(); document.body.classList.toggle("vflip", S.flip); b.textContent = "左右翻轉" + (S.flip ? "（已翻轉）" : ""); toast(S.flip ? "已左右翻轉（拍照和辨識也一起翻）" : "已恢復原本方向") });
+      document.querySelectorAll("[data-flip]").forEach(b => b.onclick = () => { S.flip = !S.flip; save(); document.body.classList.toggle("vflip", S.flip); b.textContent = "左右翻轉" + (S.flip ? "（已翻轉）" : ""); vDrawOverlay(V.lastOverall, V.zoneLast); toast(S.flip ? "已左右翻轉（拍照和辨識也一起翻）" : "已恢復原本方向") });
       document.querySelectorAll("[data-cam]").forEach(b => b.onclick = async () => { S.cam = S.cam === "user" ? "environment" : "user"; save(); b.textContent = `${S.cam === "user" ? "前鏡頭" : "後鏡頭"}（點我切換）`; await restart(); const vv = document.querySelector("#tv") || $("#vv"), tr = vv && vv.srcObject && vv.srcObject.getVideoTracks()[0], actual = tr && tr.getSettings && tr.getSettings().facingMode; toast(actual && actual !== S.cam ? "這台裝置切不過去，實際還是" + (actual === "user" ? "前鏡頭" : "後鏡頭") : "已切換到" + (S.cam === "user" ? "前鏡頭" : "後鏡頭")) })
     }
     const vSrc = () => { const v = document.querySelector("#cam video"); return v && v.readyState >= 2 ? v : $("#vv") && $("#vv").readyState >= 2 ? $("#vv") : null };
     async function vCam(on) {
-      const el = $("#vv"); if (!on) { if (V.s) { V.s.getTracks().forEach(t => t.stop()); V.s = null } if (el) el.style.display = "none"; return }
-      if (V.s || !el) return; try { V.s = await camStream(); el.srcObject = V.s; el.style.display = "block"; await el.play() } catch { toast("相機無法啟動，AI 品檢暫停") }
+      const el = $("#vv"); if (!on) { if (V.s) { V.s.getTracks().forEach(t => t.stop()); V.s = null } if (el) el.style.display = "none"; const ov = $("#vov"); if (ov) { const ctx = ov.getContext("2d"); if (ctx) ctx.clearRect(0, 0, ov.width, ov.height) } return }
+      if (V.s || !el) return; try { V.s = await camStream(); el.srcObject = V.s; el.style.display = "block"; await el.play(); vDrawOverlay(V.lastOverall, V.zoneLast) } catch { toast("相機無法啟動，AI 品檢暫停") }
     }
     async function vLoad(raw, own) {
       const u = own ? raw : tmURL(raw), st = $("#vst"); V.m = null; V.live = 0; V.gen = (V.gen || 0) + 1; $("#vl").textContent = "";
@@ -5224,7 +5752,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         const g = V.gen; V.zones = []; V.zoneTotal = 0;
         V.zoneLoadPromise = vZLoad(g).then(() => {
           if (V.gen !== g) return;
-          if (V.zones.length) { st.textContent = "✓ 已載入獨立區域品檢（整體模型未載入）"; if (S.tmode === "btn") vCam(1) }
+          if (V.zones.length) { st.textContent = "✓ 已載入獨立區域品檢（整體模型未載入）"; V.live = 1; if (S.tmode === "btn") vCam(1).then(() => vZoneOnlyLoop(g)); else vZoneOnlyLoop(g) }
           else if (st) st.textContent = "沒有可用的整體／區域模型；請到 AI 訓練頁檢查模型與照片。";
         });
         if (!own) toast("整體 AI 模型載入失敗；仍會檢查本站椅腳區域模型");
@@ -5290,7 +5818,134 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
         $("#vsm").insertAdjacentHTML("beforeend", `<br><b>椅腳／區域品檢：</b>${summary}${failed ? `<br><span style="color:var(--warn)">${failed} 區未載入，該區會要求人工覆核</span>` : ""}${V.zoneConfigSaveError ? `<br><span style="color:var(--warn)">區域模式回存提醒：${esc(V.zoneConfigSaveError)}</span>` : ""}`);
       }
       vRenderZoneDebug();
+      vDrawOverlay(V.lastOverall, V.zoneLast);
       return loaded;
+    }
+    function vDrawOverlay(overall, results = V.zoneLast || []) {
+      const cv = $("#vov"), v = $("#vv");
+      if (!cv || !v || v.style.display === "none" || !v.clientWidth || !v.clientHeight) return;
+      const cw = v.clientWidth, ch = v.clientHeight, dp = devicePixelRatio || 1;
+      if (cv.width !== Math.round(cw * dp) || cv.height !== Math.round(ch * dp)) { cv.width = Math.round(cw * dp); cv.height = Math.round(ch * dp) }
+      const ctx = cv.getContext("2d"); if (!ctx) return;
+      ctx.save(); ctx.scale(dp, dp); ctx.clearRect(0, 0, cw, ch);
+      const vw = v.videoWidth || cw, vh = v.videoHeight || ch;
+      const scale = Math.min(cw / vw, ch / vh), rw = vw * scale, rh = vh * scale;
+      const ox = (cw - rw) / 2, oy = (ch - rh) / 2;
+      const sq = Math.min(rw, rh), sqX = ox + (rw - sq) / 2, sqY = oy + (rh - sq) / 2;
+      const zones = V.zones || [], hasZones = zones.length > 0;
+      const drawTag = (tx, ty, txt, bg, fg, big) => {
+        ctx.font = `700 ${big ? 13 : 11.5}px system-ui,-apple-system,"Noto Sans TC",sans-serif`;
+        const padX = big ? 10 : 7, th = big ? 24 : 20, tw = ctx.measureText(txt).width + padX * 2;
+        const bx = Math.max(4, Math.min(cw - tw - 4, tx)), by = Math.max(4, Math.min(ch - th - 4, ty));
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(bx, by, tw, th, 6); ctx.fill();
+        ctx.fillStyle = fg; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        ctx.fillText(txt, bx + padX, by + th / 2 + 0.5);
+      };
+      // 淡暗化中央辨識正方形以外的區域，讓使用者一眼看出 AI 實際判讀範圍
+      ctx.fillStyle = "rgba(2,6,23,.28)";
+      if (sqX > ox + 1) { ctx.fillRect(ox, oy, sqX - ox, rh); ctx.fillRect(sqX + sq, oy, ox + rw - (sqX + sq), rh) }
+      if (sqY > oy + 1) { ctx.fillRect(ox, oy, rw, sqY - oy); ctx.fillRect(ox, sqY + sq, rw, oy + rh - (sqY + sq)) }
+      if (overall && overall.c) {
+        const low = (overall.p || 0) < VMIN;
+        const pal = low
+          ? { c: "#fbbf24", fill: hasZones ? "rgba(251,191,36,.08)" : "rgba(251,191,36,.18)", fg: "#03211d", icon: "?", lbl: "辨識中" }
+          : overall.k === "ok"
+            ? { c: "#4ade80", fill: hasZones ? "rgba(74,222,128,.10)" : "rgba(74,222,128,.22)", fg: "#03211d", icon: "✓", lbl: "良品" }
+            : overall.k === "ng"
+              ? { c: "#f87171", fill: hasZones ? "rgba(248,113,113,.14)" : "rgba(248,113,113,.28)", fg: "#fff", icon: "✕", lbl: "不良" }
+              : overall.k === "work"
+                ? { c: "#2dd4bf", fill: hasZones ? "rgba(45,212,191,.09)" : "rgba(45,212,191,.20)", fg: "#03211d", icon: "●", lbl: "作業中" }
+                : { c: "#94a3b8", fill: hasZones ? "rgba(148,163,184,.06)" : "rgba(148,163,184,.14)", fg: "#0f172a", icon: "○", lbl: "空桌" };
+        ctx.fillStyle = pal.fill;
+        ctx.fillRect(sqX, sqY, sq, sq);
+        ctx.strokeStyle = pal.c; ctx.lineWidth = 3; ctx.setLineDash(overall.k === "bg" || low ? [6, 5] : []);
+        ctx.strokeRect(sqX + 1.5, sqY + 1.5, sq - 3, sq - 3); ctx.setLineDash([]);
+        drawTag(sqX + 8, sqY + 8, `${pal.icon} ${pal.lbl}｜${overall.c} ${Math.round((overall.p || 0) * 100)}%`, pal.c, pal.fg, 1);
+      } else if (hasZones) {
+        const done = (results || []).length, okN = (results || []).filter(x => x.k === "ok").length, ngN = (results || []).filter(x => x.k === "ng").length;
+        const hc = ngN ? "#f87171" : done && okN === done ? "#4ade80" : "#38bdf8", hfg = ngN ? "#fff" : "#03211d";
+        ctx.strokeStyle = hc; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.strokeRect(sqX + 1, sqY + 1, sq - 2, sq - 2); ctx.setLineDash([]);
+        drawTag(sqX + 8, sqY + 8, done ? `區域辨識：${okN}/${done} 通過` : "局部區域辨識中…", hc, hfg, 1);
+      }
+      const rMap = new Map((results || []).map(x => [String(x.id), x]));
+      zones.forEach(item => {
+        const z = item.z; if (!z) return;
+        const r = rMap.get(String(z.id));
+        const zx = sqX + z.x * sq, zy = sqY + z.y * sq, zw = z.w * sq, zh = z.h * sq;
+        let stroke = "#38bdf8", fill = "rgba(56,189,248,.20)", fg = "#03211d", dash = [5, 4], tag = `${z.name}：待辨識`, mark = "";
+        if (r) {
+          const pct = r.p > 0 && r.method !== "color" ? ` ${Math.round(r.p * 100)}%` : "";
+          const what = r.c ? `：${r.c}` : "";
+          if (r.k === "ok") { stroke = "#4ade80"; fill = "rgba(74,222,128,.30)"; dash = []; tag = `✓ ${z.name}${what}${pct}`; mark = "✓" }
+          else if (r.k === "ng") { stroke = "#f87171"; fill = "rgba(248,113,113,.38)"; fg = "#fff"; dash = []; tag = `✕ ${z.name}${what}${pct}`; mark = "✕" }
+          else { stroke = "#fbbf24"; fill = "rgba(251,191,36,.30)"; dash = [5, 4]; tag = `? ${z.name}${what || "：覆核"}${pct}`; mark = "?" }
+        }
+        ctx.fillStyle = fill; ctx.fillRect(zx, zy, zw, zh);
+        ctx.strokeStyle = stroke; ctx.lineWidth = r && r.k === "ng" ? 3 : 2.5; ctx.setLineDash(dash);
+        ctx.strokeRect(zx, zy, zw, zh); ctx.setLineDash([]);
+        if (mark && zw >= 44 && zh >= 40) {
+          ctx.font = `800 ${Math.min(28, Math.round(Math.min(zw, zh) * 0.42))}px system-ui,sans-serif`;
+          ctx.fillStyle = stroke; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(mark, zx + zw / 2, zy + zh / 2);
+          ctx.textAlign = "left";
+        }
+        drawTag(zx, zy > 24 ? zy - 22 : zy + 4, tag, stroke, fg, 0);
+      });
+      // 底部色塊圖例
+      if (cw >= 240 && ch >= 140) {
+        const items = [["#4ade80", "良品/通過"], ["#2dd4bf", "作業中"], ["#f87171", "不良"], ["#fbbf24", "覆核"], ["#94a3b8", "空桌"]];
+        ctx.font = '700 11px system-ui,-apple-system,"Noto Sans TC",sans-serif';
+        const gap = 8, sw = 8;
+        const totalW = items.reduce((s, [, l]) => s + sw + 4 + ctx.measureText(l).width + gap, 10) - gap + 10;
+        if (totalW <= cw - 8) {
+          const lx = (cw - totalW) / 2, ly = ch - 26, lh = 21;
+          ctx.fillStyle = "rgba(15,23,42,.74)"; ctx.beginPath(); ctx.roundRect(lx, ly, totalW, lh, 999); ctx.fill();
+          let cx = lx + 10;
+          items.forEach(([col, lbl]) => {
+            ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(cx, ly + (lh - sw) / 2, sw, sw, 2); ctx.fill();
+            cx += sw + 4;
+            ctx.fillStyle = "#f1f5f9"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+            ctx.fillText(lbl, cx, ly + lh / 2 + 0.5);
+            cx += ctx.measureText(lbl).width + gap;
+          });
+        }
+      }
+      ctx.restore();
+    }
+    async function vZLiveFast() {
+      const now = Date.now();
+      if (V.zLiveBusy || now - (V.zLiveAt || 0) < 900) return;
+      const v = vSrc(), zones = V.zones || [];
+      if (!v || !zones.length) return;
+      V.zLiveBusy = 1; V.zLiveAt = now;
+      try {
+        const out = [];
+        for (const item of zones) {
+          const { z, m, color, error } = item;
+          if (color) {
+            if (error || !z.ref) { out.push({ id: z.id, name: z.name, c: "未設定顏色", p: 0, k: "review", method: "color" }); continue }
+            const c = vAvg(v, z), good = cMatch(c, z.ref, z.tol || 30);
+            out.push({ id: z.id, name: z.name, c: good ? `顏色正確（${cName(c)}）` : `實為${cName(c)}`, p: 1, k: good ? "ok" : "ng", method: "color" });
+          } else if (!m || error || !item.loaded) {
+            out.push({ id: z.id, name: z.name, c: "模型未載入", p: 0, k: "review", method: "ai" });
+          } else {
+            const pred = await m.predict(vZone(v, z));
+            const best = pred.reduce((a, b) => b.probability > a.probability ? b : a);
+            const confident = best.probability >= (S.vth ?? .7), kind = vKind(best.className);
+            out.push({ id: z.id, name: z.name, c: best.className, p: best.probability, k: !confident ? "review" : kind === "ok" ? "ok" : "ng", method: "ai" });
+          }
+        }
+        V.zoneLast = out;
+        vDrawOverlay(V.lastOverall, out);
+      } catch { }
+      finally { V.zLiveBusy = 0 }
+    }
+    async function vZoneOnlyLoop(g) {
+      while (V.live && !V.m && V.gen === g && $("#vov")) {
+        if (!T.busy && vSrc() && V.zones && V.zones.length) await vZLiveFast();
+        await new Promise(r => setTimeout(r, 950));
+      }
     }
     async function vZJudge(showDebug = false) {
       // 若品檢發生在模型載入完成前，先等區域模型載入，避免太早回傳「沒有區域」。
@@ -5321,7 +5976,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
           out.push({ id: z.id, name: z.name, c: best.name, p: best.p, k: !confident ? "review" : kind === "ok" ? "ok" : "ng", method: "ai", labels: item.labels || [], scores: scores.slice(0, 5), preview });
         } else out.push({ id: z.id, name: z.name, c: "AI 辨識失敗，需人工覆核", p: 0, k: "review", method: "ai", labels: item.labels || [], preview });
       }
-      V.zoneLast = out; if (showDebug) vRenderZoneDebug(out); return out;
+      V.zoneLast = out; if (showDebug) vRenderZoneDebug(out); vDrawOverlay(V.lastOverall, out); return out;
     }
     function vRenderZoneDebug(results = V.zoneLast || []) {
       const el = $("#vzoneDebug"); if (!el) return;
@@ -5531,7 +6186,7 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       $("#app").innerHTML = guestBannerHtml("timer") + `<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${title}</h2><div class="mut">${esc(T.g)}・${esc(T.st)}｜${T.r === "OFFICIAL" ? "正式實作" : "第 " + esc(T.r) + " 次測試"}</div></div><a class="btn ghost" href="${backHref}">${isGuest() ? "← 返回作業員看板" : "返回工站列表"}</a></div><p class="mut">${T.dualRole === "entry" ? "這支手機負責本站進站感測與開工（只有起始站需要進站手機）。" : `這支手機負責 ${esc(T.st)} 完工感測、成品拍攝與 AI 品檢${T.succ[0] ? `，完工同時幫 <b>${esc(T.succ[0])}</b> 開工，${esc(T.succ[0])} 不用再放進站手機` : ""}。`}所有手機請登入同一帳號（或同一組邀請碼）。</p></div>
       <div id="dualStatus" class="banner">尚未啟動鏡頭。按下方按鈕允許使用相機。</div>
       <div class="kpis"><div class="kpi"><b id="dualProduct">等待產品</b><span>目前產品編號</span></div><div class="kpi"><b id="dualStarted">--</b><span>本站開始時間</span></div><div class="kpi"><b>${T.dualRole === "entry" ? "START" : "END + QC"}</b><span>此手機角色</span></div></div>
-      <div class="card"><div style="max-width:560px;margin:auto"><video id="vv" playsinline muted style="display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;background:#000"></video>${camBar()}<div class="row" style="justify-content:center;margin-top:12px"><button id="dualCamStart" class="act">啟動此手機鏡頭</button><button id="dualCamStop" class="ghost">停止鏡頭</button></div><p id="vl" class="vl" style="margin-top:12px">AI 模型載入中…</p></div></div>
+      <div class="card"><div style="max-width:560px;margin:auto"><div style="position:relative"><video id="vv" playsinline muted style="display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;background:#000"></video><canvas id="vov"></canvas></div>${camBar()}<div class="row" style="justify-content:center;margin-top:12px"><button id="dualCamStart" class="act">啟動此手機鏡頭</button><button id="dualCamStop" class="ghost">停止鏡頭</button></div><p id="vl" class="vl" style="margin-top:12px">AI 模型載入中…</p></div></div>
       ${T.dualRole === "exit" ? `<div class="card"><h2 style="margin:0 0 6px">正確率 <span class="mut" style="font-size:13px">出站即時檢查</span></h2><div id="dualAcc" class="mut">鏡頭啟動後開始計算…</div></div>` : ""}
       <div class="card np" id="zoneDebugCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">椅腳顏色辨識診斷</h2><div class="row" style="gap:6px"><button class="ghost" id="vTestZones">測試目前相機畫面</button><button class="ghost" id="vReloadZones">重新載入區域模型</button></div></div><p class="mut" style="font-size:13px;margin:6px 0">顯示這支手機實際使用的椅腳模型、相機裁切圖與每個類別的預測分數。</p><div id="vzoneDebug" class="mut">正在載入椅腳區域設定…</div></div>
       ${T.dualFallback ? `<div class="card"><h2>手動備援操作 <span class="mode-tag hybrid">混合備援已啟用</span></h2><p class="mut">正常情況由鏡頭自動觸發。相機失效、遮擋或辨識不穩時，可使用下方按鈕接管；系統仍會保留同一個產品編號與前後站交接。</p><div class="fallback-actions">${T.dualRole === "entry" ? `<button id="dualManualStart" class="fallback-start">手動開始本站計時</button><div class="fallback-caption">按下後會建立本站 Session；鏡頭恢復後不會重複開工。</div>` : `<button id="dualManualFinish" class="fallback-end" disabled>手動完工＋AI 品檢</button><div class="fallback-caption">按下後以當下時間結束，仍會拍照並執行 AI 品檢；未取得模型時會標記需人工覆核。</div>`}</div></div>` : ""}
@@ -5587,6 +6242,9 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
                 msg = k === "bg" && stable(8) ? "鏡頭看不到產品，計時仍在進行（做完請按完工）" : auto && V.work ? (T.vWork ? "作業中：做好放著約 1.5 秒會自動完工" : "作業中") : "作業中"
               }
             }
+            V.lastOverall = a;
+            vDrawOverlay(a, V.zoneLast);
+            if (V.zones && V.zones.length) vZLiveFast();
             const e = $("#vl"); e.className = "vl " + (a.k === "work" ? "" : a.k); e.innerHTML = `AI 即時：${vTxt(a)}${msg ? `<br><span class="mut">${esc(msg)}</span>` : ""}`; if (T.dual && T.dualRole === "exit") dualAccUpdate(a);
           }
         } catch (e) { if (T.dual && $("#dualStatus")) dualStatus("鏡頭辨識錯誤：" + e.message, "bad") }
@@ -6094,7 +6752,11 @@ document.querySelectorAll("#simTabs button").forEach(b=>b.onclick=()=>simSwitchT
       if ($("#noticeTopBtn")) $("#noticeTopBtn").style.display = adm() ? "" : "none";
       v === "dashboard" ? dashView() : v === "operator" ? operatorView(q) : v === "train" ? trainView(q) : v === "sim" ? simView() : timerView(q)
     }
-    const dcLink = $("#dcLink"); dcLink.href = DATA_CENTER_URL; dcLink.target = "_self"; dcLink.removeAttribute("onclick"); dcLink.onclick = null;
+    const dcLink = $("#dcLink");
+    const curMainUrl = location.href.split("#")[0].split("?")[0];
+    const dcUrlObj = new URL(DATA_CENTER_URL);
+    if (/^https?:/i.test(curMainUrl)) dcUrlObj.searchParams.set("main", curMainUrl);
+    dcLink.href = dcUrlObj.toString(); dcLink.target = "_self"; dcLink.referrerPolicy = "no-referrer-when-downgrade"; dcLink.removeAttribute("onclick"); dcLink.onclick = null;
     $("#g").innerHTML = Array.from({ length: 25 }, (_, i) => `<option>G${String(i + 1).padStart(2, "0")}</option>`).join("");
     $("#r").innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">第 ${i + 1} 次測試</option>`).join("") + '<option value="OFFICIAL">正式實作</option>';
     function onScopeChange() {

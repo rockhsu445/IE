@@ -1129,6 +1129,24 @@ begin
   end if;
 end $$;
 
+-- 15. 允許受邀訪客唯讀目標帳號的 vision Storage（AI 模型與椅腳檢查區域設定）
+do $$
+begin
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists guest_invite_vision_read on storage.objects;
+    create policy guest_invite_vision_read
+      on storage.objects
+      for select to authenticated
+      using (
+        bucket_id = 'vision'
+        and public.has_valid_guest_invite()
+        and name like ('u/' || public.effective_owner()::text || '/%')
+      );
+  end if;
+exception when insufficient_privilege then
+  null;
+end $$;
+
 notify pgrst, 'reload schema';
 
 commit;
