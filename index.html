@@ -2383,6 +2383,13 @@ td input[type=number]{width:76px}td input.nm{width:140px}
 .opt-goal-item input[type=number]{width:76px;min-height:30px;padding:3px 6px;font-size:12.5px;flex:0 0 auto}
 .opt-goal-item .mut{font-size:12px}
 .opt-chk{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:8px;background:rgba(148,163,184,.08);font-size:12.5px}
+.opt-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.opt-kpi{padding:7px 9px;border-radius:8px;background:rgba(148,163,184,.08);border:1px solid var(--line)}
+.opt-kpi .lbl{font-size:11.5px;color:var(--mut)}
+.opt-kpi .chg{font-size:14px;font-weight:800;line-height:1.25;margin-top:1px}
+.opt-kpi .sub{font-size:11.5px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums}
+.opt-det{display:none;flex-direction:column;gap:6px;padding-top:4px;border-top:1px dashed var(--line)}
+.opt-det.on{display:flex}
 .opt-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--mut)}
 .opt-metrics b{color:var(--ink)}
 #fac{position:relative;height:300px;min-width:620px}#fac canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -3262,24 +3269,29 @@ if($("#optRun"))$("#optRun").onclick=()=>{
           ?(p.hitN===goals.length?`<span class="opt-badge ok">✓ 全部達標 (${p.hitN}/${goals.length})</span>`:`<span class="opt-badge">達成 ${p.hitN}/${goals.length} 項</span>`)
           :`<span class="opt-badge${p.gain>0.01?" ok":""}">產能${fmtGain(p.gain)}</span>`;
         const chkHtml=wantAny?`<div class="opt-chk">${p.gRes.map(g=>`<div><b style="color:${g.ok?"var(--ok)":"var(--warn)"}">${g.ok?"✓":"✕"} ${esc(g.gm.name)}</b>：${esc(g.gm.fmt(g.bv))} → <b>${esc(g.gm.fmt(g.nv))}</b>（目標 ${g.gm.dir>0?"≥":"≤"} ${esc(g.gm.fmt(g.target))}）</div>`).join("")}</div>`:"";
+        const mkKpi=(lbl,chgHtml,sub)=>`<div class="opt-kpi"><div class="lbl">${lbl}</div><div class="chg">${chgHtml}</div><div class="sub">${sub}</div></div>`;
+        const srNow=GOAL_META.scrap.get(p.r);
+        const kpisHtml=`<div class="opt-kpi-grid">
+          ${mkKpi("產出率",`<span style="color:${p.gain>0.001?"var(--ok)":p.gain<-0.001?"var(--warn)":"var(--mut)"}">${fmtGain(p.gain)}</span>`,`${f1(baseTH,1)} → ${f1(p.th,1)} 套/時`)}
+          ${mkKpi("全線稼動率",fmtSave(p.utilDiff,"提升","下降"),`${fmtPct1(baseUtil)} → ${fmtPct1(p.putil)}`)}
+          ${mkKpi("總完工時間",fmtSave(p.spanSave,"縮短","延長"),`${mmss(baseR.lastExit)} → ${mmss(p.r.lastExit)}`)}
+          ${mkKpi("Cycle Time",fmtSave(p.ftSave,"縮短","延長"),`${mmss(baseR.ft)} → ${mmss(p.r.ft)}`)}
+          ${mkKpi("平均 WIP",fmtSave(p.wipSave,"減少","增加"),`${f1(baseR.wipAvg,2)} → ${f1(p.r.wipAvg,2)} 套`)}
+          ${baseR.scrap>0||p.r.scrap>0?mkKpi("報廢不良率",fmtSave(p.scrapSave,"降低","提高"),`${f1(baseScrapRate,1)}% → ${f1(srNow,1)}%`):mkKpi("線平衡率",fmtSave(p.plbe-lbe,"提升","下降"),`${fmtPct1(lbe)} → ${fmtPct1(p.plbe)}`)}
+        </div>`;
         return `<div class="opt-card${isBest?" best":""}">
-          <h3><span>${esc(p.title)}</span>${badge}</h3>
-          <div class="mut" style="font-size:12.5px">${esc(p.desc)}</div>
+          <h3><span style="display:inline-flex;align-items:center;gap:6px">${esc(p.title)}<button type="button" class="info-bang" data-opt-det="${idx}" title="查看詳細調整項目與影響說明" aria-label="查看詳細資訊">!</button></span>${badge}</h3>
           ${chkHtml}
-          ${p.secs.map(s=>`<div class="opt-sec"><div class="opt-sec-h">${esc(s.head)}</div><ul class="opt-list">${s.items.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${s.impact?`<div class="opt-imp">${esc(s.impact)}</div>`:""}</div>`).join("")}
-          <div class="opt-metrics">
-            <span>產能 ${f1(baseTH,1)} → <b>${f1(p.th,1)} 套/時</b>（<b style="color:${p.gain>0.001?"var(--ok)":"var(--mut)"}">${fmtGain(p.gain)}</b>）</span>
-            <span>全線稼動率 ${fmtPct1(baseUtil)} → <b>${fmtPct1(p.putil)}</b>（${fmtSave(p.utilDiff,"提升","下降")}）</span>
-            <span>Cycle Time ${mmss(baseR.ft)} → <b>${mmss(p.r.ft)}</b>（${fmtSave(p.ftSave,"縮短","延長")}）</span>
-            <span>總完工時間 ${mmss(baseR.lastExit)} → <b>${mmss(p.r.lastExit)}</b>（${fmtSave(p.spanSave,"縮短","延長")}）</span>
-            <span>平均 WIP ${f1(baseR.wipAvg,2)} → <b>${f1(p.r.wipAvg,2)} 套</b>（${fmtSave(p.wipSave,"減少","增加")}）</span>
-            <span>線平衡率 ${fmtPct1(lbe)} → <b>${fmtPct1(p.plbe)}</b>（${fmtSave(p.plbe-lbe,"提升","下降")}）</span>
-            ${baseR.scrap>0||p.r.scrap>0?`<span>報廢不良率 ${f1(baseScrapRate,1)}% → <b>${f1(GOAL_META.scrap.get(p.r),1)}%</b>（${fmtSave(p.scrapSave,"降低","提高")}）</span>`:""}
+          ${kpisHtml}
+          <div class="opt-det" id="optDet-${idx}">
+            <div class="mut" style="font-size:12px">${esc(p.desc)}（線平衡率 ${fmtPct1(lbe)} → ${fmtPct1(p.plbe)}，${fmtSave(p.plbe-lbe,"提升","下降")}）</div>
+            ${p.secs.map(s=>`<div class="opt-sec"><div class="opt-sec-h">${esc(s.head)}</div><ul class="opt-list">${s.items.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>${s.impact?`<div class="opt-imp">${esc(s.impact)}</div>`:""}</div>`).join("")}
           </div>
           <div class="row" style="margin-top:auto;padding-top:4px"><button data-opt-apply="${idx}" class="${isBest?"":"ghost"}" style="padding:5px 12px;min-height:34px;font-size:13px">一鍵套用此方案</button></div>
         </div>`;
       }).join("")+`</div>`;
       outEl.querySelectorAll("[data-opt-apply]").forEach(b=>b.onclick=()=>{const p=optPlans[+b.dataset.optApply];if(p)optApplyPlan(p)});
+      outEl.querySelectorAll("[data-opt-det]").forEach(b=>b.onclick=()=>{const box=$(`#optDet-${b.dataset.optDet}`);if(!box)return;const on=!box.classList.contains("on");box.classList.toggle("on",on);b.classList.toggle("on",on);requestAnimationFrame(simSendHeight)});
     }
     requestAnimationFrame(simSendHeight);
   }catch(err){outEl.innerHTML=`<div class="banner bad">分析失敗：${esc(err.message)}</div>`}btn.disabled=false},30);
